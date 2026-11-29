@@ -1,6 +1,6 @@
-"""SQS worker: search the catalog on YouTube, one batch every 30 minutes.
+"""SQS worker: search the catalog on YouTube, one batch an hour.
 
-An EventBridge rule queues one batch (250 tracks) every 30 minutes. The worker claims the
+An EventBridge rule queues one batch (250 tracks) an hour. The worker claims the
 newest releases not yet searched (clouder_tracks.youtube_searched_at), searches
 each at a fixed pace, stores the YT Music match / review / no_match and the
 comments video, and hands back what a ban or the deadline cut off for the next

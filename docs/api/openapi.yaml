@@ -6708,7 +6708,7 @@ components:
       properties:
         limit:
           default: 20
-          maximum: 50
+          maximum: 500
           minimum: 1
           title: Limit
           type: integer
