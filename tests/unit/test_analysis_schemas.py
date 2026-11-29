@@ -34,9 +34,13 @@ def _results(*items: dict) -> AnalysisResultsRequest:
 
 def test_claim_defaults_and_limits() -> None:
     assert AnalysisClaimRequest.model_validate({"analyzers": ["ai_detect"]}).limit == 20
+    # A batch pass claims its whole batch in a few calls: each claim walks the catalog.
+    assert (
+        AnalysisClaimRequest.model_validate({"analyzers": ["ai_detect"], "limit": 500}).limit == 500
+    )
     for bad in (
         {"analyzers": ["ai_detect"], "limit": 0},
-        {"analyzers": ["ai_detect"], "limit": 51},
+        {"analyzers": ["ai_detect"], "limit": 501},
         {"analyzers": []},
         {"analyzers": ["a" + str(i) for i in range(9)]},
         {"analyzers": ["AI"]},

@@ -206,13 +206,14 @@ resource "aws_lambda_event_source_mapping" "youtube_search_queue" {
   }
 }
 
-# One batch every 30 minutes, newest releases first; the rule is the queue's
-# only producer (no post-ingest start, no self-chaining). A batch takes ~13 min,
-# so runs never overlap and Aurora still pauses between them. The name predates
-# the 30-minute rate: renaming would replace the rule.
+# One batch an hour, newest releases first; the rule is the queue's only
+# producer (no post-ingest start, no self-chaining). A batch takes ~13 min, so
+# runs never overlap and Aurora pauses between them. 250 an hour (6k a day)
+# outruns ingest (~4k a day); the 30-minute rate drained the backlog and was
+# then only keeping Aurora awake.
 resource "aws_cloudwatch_event_rule" "youtube_search_hourly" {
   name                = "${local.name_prefix}-youtube-search-hourly"
-  schedule_expression = "rate(30 minutes)"
+  schedule_expression = "rate(1 hour)"
 }
 
 resource "aws_cloudwatch_event_target" "youtube_search_hourly" {

@@ -139,7 +139,10 @@ class AnalysisClaimRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    limit: StrictInt = Field(default=20, ge=1, le=50)
+    # Up to a whole batch pass in a few calls: every claim walks the catalog newest-first past the
+    # analyzed tracks, so 120 claims of 20 cost 120 walks (Aurora I/O, 2026-11). 500 rows keep the
+    # Data API result far below its 1 MiB cap.
+    limit: StrictInt = Field(default=20, ge=1, le=500)
     analyzers: list[AnalyzerName] = Field(min_length=1, max_length=8)
     # 30 min for a claim posted right away; a batch run holds its tracks for hours.
     lease_seconds: StrictInt = Field(default=1800, ge=60, le=86400)

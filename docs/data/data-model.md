@@ -273,6 +273,8 @@ PK `(category_id, track_id)`. `source_triage_block_id` is set when the track was
 
 **Claim order (2026-10-23).** `claim_analysis` hands out the tracks waiting in an open triage block first: any user, any bucket but `DISCARD`, because they are what the owner is about to triage. The rest of the catalog comes after them. Within each group the newest release goes first.
 
+**Claim size (2026-11-29).** A claim takes up to 500 tracks, and a batch pass asks for its whole batch in a few calls. Every claim walks the catalog newest-first past the tracks already analyzed (~200k by late November), so its cost hardly depends on the limit. In November 120 claims of 20 per pass, ~460 a day, made ~25M Aurora read I/Os a day, most of the month's RDS bill.
+
 ### Triage suggestions tables (migration 45)
 
 | Table | Key | Notes |
