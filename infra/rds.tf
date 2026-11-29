@@ -27,6 +27,13 @@ resource "aws_rds_cluster" "aurora" {
     max_capacity             = var.aurora_serverless_max_acu
     seconds_until_auto_pause = var.aurora_auto_pause_seconds
   }
+
+  # AWS applies minor upgrades itself (auto minor version upgrade is on), so the variable only
+  # sets the version of a new cluster. Pinned, it planned a downgrade on every deploy after the
+  # 16.11 -> 16.13 upgrade of 2026-11-16, which RDS rejects.
+  lifecycle {
+    ignore_changes = [engine_version]
+  }
 }
 
 resource "aws_rds_cluster_instance" "aurora_writer" {

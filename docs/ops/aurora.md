@@ -1,6 +1,6 @@
 # Aurora
 
-CLOUDER uses Amazon Aurora PostgreSQL Serverless v2 (`engine_version = "16.11"`, single writer instance `db.serverless`). All Lambda runtime DB access goes through the RDS Data API (`src/collector/data_api.py`), not psycopg. psycopg is used only by the migration Lambda and local Alembic runs.
+CLOUDER uses Amazon Aurora PostgreSQL Serverless v2 (`engine_version = "16.13"`, single writer instance `db.serverless`; AWS applies minor upgrades itself and Terraform ignores that drift: on 2026-11-16 it moved 16.11 to 16.13, and the pinned version then failed every deploy with "Cannot upgrade aurora-postgresql from 16.13 to 16.11"). All Lambda runtime DB access goes through the RDS Data API (`src/collector/data_api.py`), not psycopg. psycopg is used only by the migration Lambda and local Alembic runs.
 
 Cluster identifier: `clouder-prod-aurora` (from `infra/main.tf` `local.db_cluster_identifier` = `${local.name_prefix}-aurora`). Defined in `infra/rds.tf`. Verified live 2026-07-16 — the subnet group is `clouder-prod-aurora-subnets`, the master secret is RDS-managed (`rds!cluster-…`).
 
