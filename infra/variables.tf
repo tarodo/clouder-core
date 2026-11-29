@@ -130,9 +130,9 @@ variable "openai_max_tool_calls" {
 }
 
 variable "aurora_engine_version" {
-  description = "Aurora PostgreSQL engine version"
+  description = "Aurora PostgreSQL engine version of a new cluster; AWS applies minor upgrades (rds.tf ignores the drift)"
   type        = string
-  default     = "16.11"
+  default     = "16.13"
 }
 
 variable "aurora_master_username" {

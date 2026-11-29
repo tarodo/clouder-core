@@ -19,3 +19,9 @@ def test_aurora_cluster_is_protected() -> None:
         r"copy_tags_to_snapshot\s*=\s*true",
     ):
         assert re.search(pattern, CLUSTER), pattern
+
+
+def test_aws_minor_upgrades_do_not_break_deploys() -> None:
+    # AWS upgraded 16.11 to 16.13 on 2026-11-16 (auto minor upgrade): a pinned version made every
+    # later deploy plan a downgrade, which RDS rejects.
+    assert re.search(r"ignore_changes\s*=\s*\[\s*engine_version\s*\]", CLUSTER)
