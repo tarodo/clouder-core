@@ -157,8 +157,6 @@ RETURNING 1
 
 # A row blocks a (track, analyzer) pair unless it is a lease that ran out.
 _HELD = "NOT (a.status = 'leased' AND a.leased_until < :now)"
-# An ok row of track_analyses `a` that flags AI.
-_FLAG = "a.status = 'ok' AND coalesce((a.result->>'ai_detected')::boolean, false)"
 # A claim takes a pair over from an expired lease or from its own lease: a retry of a claim
 # the gateway timed out on (a cold Aurora) gets the first attempt's tracks back.
 _CLAIM_HELD = (
@@ -515,11 +513,10 @@ class AnalysisMixin(RepositoryBase):
         year_end = year_start + timedelta(days=weeks_in_year(week_year) * 7 - 1)
         lofcz, deezer = PAIR_ANALYZERS
         return self._data_api.execute(
-            f"""
+            """
             WITH per_track AS (
                 SELECT t.style_id, t.publish_date,
-                       coalesce(bool_or(a.analyzer IN (:lofcz, :deezer) AND {_FLAG}), false)
-                           AS ai,
+                       coalesce(bool_or(f.track_id IS NOT NULL), false) AS ai,
                        count(*) FILTER (WHERE a.analyzer IN (:lofcz, :deezer)
                                           AND a.status = 'ok') = 2 AS both_ok,
                        coalesce(bool_or(a.analyzer IN (:lofcz, :deezer)
@@ -532,21 +529,24 @@ class AnalysisMixin(RepositoryBase):
                 JOIN vendor_track_map v ON v.clouder_track_id = t.id AND v.vendor = 'ytmusic'
                 LEFT JOIN track_analyses a
                   ON a.track_id = t.id AND a.analyzer IN (:lofcz, :deezer, 'light_profile')
+                LEFT JOIN track_analyses f  -- the flag via the ix_track_analyses_ai_flag index
+                  ON f.track_id = a.track_id AND f.analyzer = a.analyzer AND f.status = 'ok'
+                  AND f.analyzer IN (:lofcz, :deezer) AND (f.result->>'ai_detected')::boolean
                 WHERE t.publish_date BETWEEN :year_start AND :year_end
                 GROUP BY t.id, t.style_id, t.publish_date
+            ), weeks AS MATERIALIZED (
+                -- identity_map last: misestimated at 1 row it re-ran the aggregate per style
+                SELECT style_id, (publish_date - :year_start) / 7 + 1 AS week_number,
+                       count(*) AS total, count(*) FILTER (WHERE ai OR both_ok OR dead) AS checked,
+                       count(*) FILTER (WHERE ai) AS ai,
+                       count(*) FILTER (WHERE profiled) AS profiled
+                FROM per_track GROUP BY 1, 2
             )
-            SELECT im.external_id AS beatport_style_id,
-                   (p.publish_date - :year_start) / 7 + 1 AS week_number,
-                   count(*) AS total,
-                   count(*) FILTER (WHERE p.ai OR p.both_ok OR p.dead) AS checked,
-                   count(*) FILTER (WHERE p.ai) AS ai,
-                   count(*) FILTER (WHERE p.profiled) AS profiled
-            FROM per_track p
-            JOIN identity_map im
-              ON im.source = 'beatport'
-              AND im.entity_type = 'style'
-              AND im.clouder_entity_type = 'style'
-              AND im.clouder_id = p.style_id
+            SELECT im.external_id AS beatport_style_id, w.week_number, sum(w.total) AS total,
+                   sum(w.checked) AS checked, sum(w.ai) AS ai, sum(w.profiled) AS profiled
+            FROM weeks w
+            JOIN identity_map im ON im.source = 'beatport' AND im.entity_type = 'style'
+              AND im.clouder_entity_type = 'style' AND im.clouder_id = w.style_id
             GROUP BY 1, 2
             """,
             {
