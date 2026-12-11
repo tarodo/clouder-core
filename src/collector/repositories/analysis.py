@@ -402,21 +402,21 @@ class AnalysisMixin(RepositoryBase):
         names = {r["analyzer"] for r in counts}
         if state and state[0]["claim_analyzers"]:
             names |= set(state[0]["claim_analyzers"].split(","))
-        due = {}
-        if names:
-            due_rows = self._data_api.execute(
-                f"""
-                SELECT w.analyzer, count(*) AS n
-                FROM ({_WANTED}) w
-                JOIN vendor_track_map v ON v.vendor = 'ytmusic'
-                WHERE NOT EXISTS (
-                    SELECT 1 FROM track_analyses a
-                    WHERE a.track_id = v.clouder_track_id AND a.analyzer = w.analyzer AND {_HELD})
-                GROUP BY w.analyzer
-                """,
-                {"analyzers": ",".join(sorted(names)), "now": now},
-            )
-            due = {r["analyzer"]: int(r["n"]) for r in due_rows}
+        # due = matched - held in one join; a probe per analyzer and track took 2.5 s (2026-12)
+        due_rows = self._data_api.execute(
+            f"""
+            WITH wanted AS ({_WANTED}), held AS (
+                SELECT a.analyzer, count(*) AS n FROM track_analyses a
+                JOIN vendor_track_map v ON v.clouder_track_id = a.track_id
+                WHERE v.vendor = 'ytmusic' AND a.analyzer IN (SELECT analyzer FROM wanted)
+                  AND {_HELD} GROUP BY 1)
+            SELECT w.analyzer, (SELECT count(*) FROM vendor_track_map WHERE vendor = 'ytmusic')
+                   - coalesce(h.n, 0) AS n
+            FROM wanted w LEFT JOIN held h ON h.analyzer = w.analyzer
+            """,
+            {"analyzers": ",".join(sorted(names)), "now": now},
+        )
+        due = {r["analyzer"]: int(r["n"]) for r in due_rows}
         analyzers = []
         for name in sorted(names):
             by = {r["status"]: r for r in counts if r["analyzer"] == name}
@@ -436,11 +436,12 @@ class AnalysisMixin(RepositoryBase):
         # Both funnels split the matched tracks: every match lands in exactly one
         # bucket, so the buckets sum to total. For the pair a flag wins (it is what
         # the badge shows), then clean (both ok), failed, unusable, a live lease.
+        # AI flags from the ix_track_analyses_ai_flag partial index, not each result jsonb (2026-12)
         (pair,) = self._data_api.execute(
             f"""
             WITH per_track AS (
-                SELECT coalesce(bool_or(a.analyzer = :lofcz AND {_FLAG}), false) AS lofcz,
-                       coalesce(bool_or(a.analyzer = :deezer AND {_FLAG}), false) AS deezer,
+                SELECT coalesce(bool_or(f.analyzer = :lofcz), false) AS lofcz,
+                       coalesce(bool_or(f.analyzer = :deezer), false) AS deezer,
                        count(*) FILTER (WHERE a.status = 'ok') = 2 AS both_ok,
                        coalesce(bool_or(a.status = 'failed'), false) AS failed,
                        coalesce(bool_or(a.status = 'unusable_source'), false) AS unusable,
@@ -448,6 +449,8 @@ class AnalysisMixin(RepositoryBase):
                 FROM vendor_track_map v
                 LEFT JOIN track_analyses a
                   ON a.track_id = v.clouder_track_id AND a.analyzer IN (:lofcz, :deezer)
+                LEFT JOIN track_analyses f ON f.track_id = a.track_id AND f.analyzer = a.analyzer
+                  AND f.status = 'ok' AND (f.result->>'ai_detected')::boolean
                 WHERE v.vendor = 'ytmusic'
                 GROUP BY v.clouder_track_id
             ), t AS (
