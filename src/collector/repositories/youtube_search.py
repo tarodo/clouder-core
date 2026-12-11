@@ -135,33 +135,43 @@ class YoutubeSearchMixin(RepositoryBase):
         year_end = year_start + timedelta(days=weeks_in_year(week_year) * 7 - 1)
         return self._data_api.execute(
             """
-            WITH t AS (
-                SELECT t.style_id, t.publish_date, t.youtube_searched_at,
-                       EXISTS (SELECT 1 FROM vendor_track_map v
-                               WHERE v.clouder_track_id = t.id AND v.vendor = 'ytmusic')
-                           AS found,
-                       EXISTS (SELECT 1 FROM match_review_queue q
-                               WHERE q.clouder_track_id = t.id AND q.vendor = 'ytmusic'
-                                 AND q.status = 'pending') AS review
+            WITH weeks AS MATERIALIZED (
+                -- Joins, not EXISTS per bucket (re-run per FILTER), and identity_map last:
+                -- misestimated at one row it re-ran the aggregate (past 30 s, 2026-12).
+                -- Both joins are 1:1 (ytmusic key, uq_review_pending).
+                SELECT t.style_id, (t.publish_date - :year_start) / 7 + 1 AS week_number,
+                       COUNT(*) AS total,
+                       COUNT(v.clouder_track_id) AS found,
+                       COUNT(*) FILTER (WHERE v.clouder_track_id IS NULL
+                                          AND q.clouder_track_id IS NOT NULL) AS review,
+                       COUNT(*) FILTER (WHERE v.clouder_track_id IS NULL
+                                          AND q.clouder_track_id IS NULL
+                                          AND t.youtube_searched_at IS NOT NULL) AS not_found,
+                       COUNT(*) FILTER (WHERE v.clouder_track_id IS NULL
+                                          AND q.clouder_track_id IS NULL
+                                          AND t.youtube_searched_at IS NULL) AS pending
                 FROM clouder_tracks t
+                LEFT JOIN vendor_track_map v
+                  ON v.clouder_track_id = t.id AND v.vendor = 'ytmusic'
+                LEFT JOIN match_review_queue q
+                  ON q.clouder_track_id = t.id AND q.vendor = 'ytmusic' AND q.status = 'pending'
                 WHERE t.publish_date BETWEEN :year_start AND :year_end
+                GROUP BY 1, 2
             )
             SELECT
-                im.external_id                       AS beatport_style_id,
-                (t.publish_date - :year_start) / 7 + 1 AS week_number,
-                COUNT(*)                             AS total,
-                COUNT(*) FILTER (WHERE t.found)      AS found,
-                COUNT(*) FILTER (WHERE NOT t.found AND t.review) AS review,
-                COUNT(*) FILTER (WHERE NOT t.found AND NOT t.review
-                                   AND t.youtube_searched_at IS NOT NULL) AS not_found,
-                COUNT(*) FILTER (WHERE NOT t.found AND NOT t.review
-                                   AND t.youtube_searched_at IS NULL) AS pending
-            FROM t
+                im.external_id     AS beatport_style_id,
+                w.week_number,
+                SUM(w.total)       AS total,
+                SUM(w.found)       AS found,
+                SUM(w.review)      AS review,
+                SUM(w.not_found)   AS not_found,
+                SUM(w.pending)     AS pending
+            FROM weeks w
             JOIN identity_map im
               ON im.source = 'beatport'
               AND im.entity_type = 'style'
               AND im.clouder_entity_type = 'style'
-              AND im.clouder_id = t.style_id
+              AND im.clouder_id = w.style_id
             GROUP BY 1, 2
             """,
             {"year_start": year_start, "year_end": year_end},
