@@ -275,6 +275,8 @@ PK `(category_id, track_id)`. `source_triage_block_id` is set when the track was
 
 **Claim size (2026-11-29).** A claim takes up to 500 tracks, and a batch pass asks for its whole batch in a few calls. Every claim walks the catalog newest-first past the tracks already analyzed (~200k by late November), so its cost hardly depends on the limit. In November 120 claims of 20 per pass, ~460 a day, made ~25M Aurora read I/Os a day, most of the month's RDS bill.
 
+**Claim indexes (migration 50, 2026-12-11).** The walk probed the `vendor_track_map` and `track_analyses` heaps (fat payload / result jsonb) for every skipped track, ~110k pages per cold claim. Past ~280k analyzed tracks a claim outran the gateway's 30 s, the analyzer retried 500–640 times a day, and Aurora read 40–127M I/Os a day for no results (2026-12-07..11). Covering indexes (`ix_clouder_tracks_by_release`, `ix_vendor_track_map_ytmusic`, `ix_track_analyses_claim`) make every probe index-only, ~18k pages cold and ~0 warm. The walk is still linear in analyzed tracks (CPU); a pending-analysis queue table is the next step if it grows slow again.
+
 ### Triage suggestions tables (migration 45)
 
 | Table | Key | Notes |
