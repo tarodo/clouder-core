@@ -46,6 +46,11 @@ locals {
       metrics = [["AWS/RDS", "ServerlessDatabaseCapacity", "DBClusterIdentifier", aws_rds_cluster.aurora.cluster_identifier]]
     },
     {
+      title   = "Postgres CPU (%) / connections"
+      stat    = "Maximum"
+      metrics = [for m in ["CPUUtilization", "DatabaseConnections"] : ["AWS/RDS", m, "DBInstanceIdentifier", aws_db_instance.postgres.identifier]]
+    },
+    {
       title   = "Failed checks: data quality / auto-ingest"
       stat    = "Maximum"
       metrics = [[local.data_quality_namespace, "FailedChecks"], ["CLOUDER/AutoIngest", "AutoIngestRunFailed"]]

@@ -11,6 +11,11 @@ Secrets Manager under SECRET_NAME. The migration then grants SELECT (token
 tables, sessions and users.email closed). The password goes to the database as
 a SCRAM verifier, so the plaintext never reaches it or its logs; it is never
 printed. The output is the secret ARN for `aws rds-data ... --secret-arn`.
+
+On RDS (ADR-0032), after the clone, recreate the role with the password already in
+SECRET_NAME (no rotation), as the master user over psycopg:
+
+    PYTHONPATH=src .venv/bin/python scripts/create_agent_reader.py --rds
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ import hmac
 import json
 import os
 import secrets
+import sys
 
 ROLE = "clouder_agent_ro"
 SECRET_NAME = "clouder/agent/aurora-readonly"
@@ -61,6 +67,17 @@ def role_sql() -> list[str]:
 
 def main() -> None:
     import boto3
+
+    if "--rds" in sys.argv[1:]:
+        from rds_cutover import master_connect
+
+        secret = boto3.client("secretsmanager").get_secret_value(SecretId=SECRET_NAME)
+        password = json.loads(secret["SecretString"])["password"]
+        with master_connect() as conn:
+            for sql in [*role_sql(), password_sql(password)]:
+                conn.execute(sql)
+        print(f"{ROLE} ready on RDS with the password in {SECRET_NAME}")
+        return
 
     from collector.data_api import create_default_data_api_client
 

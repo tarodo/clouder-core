@@ -1,7 +1,7 @@
 """Daily Aurora catalog snapshot to the analytics lake (bronze/catalog_export/).
 
-Runs the dim read queries through the RDS Data API (ADR-0001: Aurora is reached
-only via the Data API at runtime), pages by primary key (keyset) and writes
+Runs the dim read queries through the DataAPIClient interface (ADR-0032: the
+Data API or PgClient), pages by primary key (keyset) and writes
 line-delimited JSON to S3. Intentionally lightweight: no columnar or DataFrame
 dependency is bundled, so the collector zip stays small — a Glue table types the
 columns and Athena casts on read (spec section 6).

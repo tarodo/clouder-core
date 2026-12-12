@@ -26,7 +26,10 @@ $$;
 
 DO $$
 BEGIN
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rds_iam') THEN
+    -- A fresh RDS runs this as the migrator itself, which cannot grant rds_iam:
+    -- bootstrap (scripts/rds_cutover.py) already did, as master.
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rds_iam')
+       AND NOT pg_has_role('clouder_migrator', 'rds_iam', 'MEMBER') THEN
         GRANT rds_iam TO clouder_migrator;
     END IF;
 END

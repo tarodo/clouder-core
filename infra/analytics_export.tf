@@ -188,6 +188,12 @@ data "aws_iam_policy_document" "catalog_export" {
     resources = [aws_rds_cluster.aurora.arn]
   }
   statement {
+    sid       = "AllowRdsIamConnect"
+    effect    = "Allow"
+    actions   = local.st_db_connect.actions
+    resources = local.st_db_connect.resources
+  }
+  statement {
     sid       = "AllowReadDatabaseSecret"
     effect    = "Allow"
     actions   = ["secretsmanager:GetSecretValue"]
@@ -221,13 +227,13 @@ resource "aws_lambda_function" "catalog_export" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       ANALYTICS_LAKE_BUCKET = aws_s3_bucket.analytics_lake.bucket
       AURORA_CLUSTER_ARN    = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN     = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE       = var.aurora_database_name
       LOG_LEVEL             = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.catalog_export]

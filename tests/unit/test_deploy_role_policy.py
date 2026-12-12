@@ -38,9 +38,11 @@ PREFIX = {
     "aws_rds_": "rds",
     "aws_glue_": "glue",
     "aws_iam_role": "iam",  # roles, their inline policies and attachments
+    "aws_internet_gateway": "ec2",
     "aws_kinesis_firehose_": "firehose",
     "aws_kms_": "kms",
     "aws_lambda_": "lambda",
+    "aws_route_table": "ec2",  # and its associations
     "aws_s3_": "s3",
     "aws_scheduler_": "scheduler",
     "aws_security_group": "ec2",

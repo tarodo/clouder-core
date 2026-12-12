@@ -15,7 +15,7 @@ resource "aws_lambda_function" "curation" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN                        = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN                         = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                           = var.aurora_database_name
@@ -34,7 +34,7 @@ resource "aws_lambda_function" "curation" {
       YTMUSIC_OAUTH_CLIENT_ID_SSM_PARAMETER     = var.ytmusic_client_id_ssm_parameter
       YTMUSIC_OAUTH_CLIENT_SECRET_SSM_PARAMETER = var.ytmusic_client_secret_ssm_parameter
       LOG_LEVEL                                 = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.curation]

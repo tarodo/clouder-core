@@ -186,6 +186,40 @@ resource "aws_cloudwatch_metric_alarm" "aurora_acu_near_max" {
   ok_actions    = local.alarm_actions
 }
 
+# ── RDS PostgreSQL alarms ────────────────────────────────────────
+# A burstable t4g: sustained CPU drains the credits, and at zero it runs at baseline.
+# max_connections is ~180 on 2 GiB, and every warm Lambda container holds its own.
+locals {
+  postgres_alarms = {
+    cpu-high         = { metric = "CPUUtilization", op = "GreaterThanThreshold", threshold = 60, periods = 6, why = "CPU > 60% for 30 min: burst credits are draining" }
+    cpu-credits-low  = { metric = "CPUCreditBalance", op = "LessThanThreshold", threshold = 50, periods = 1, why = "CPU credits < 50: close to baseline throttling" }
+    storage-low      = { metric = "FreeStorageSpace", op = "LessThanThreshold", threshold = 3 * 1024 * 1024 * 1024, periods = 1, why = "free storage < 3 GB" }
+    connections-high = { metric = "DatabaseConnections", op = "GreaterThanThreshold", threshold = 120, periods = 1, why = "connections > 120 of ~180" }
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "postgres" {
+  for_each = local.postgres_alarms
+
+  alarm_name          = "${aws_db_instance.postgres.identifier}-${each.key}"
+  comparison_operator = each.value.op
+  evaluation_periods  = each.value.periods
+  metric_name         = each.value.metric
+  namespace           = "AWS/RDS"
+  period              = 300
+  statistic           = "Average"
+  threshold           = each.value.threshold
+  treat_missing_data  = "notBreaching"
+  alarm_description   = "RDS PostgreSQL ${each.value.why}"
+
+  dimensions = {
+    DBInstanceIdentifier = aws_db_instance.postgres.identifier
+  }
+
+  alarm_actions = local.alarm_actions
+  ok_actions    = local.alarm_actions
+}
+
 # ── Notifications ────────────────────────────────────────────────
 # One topic for every alarm, email-subscribed from the GitHub secret ALARM_EMAIL (the
 # address stays out of this public repo). AWS mails a confirmation link first; nothing is

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import functools
 import json
+import os
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
@@ -123,6 +125,8 @@ class DataAPIClient:
 def create_default_data_api_client(
     resource_arn: str, secret_arn: str, database: str
 ) -> DataAPIClient:
+    if os.environ.get("DB_BACKEND") == "postgres":
+        return _pg_client()
     import boto3
 
     return DataAPIClient(
@@ -131,6 +135,14 @@ def create_default_data_api_client(
         secret_arn=secret_arn,
         database=database,
     )
+
+
+@functools.cache
+def _pg_client() -> DataAPIClient:
+    """One per container: it holds the connections (ADR-0032)."""
+    from .pg_client import PgClient  # lazy: psycopg stays off the Data API path
+
+    return PgClient()
 
 
 def _to_parameter(name: str, value: Any) -> dict[str, Any]:

@@ -53,7 +53,7 @@ resource "aws_lambda_function" "auth_handler" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN                        = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN                         = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                           = var.aurora_database_name
@@ -69,7 +69,7 @@ resource "aws_lambda_function" "auth_handler" {
       JWT_ACCESS_TOKEN_TTL_SECONDS              = tostring(var.jwt_access_token_ttl_seconds)
       JWT_REFRESH_TOKEN_TTL_SECONDS             = tostring(var.jwt_refresh_token_ttl_seconds)
       LOG_LEVEL                                 = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.auth_handler]
