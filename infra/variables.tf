@@ -37,7 +37,7 @@ variable "lambda_timeout_seconds" {
 variable "lambda_memory_mb" {
   description = "Collector Lambda memory size in MB"
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "log_retention_days" {
@@ -505,7 +505,7 @@ variable "auth_handler_lambda_timeout_seconds" {
 variable "auth_handler_lambda_memory_mb" {
   description = "Auth Lambda memory size in MB"
   type        = number
-  default     = 512
+  default     = 1024
 }
 
 variable "auth_authorizer_lambda_timeout_seconds" {
@@ -517,7 +517,7 @@ variable "auth_authorizer_lambda_timeout_seconds" {
 variable "auth_authorizer_lambda_memory_mb" {
   description = "Authorizer Lambda memory size in MB"
   type        = number
-  default     = 256
+  default     = 1024
 }
 
 variable "analysis_token_sha256_ssm_parameter" {
@@ -529,7 +529,7 @@ variable "analysis_token_sha256_ssm_parameter" {
 variable "auth_authorizer_cache_ttl_seconds" {
   description = "API Gateway authorizer result-cache TTL (seconds)"
   type        = number
-  default     = 300
+  default     = 900
 }
 
 variable "curation_lambda_timeout_seconds" {
@@ -540,7 +540,7 @@ variable "curation_lambda_timeout_seconds" {
 
 variable "curation_lambda_memory_mb" {
   type        = number
-  default     = 512
+  default     = 1024
   description = "Curation Lambda memory size (MB)"
 }
 
