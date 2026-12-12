@@ -6,16 +6,37 @@ action is one Lambda invoke, driven by scripts/rds_cutover.py. Plain psycopg, no
 
 from __future__ import annotations
 
+import select
 import time
 from collections.abc import Callable
 from typing import Any
 
 import psycopg
 from psycopg import sql
+from psycopg.abc import Buffer
+from psycopg.copy import LibpqWriter
 
 from .logging_utils import log_event
 
 Connect = Callable[[], psycopg.Connection[Any]]
+
+
+class _DrainingWriter(LibpqWriter):
+    """Sends each COPY chunk before taking the next.
+
+    psycopg flushes COPY writes only on macOS (PREFER_FLUSH). On Linux, when the target takes
+    data slower than the source sends it, libpq's output buffer grows without bound: the
+    2026-12-12 rehearsal filled the 1 GB Lambda on source_entities and timed out.
+    """
+
+    def write(self, data: Buffer) -> None:
+        super().write(data)
+        pgconn = self.connection.pgconn
+        while pgconn.flush():  # libpq: wait for read or write, consume input, flush again
+            readable, _, _ = select.select([pgconn.socket], [pgconn.socket], [])
+            if readable:
+                pgconn.consume_input()
+
 
 _TABLES_SQL = """
     SELECT c.relname, pg_total_relation_size(c.oid)
@@ -91,11 +112,15 @@ def copy_table(source: Connect, target: Connect, table: str) -> dict[str, Any]:
         # and prepare already emptied the table, so this only matters on a re-run.
         dst.execute("SET LOCAL session_replication_role = replica")
         dst.execute(sql.SQL("DELETE FROM {}").format(ident))
+        cur = dst.cursor()
         with (
             src.cursor().copy(
                 sql.SQL("COPY (SELECT {} FROM {}) TO STDOUT").format(cols, ident)
             ) as out,
-            dst.cursor().copy(sql.SQL("COPY {} ({}) FROM STDIN").format(ident, cols)) as into,
+            cur.copy(
+                sql.SQL("COPY {} ({}) FROM STDIN").format(ident, cols),
+                writer=_DrainingWriter(cur),
+            ) as into,
         ):
             for block in out:
                 into.write(block)
