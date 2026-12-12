@@ -5,3 +5,4 @@ scikit-learn==1.7.2
 pydantic>=2.7
 pydantic-settings>=2.3
 structlog
+psycopg[binary]  # PgClient: the worker reads RDS (ADR-0032)

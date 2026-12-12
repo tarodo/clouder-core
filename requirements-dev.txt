@@ -184,6 +184,7 @@ psycopg==3.3.6
     # via
     #   -c requirements-lambda.txt
     #   -r requirements-lambda.in
+    #   -r requirements-ml.in
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
     # via
     #   -c requirements-lambda.txt
