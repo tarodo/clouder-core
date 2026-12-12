@@ -40,6 +40,7 @@ DEPLOYED = {
     "youtube_api_key_ssm_parameter": '"/clouder/youtube/api_key"',
     "migration_aurora_auth_mode": '"iam"',
     "enable_secretsmanager_vpc_endpoint": "false",
+    "db_backend": '"postgres"',
 }
 
 
