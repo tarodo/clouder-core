@@ -24,7 +24,7 @@ and say so every night.
 | `orphan_identities` | `identity_map` rows whose canonical row does not exist | 0 | the identity map is the catalog's foreign key to the outside world |
 | `artists_without_identity` | canonical artists no source maps to | recorded | duplicate suspects (e.g. created by a Spotify playlist import) |
 | `bpm_out_of_range` | tracks with BPM outside 40–250 | 0 | implausible values break DJ filters |
-| `length_out_of_range` | tracks with a length of zero or over three hours (continuous DJ mixes run for hours) | 0 | same |
+| `length_out_of_range` | tracks with a length of zero or over six hours (DJ mixes and trilogies run for hours; a 3 h 07 release tripped the old three-hour limit in 2026-11) | 0 | same; a unit mix-up (a 6-minute track read as 100 h) still fails |
 | `review_backlog_days` | age of the oldest pending match review | recorded | matches stuck in review keep playlists unpublished; it is user workflow state, so it is tracked, not alarmed |
 
 A check with nothing to measure (no tracks in the window, no pending reviews) passes and
@@ -36,7 +36,7 @@ Postgres (`tests/db/test_data_quality_pg.py`).
 
 | Area | Objective |
 |---|---|
-| Freshness | every active, visible style's Saturday-week (closing Friday) is in the catalog by the end of the following Monday, UTC — checked at 00:10 UTC on Tuesday |
+| Freshness | every active, visible style's Saturday-week (closing Friday) is in the catalog by the end of the following Tuesday, UTC — checked at 00:10 UTC on Wednesday. Auto-ingest starts a week on Monday at 3 styles a run, so the last styles land on Tuesday; the old Monday deadline failed every Tuesday (2026-11/12) |
 | Completeness | ISRC on ≥ 99 % and a Spotify match for ≥ 95 % of the last 30 days' tracks |
 | Integrity | no orphan identity rows; no ingest run stuck without a final status |
 | Plausibility | no BPM or length outside physical ranges |

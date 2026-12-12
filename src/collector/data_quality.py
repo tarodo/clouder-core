@@ -17,7 +17,9 @@ from typing import Any
 from .logging_utils import log_event
 
 NAMESPACE = "CLOUDER/DataQuality"
-FRESHNESS_GRACE_DAYS = 4  # a week closes Friday; it is due by the end of Monday (UTC)
+# A week closes Friday; it is due by the end of Tuesday (UTC): auto-ingest starts it on Monday,
+# 3 styles a run, ~3 runs a day, so the last styles land on Tuesday (2026-12).
+FRESHNESS_GRACE_DAYS = 5
 STUCK_RUN_WINDOW_DAYS = 14
 ACTIVE_STYLE_WINDOW_DAYS = 56  # 8 Saturday-weeks
 _FRIDAY = 4
@@ -213,11 +215,11 @@ CHECKS: tuple[Check, ...] = (
     ),
     Check(
         "length_out_of_range",
-        "Tracks with a length of zero or over three hours (continuous DJ mixes run for hours).",
+        "Tracks with a length of zero or over six hours (real releases run past three).",
         """
         SELECT count(*) AS value
         FROM clouder_tracks
-        WHERE length_ms IS NOT NULL AND (length_ms <= 0 OR length_ms > 10800000)
+        WHERE length_ms IS NOT NULL AND (length_ms <= 0 OR length_ms > 21600000)
         """,
         "max",
         0,

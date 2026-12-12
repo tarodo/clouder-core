@@ -159,9 +159,11 @@ def test_bpm_and_length_out_of_range(pg) -> None:
     _track(pg, "normal", bpm=128, length_ms=300000)
     _track(pg, "empty", length_ms=0)
     _track(pg, "dj-mix", length_ms=2 * 3600 * 1000)  # continuous mixes run for hours
+    _track(pg, "trilogy", length_ms=11228520)  # a real 3 h 07 release (Dubstep, 2026-11)
+    _track(pg, "unit-bug", length_ms=360000 * 1000)  # a 6-minute track read in the wrong unit
 
     assert _value(pg, "bpm_out_of_range").value == 1.0
-    assert _value(pg, "length_out_of_range").value == 1.0
+    assert _value(pg, "length_out_of_range").value == 2.0
 
 
 def test_review_backlog_days(pg) -> None:

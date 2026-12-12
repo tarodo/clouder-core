@@ -8,10 +8,10 @@ from collector.data_quality import CHECKS, Check, expected_week_end, run_checks
 
 
 def test_expected_week_end_respects_grace_days() -> None:
-    # Saturday-weeks run Sat..Fri; a week must be in by the end of the Monday after it,
-    # so the run at 00:10 UTC on Tuesday is the first to expect it.
-    assert expected_week_end(date(2026, 10, 6)) == date(2026, 10, 2)  # Tue: Fri + 4
-    assert expected_week_end(date(2026, 10, 5)) == date(2026, 9, 25)  # Mon: still in grace
+    # Saturday-weeks run Sat..Fri; a week must be in by the end of the Tuesday after it (auto-ingest
+    # starts it on Monday, 3 styles a run), so the run at 00:10 UTC on Wednesday first expects it.
+    assert expected_week_end(date(2026, 10, 7)) == date(2026, 10, 2)  # Wed: Fri + 5
+    assert expected_week_end(date(2026, 10, 6)) == date(2026, 9, 25)  # Tue: still in grace
     assert expected_week_end(date(2026, 10, 9)) == date(2026, 10, 2)  # next Friday
 
 
