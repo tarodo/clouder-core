@@ -19,7 +19,7 @@ export function HomePage() {
     return <HomeError refetchAll={refetchAll} error={error} />;
   }
   if (data?.styles.length === 0) return <NoStylesEmpty />;
-  return <HomeBlocks data={data} refetchAll={refetchAll} />;
+  return <HomeBlocks data={data} />;
 }
 
 function HomeError({ refetchAll, error }: { refetchAll: () => void; error?: unknown }) {
@@ -40,17 +40,9 @@ function HomeError({ refetchAll, error }: { refetchAll: () => void; error?: unkn
 
 /** One layout loading or loaded: each block is its own ghost until its data lands, so the
  * page never jumps (the analytics cards load on their own). */
-function HomeBlocks({ data, refetchAll }: { data: HomeData | undefined; refetchAll: () => void }) {
-  const { t } = useTranslation();
+function HomeBlocks({ data }: { data: HomeData | undefined }) {
   return (
     <Stack gap="md" maw={720} mx="auto" px="md">
-      {data?.partialError && (
-        <Alert color="yellow" variant="light" title={t('home.error.partial')}>
-          <Button size="xs" variant="default" onClick={refetchAll}>
-            {t('home.error.partial_retry')}
-          </Button>
-        </Alert>
-      )}
       {data ? <Resume data={data} /> : <ResumeHero target={undefined} />}
       <CountersGrid
         awaitingTriage={data?.awaitingTriageCount}
@@ -66,6 +58,6 @@ function HomeBlocks({ data, refetchAll }: { data: HomeData | undefined; refetchA
 
 /** Only with the blocks loaded: the target check clears a stale curate location. */
 function Resume({ data }: { data: HomeData }) {
-  const target = useResumeTarget(data.activeBlocks, data.blocksByStyle);
+  const target = useResumeTarget(data.activeBlocks);
   return <ResumeHero target={target} />;
 }

@@ -57,6 +57,7 @@ export function TriageListPage() {
         onClose={close}
         styleId={styleId}
         styleName={styleName}
+        onCreated={(b) => navigate(`/curate/${b.style_id}/${b.id}`)}
       />
     </Stack>
   );

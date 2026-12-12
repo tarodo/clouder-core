@@ -42,7 +42,7 @@ function loadedClient() {
     offset: 0,
   });
   qc.setQueryData(
-    ['home', 'activeBlocks', 's1'],
+    ['home', 'activeBlocks'],
     [block('3', 'Afro House'), block('2', 'Melodic House & Techno')],
   );
   const totals = { listened_ms: 58 * 60_000, tracks: 18 };

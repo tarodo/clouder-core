@@ -179,11 +179,13 @@ describe('CreateTriageBlockDialog', () => {
 
   it('submits the proposed week as the date window', async () => {
     const onClose = vi.fn();
+    const onCreated = vi.fn();
     const bodies = capturePost();
-    renderDialog({ onClose });
+    renderDialog({ onClose, onCreated });
     await screen.findByText('W40 · Oct 3 – Oct 9, 2026');
     await userEvent.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ id: 'b1', style_id: 's1' }));
     expect(bodies[0]).toMatchObject({
       style_id: 's1',
       name: 'House W40',

@@ -1,31 +1,28 @@
 import { queryOptions } from '@tanstack/react-query';
 import { api } from '../../../api/client';
 import type {
-  TriageBlockSummary,
   PaginatedTriageBlocks,
+  TriageBlockSummary,
 } from '../../triage/hooks/useTriageBlocksByStyle';
 
-const PAGE_LIMIT = 50;
+// ponytail: one page of 200 (API max); paginate if a user ever has >200 open blocks.
+const PAGE_LIMIT = 200;
 
-export function homeActiveBlocksKey(styleId: string) {
-  return ['home', 'activeBlocks', styleId] as const;
-}
+export const homeActiveBlocksKey = ['home', 'activeBlocks'] as const;
 
-export function homeActiveBlocksQueryOptions(styleId: string) {
+/** Every open block across styles in one request: one cold Lambda, not one per style. */
+export function homeActiveBlocksQueryOptions() {
   return queryOptions({
-    queryKey: homeActiveBlocksKey(styleId),
+    queryKey: homeActiveBlocksKey,
     queryFn: async (): Promise<TriageBlockSummary[]> => {
       const params = new URLSearchParams({
         status: 'IN_PROGRESS',
         limit: String(PAGE_LIMIT),
         offset: '0',
       });
-      const page = await api<PaginatedTriageBlocks>(
-        `/styles/${styleId}/triage/blocks?${params.toString()}`,
-      );
+      const page = await api<PaginatedTriageBlocks>(`/triage/blocks?${params.toString()}`);
       return page.items;
     },
-    enabled: !!styleId,
     staleTime: 30_000,
   });
 }

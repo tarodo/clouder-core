@@ -49,7 +49,7 @@
       "triage": {
         "title": "Open latest active block",
         "context": "{{style}} · {{block}}",
-        "cta": "Open block"
+        "cta": "Start curating"
       },
       "empty": {
         "title": "No active triage yet",
@@ -68,8 +68,6 @@
       "empty_body": "Nothing in progress."
     },
     "error": {
-      "partial": "Some styles failed to load.",
-      "partial_retry": "Retry",
       "full": "Couldn't load your dashboard.",
       "full_retry": "Retry"
     },

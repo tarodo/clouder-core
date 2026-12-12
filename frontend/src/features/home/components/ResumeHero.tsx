@@ -83,7 +83,7 @@ export function ResumeHero({ target }: ResumeHeroProps) {
         title={t('home.resume.triage.context', { style: block.style_name, block: block.name })}
         tracks={block.track_count}
         cta={t('home.resume.triage.cta')}
-        to={`/triage/${block.style_id}/${block.id}`}
+        to={`/curate/${block.style_id}/${block.id}`}
       />
     );
   }
