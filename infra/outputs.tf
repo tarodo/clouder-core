@@ -78,6 +78,21 @@ output "aurora_writer_endpoint" {
   value       = aws_rds_cluster.aurora.endpoint
 }
 
+output "postgres_address" {
+  description = "RDS PostgreSQL endpoint address (DB_HOST)"
+  value       = aws_db_instance.postgres.address
+}
+
+output "postgres_resource_id" {
+  description = "RDS PostgreSQL resource id, the rds-db:connect ARN segment"
+  value       = aws_db_instance.postgres.resource_id
+}
+
+output "postgres_master_secret_arn" {
+  description = "Secrets Manager ARN with the RDS PostgreSQL master credentials"
+  value       = try(aws_db_instance.postgres.master_user_secret[0].secret_arn, "")
+}
+
 output "frontend_url" {
   description = "CloudFront URL for the SPA"
   value       = "https://${aws_cloudfront_distribution.frontend.domain_name}"

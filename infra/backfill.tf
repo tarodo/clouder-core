@@ -38,6 +38,12 @@ data "aws_iam_policy_document" "backfill" {
     resources = [aws_rds_cluster.aurora.arn]
   }
   statement {
+    sid       = "AllowRdsIamConnect"
+    effect    = "Allow"
+    actions   = local.st_db_connect.actions
+    resources = local.st_db_connect.resources
+  }
+  statement {
     sid       = "AllowReadDatabaseSecret"
     effect    = "Allow"
     actions   = ["secretsmanager:GetSecretValue"]
@@ -81,7 +87,7 @@ resource "aws_lambda_function" "backfill" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       RAW_BUCKET_NAME          = aws_s3_bucket.raw.bucket
       RAW_PREFIX               = var.raw_prefix
       SPOTIFY_SEARCH_QUEUE_URL = aws_sqs_queue.spotify_search.url
@@ -89,7 +95,7 @@ resource "aws_lambda_function" "backfill" {
       AURORA_SECRET_ARN        = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE          = var.aurora_database_name
       LOG_LEVEL                = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.backfill]

@@ -177,6 +177,35 @@ variable "private_subnet_b_cidr" {
   default     = "10.60.2.0/24"
 }
 
+variable "public_subnet_a_cidr" {
+  description = "CIDR for the first public subnet of RDS PostgreSQL (the AZ of the first private one)"
+  type        = string
+  default     = "10.60.101.0/24"
+}
+
+variable "public_subnet_b_cidr" {
+  description = "CIDR for the second public subnet of RDS PostgreSQL (the AZ of the second private one)"
+  type        = string
+  default     = "10.60.102.0/24"
+}
+
+variable "db_backend" {
+  description = "Database of the runtime Lambdas: data_api (Aurora through the RDS Data API) or postgres (RDS PostgreSQL through PgClient). ADR-0032."
+  type        = string
+  default     = "data_api"
+
+  validation {
+    condition     = contains(["data_api", "postgres"], var.db_backend)
+    error_message = "db_backend must be either 'data_api' or 'postgres'."
+  }
+}
+
+variable "app_db_user" {
+  description = "PostgreSQL role the runtime Lambdas connect as on RDS PostgreSQL (IAM auth). Must have rds_iam granted."
+  type        = string
+  default     = "clouder_app"
+}
+
 variable "enable_secretsmanager_vpc_endpoint" {
   description = "Create a temporary VPC interface endpoint for Secrets Manager (needed only during DB migrations in private subnets)"
   type        = bool

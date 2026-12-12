@@ -169,6 +169,11 @@ class MigrationSettings(_SettingsBase):
     aurora_port: int = Field(default=5432, alias="AURORA_PORT")
     aurora_auth_mode: str = Field(default="password", alias="AURORA_AUTH_MODE")
     aurora_db_user: str = Field(default="", alias="AURORA_DB_USER")
+    # RDS (ADR-0032): `upgrade` targets it when db_backend=postgres; the clone writes to it.
+    db_backend: str = Field(default="data_api", alias="DB_BACKEND")
+    db_host: str = Field(default="", alias="DB_HOST")
+    db_port: int = Field(default=5432, alias="DB_PORT")
+    db_name: str = Field(default="clouder", alias="DB_NAME")
 
 
 class LoggingSettings(_SettingsBase):

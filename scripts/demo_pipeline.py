@@ -5,7 +5,7 @@ One synthetic Beatport week (plus two malformed records) goes through the
 production code: contract screening, normalization, set-based canonicalization
 and the nightly data-quality checks. Then the same week is replayed to show it
 changes nothing. The Data API is replaced by tests/db/pg_data_api.py, which keeps
-its visibility rules (ADR-0001: psycopg never enters src/collector).
+its visibility rules, like src/collector/pg_client.py does in production (ADR-0032).
 
     make local-db   # Postgres in Docker + migrations
     make demo

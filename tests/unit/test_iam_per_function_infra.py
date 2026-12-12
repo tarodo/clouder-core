@@ -23,7 +23,7 @@ def q(name: str) -> str:
     return f"aws_sqs_queue.{name}.arn"
 
 
-DB = ["local.st_data_api", "local.st_db_secret"]
+DB = ["local.st_data_api", "local.st_db_connect", "local.st_db_secret"]
 SSM = "local.st_ssm_kms"
 TOKENS = "local.st_user_tokens"
 
@@ -116,13 +116,12 @@ REQUIRED: dict[str, list[str]] = {
 }
 
 FORBIDDEN: dict[str, list[str]] = {
-    "collector": [TOKENS, COVERS, "local.sqs_consume", '"ec2:', "rds-db:connect"],
+    "collector": [TOKENS, COVERS, "local.sqs_consume", '"ec2:'],
     "curation": [
         RAW,
         FEATURES,
         "local.sqs_consume",
         '"ec2:',
-        "rds-db:connect",
         "lambda:InvokeFunction",
     ],
     "auth_handler": ['"s3:', '"sqs:', "local.sqs_consume", '"ec2:'],
@@ -134,7 +133,8 @@ FORBIDDEN: dict[str, list[str]] = {
     "auto_enrich_dispatch_worker": [TOKENS, '"s3:', SSM, '"ec2:'],
     "comments_collect_worker": [TOKENS, '"s3:', '"ec2:'],
     "ml_worker": [TOKENS, SSM, RAW, COVERS, '"ec2:', "s3:DeleteObject"],
-    "db_migration": ["local.st_data_api", '"s3:', '"sqs:', TOKENS],
+    # It connects as var.migration_db_user, never as the app role.
+    "db_migration": ["local.st_data_api", "local.st_db_connect", '"s3:', '"sqs:', TOKENS],
 }
 
 
@@ -200,3 +200,29 @@ def test_ml_worker_reads_profiles_and_owns_models() -> None:
     }
     assert f"actions = local.sqs_consume, resources = [{q('ml_jobs')}]" in block
     assert "s3_prefixes" not in block
+
+
+def test_every_aurora_lambda_can_reach_postgres() -> None:
+    # Flipping var.db_backend must move every DB Lambda at once: a missed one keeps reading
+    # Aurora, or connects without DB_HOST, or gets AccessDenied on its IAM token.
+    functions = re.findall(r'resource "aws_lambda_function" "([a-z_]+)"', TF)
+    db_functions = [
+        f for f in functions if "AURORA_" in _block(f'resource "aws_lambda_function" "{f}"')
+    ]
+    assert len(db_functions) == 17
+    for function in db_functions:
+        fn = _block(f'resource "aws_lambda_function" "{function}"')
+        if function == "db_migration":  # connects as var.migration_db_user
+            assert "merge(local.db_endpoint_env," in fn
+            assert "aws_db_instance.postgres.resource_id" in role_block(function)
+            continue
+        assert "merge(local.db_env," in fn, function
+        if "module." in fn:
+            assert "local.st_db_connect" in role_block(function), function
+        else:  # an own aws_iam_role, its policy in the same file
+            own = next(
+                p.read_text()
+                for p in INFRA.glob("*.tf")
+                if f'"aws_lambda_function" "{function}"' in p.read_text()
+            )
+            assert "local.st_db_connect" in own, function

@@ -8,7 +8,7 @@ Mirrors the Data API behaviour the repository relies on:
 - dict/list parameters are sent as JSON (Data API `typeHint=JSON`);
 - str parameters are typed `varchar`, like the Data API's JDBC `setString`
   (psycopg's default `text` makes `col <> :p` and `THEN :p` disagree on the type).
-psycopg stays out of src/collector (ADR-0001).
+Production uses collector.pg_client.PgClient (ADR-0032), which binds the same way.
 """
 
 from __future__ import annotations

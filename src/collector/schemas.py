@@ -76,13 +76,14 @@ class MigrationCommand(BaseModel):
 
     action: str = "upgrade"
     revision: str = "head"
+    table: str | None = None
 
     @field_validator("action")
     @classmethod
     def _validate_action(cls, value: str) -> str:
         action = value.strip().lower()
-        if action != "upgrade":
-            raise ValueError("Unsupported action. Only 'upgrade' is allowed.")
+        if action not in _MIGRATION_ACTIONS:
+            raise ValueError(f"Unsupported action. Allowed: {', '.join(_MIGRATION_ACTIONS)}.")
         return action
 
     @field_validator("revision")
@@ -90,6 +91,16 @@ class MigrationCommand(BaseModel):
     def _normalize_revision(cls, value: str) -> str:
         normalized = value.strip()
         return normalized or "head"
+
+    @model_validator(mode="after")
+    def _table_for_clone_table(self) -> MigrationCommand:
+        self.table = (self.table or "").strip() or None
+        if self.action == "clone_table" and self.table is None:
+            raise ValueError("table is required for clone_table")
+        return self
+
+
+_MIGRATION_ACTIONS = ("upgrade", "clone_prepare", "clone_table", "clone_finish")
 
 
 class VendorMatchMessage(BaseModel):

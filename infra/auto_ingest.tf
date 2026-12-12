@@ -58,6 +58,12 @@ data "aws_iam_policy_document" "auto_ingest" {
     resources = [aws_rds_cluster.aurora.arn]
   }
   statement {
+    sid       = "AllowRdsIamConnect"
+    effect    = "Allow"
+    actions   = local.st_db_connect.actions
+    resources = local.st_db_connect.resources
+  }
+  statement {
     sid       = "AllowReadDatabaseSecret"
     effect    = "Allow"
     actions   = ["secretsmanager:GetSecretValue"]
@@ -117,7 +123,7 @@ resource "aws_lambda_function" "auto_ingest" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       BEATPORT_USERNAME_SSM_PARAMETER = local.beatport_username_ssm
       BEATPORT_PASSWORD_SSM_PARAMETER = local.beatport_password_ssm
       BEATPORT_CLIENT_ID              = var.beatport_client_id
@@ -133,7 +139,7 @@ resource "aws_lambda_function" "auto_ingest" {
       AUTO_INGEST_SCHEDULE_GROUP      = aws_scheduler_schedule_group.auto_ingest.name
       AUTO_INGEST_SCHEDULER_ROLE_ARN  = aws_iam_role.auto_ingest_scheduler.arn
       LOG_LEVEL                       = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.auto_ingest]

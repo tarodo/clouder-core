@@ -11,7 +11,7 @@ resource "aws_lambda_function" "collector" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       RAW_BUCKET_NAME             = aws_s3_bucket.raw.bucket
       RAW_PREFIX                  = var.raw_prefix
       BEATPORT_API_BASE_URL       = var.beatport_api_base_url
@@ -34,7 +34,7 @@ resource "aws_lambda_function" "collector" {
       BEATPORT_USERNAME_SSM_PARAMETER = local.beatport_username_ssm
       BEATPORT_PASSWORD_SSM_PARAMETER = local.beatport_password_ssm
       BEATPORT_CLIENT_ID              = var.beatport_client_id
-    }
+    })
   }
 
   depends_on = [
@@ -54,7 +54,7 @@ resource "aws_lambda_function" "canonicalization_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       RAW_BUCKET_NAME          = aws_s3_bucket.raw.bucket
       RAW_PREFIX               = var.raw_prefix
       SPOTIFY_SEARCH_QUEUE_URL = aws_sqs_queue.spotify_search.url
@@ -62,7 +62,7 @@ resource "aws_lambda_function" "canonicalization_worker" {
       AURORA_SECRET_ARN        = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE          = var.aurora_database_name
       LOG_LEVEL                = "INFO"
-    }
+    })
   }
 
   depends_on = [
@@ -87,7 +87,7 @@ resource "aws_lambda_function" "db_migration" {
   }
 
   environment {
-    variables = {
+    variables = merge(local.db_endpoint_env, {
       AURORA_WRITER_ENDPOINT = aws_rds_cluster.aurora.endpoint
       AURORA_DATABASE        = var.aurora_database_name
       AURORA_PORT            = "5432"
@@ -95,7 +95,7 @@ resource "aws_lambda_function" "db_migration" {
       AURORA_AUTH_MODE       = var.migration_aurora_auth_mode
       AURORA_DB_USER         = var.migration_db_user
       LOG_LEVEL              = "INFO"
-    }
+    })
   }
 
   depends_on = [
@@ -131,7 +131,7 @@ resource "aws_lambda_function" "spotify_search_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       SPOTIFY_CREDENTIALS_SECRET_ARN      = var.spotify_credentials_secret_arn
       SPOTIFY_CLIENT_ID_SSM_PARAMETER     = var.spotify_client_id_ssm_parameter
       SPOTIFY_CLIENT_SECRET_SSM_PARAMETER = var.spotify_client_secret_ssm_parameter
@@ -145,7 +145,7 @@ resource "aws_lambda_function" "spotify_search_worker" {
       VENDORS_ENABLED                     = "spotify"
       SPOTIFY_METADATA_FALLBACK_ENABLED   = "true"
       SPOTIFY_MIN_REQUEST_INTERVAL_MS     = var.spotify_min_request_interval_ms
-    }
+    })
   }
 
   depends_on = [
@@ -182,7 +182,7 @@ resource "aws_lambda_function" "youtube_search_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN             = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
@@ -190,7 +190,7 @@ resource "aws_lambda_function" "youtube_search_worker" {
       YOUTUBE_SEARCH_MIN_INTERVAL_MS = var.youtube_search_min_interval_ms
       YOUTUBE_SEARCH_BAN_SECONDS     = var.youtube_search_ban_seconds
       FUZZY_MATCH_THRESHOLD          = "0.92"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.youtube_search_worker]
@@ -253,7 +253,7 @@ resource "aws_lambda_function" "vendor_match_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       SPOTIFY_CREDENTIALS_SECRET_ARN      = var.spotify_credentials_secret_arn
       SPOTIFY_CLIENT_ID_SSM_PARAMETER     = var.spotify_client_id_ssm_parameter
       SPOTIFY_CLIENT_SECRET_SSM_PARAMETER = var.spotify_client_secret_ssm_parameter
@@ -265,7 +265,7 @@ resource "aws_lambda_function" "vendor_match_worker" {
       FUZZY_MATCH_THRESHOLD               = tostring(var.fuzzy_match_threshold)
       FUZZY_DURATION_TOLERANCE_MS         = tostring(var.fuzzy_duration_tolerance_ms)
       COMMENT_COLLECT_QUEUE_URL           = aws_sqs_queue.comments_collect.url
-    }
+    })
   }
 
   depends_on = [
@@ -300,7 +300,7 @@ resource "aws_lambda_function" "label_enricher_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       GEMINI_API_KEY_SSM_PARAMETER   = var.gemini_api_key_ssm_parameter
       OPENAI_API_KEY_SSM_PARAMETER   = var.openai_api_key_ssm_parameter
       TAVILY_API_KEY_SSM_PARAMETER   = var.tavily_api_key_ssm_parameter
@@ -312,7 +312,7 @@ resource "aws_lambda_function" "label_enricher_worker" {
       AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
       LOG_LEVEL                      = "INFO"
-    }
+    })
   }
 
   depends_on = [
@@ -350,7 +350,7 @@ resource "aws_lambda_function" "artist_enricher_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       GEMINI_API_KEY_SSM_PARAMETER   = var.gemini_api_key_ssm_parameter
       OPENAI_API_KEY_SSM_PARAMETER   = var.openai_api_key_ssm_parameter
       TAVILY_API_KEY_SSM_PARAMETER   = var.tavily_api_key_ssm_parameter
@@ -362,7 +362,7 @@ resource "aws_lambda_function" "artist_enricher_worker" {
       AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
       LOG_LEVEL                      = "INFO"
-    }
+    })
   }
 
   depends_on = [
@@ -398,7 +398,7 @@ resource "aws_lambda_function" "auto_enrich_dispatch_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN          = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN           = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE             = var.aurora_database_name
@@ -406,7 +406,7 @@ resource "aws_lambda_function" "auto_enrich_dispatch_worker" {
       ARTIST_ENRICHMENT_QUEUE_URL = aws_sqs_queue.artist_enrichment.url
       COMMENT_COLLECT_QUEUE_URL   = aws_sqs_queue.comments_collect.url
       LOG_LEVEL                   = "INFO"
-    }
+    })
   }
 
   depends_on = [
@@ -451,14 +451,14 @@ resource "aws_lambda_function" "ml_worker" {
   source_code_hash = filebase64sha256(local.ml_worker_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN    = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN     = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE       = var.aurora_database_name
       AUDIO_FEATURES_BUCKET = aws_s3_bucket.audio_features.bucket
       ML_JOBS_QUEUE_URL     = aws_sqs_queue.ml_jobs.url
       LOG_LEVEL             = "INFO"
-    }
+    })
   }
 
   depends_on = [aws_cloudwatch_log_group.ml_worker]
@@ -489,14 +489,14 @@ resource "aws_lambda_function" "comments_collect_worker" {
   source_code_hash = filebase64sha256(local.lambda_zip_file)
 
   environment {
-    variables = {
+    variables = merge(local.db_env, {
       AURORA_CLUSTER_ARN            = aws_rds_cluster.aurora.arn
       AURORA_SECRET_ARN             = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE               = var.aurora_database_name
       COMMENT_PLATFORMS_ENABLED     = "youtube"
       YOUTUBE_API_KEY_SSM_PARAMETER = var.youtube_api_key_ssm_parameter
       LOG_LEVEL                     = "INFO"
-    }
+    })
   }
 
   depends_on = [
