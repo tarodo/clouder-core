@@ -132,6 +132,9 @@ def test_clone_copies_rows_exactly(dbs) -> None:
     assert _rows(dst_dsn, pending) == [("t1", False), ("t2", True)]
     seq = "SELECT last_value, is_called FROM auto_ingest_attempts_id_seq"
     assert _rows(dst_dsn, seq) == [(3, True)]
+    # finish vacuumed: index-only scans need the visibility map.
+    visible = "SELECT relpages > 0 AND relallvisible = relpages FROM pg_class WHERE relname = 'clouder_tracks'"
+    assert _rows(dst_dsn, visible) == [(True,)]
 
     assert db_clone.copy_table(source, target, "alembic_version")["status"] == "error"
     assert db_clone.copy_table(source, target, 'users"; --')["status"] == "error"
