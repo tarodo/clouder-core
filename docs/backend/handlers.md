@@ -16,7 +16,7 @@ Auth flows are handled by a separate Lambda (`collector.auth_handler`) documente
 
 The AWS resource prefix is `clouder-prod-`, derived from `var.project` + `var.environment` in Terraform. A few resources deliberately keep the older `beatport-prod-*` name (renaming them would mean data loss): the `raw` ingest bucket, the Terraform state bucket and lock table, the Athena workgroup, and the frontend OAC / CloudFront functions. The lake and frontend buckets carry the new prefix.
 
-See also: [data-api.md](data-api.md), [providers.md](providers.md), [ADR-0001](../adr/0001-data-api-runtime.md), [ADR-0004](../adr/0004-provider-abstraction.md).
+See also: [data-api.md](data-api.md), [providers.md](providers.md), [ADR-0032](../adr/0032-rds-postgres-direct-driver.md), [ADR-0004](../adr/0004-provider-abstraction.md).
 
 ---
 
@@ -63,7 +63,7 @@ The handler logs in to Beatport itself (SSM credentials, as auto-ingest does); t
 
 ### `GET /runs/{run_id}`
 
-Returns 503 with `error_code: db_not_configured` when `AURORA_CLUSTER_ARN` / `AURORA_SECRET_ARN` are not set. This is expected in environments without Aurora configured; it is not a bug.
+Returns 503 with `error_code: db_not_configured` when `AURORA_CLUSTER_ARN` / `AURORA_SECRET_ARN` are not set. This is expected in environments without a database configured; it is not a bug. The `AURORA_*` vars stay the gate on `DB_BACKEND=postgres` too.
 
 ### Error response shape
 
@@ -100,14 +100,14 @@ For each SQS record:
 1. Parse `CanonicalizationMessage` (Pydantic). Invalid JSON/schema → log error, skip record (message is deleted).
 2. Read raw Beatport releases from S3 (`payload.s3_key`).
 3. Normalize via `normalize_tracks` → a `NormalizedBundle` of tracks, artists, labels, albums, relations.
-4. Canonicalize via `Canonicalizer(repository).process_run(run_id, bundle)` — upserts into Aurora.
+4. Canonicalize via `Canonicalizer(repository).process_run(run_id, bundle)` — upserts into PostgreSQL.
 5. Mark run `COMPLETED` in `clouder_ingest_runs`.
 6. Enqueue a Spotify-search message for the run (best-effort).
 
 ### Retry and DLQ behavior
 
 - **Transient failures** (any exception that is not `ValueError`, `TypeError`, `KeyError`, or `StorageError`) re-raise, which causes SQS to retry up to the configured maximum (`maxReceiveCount`). After that, the message goes to the DLQ.
-- **Permanent failures** (`_PERMANENT_ERRORS`) log the error, mark the run `FAILED` in Aurora, then `continue` — the message is **not** re-raised, so SQS deletes it without DLQ. This prevents pointless cycling of malformed data.
+- **Permanent failures** (`_PERMANENT_ERRORS`) log the error, mark the run `FAILED` in the database, then `continue` — the message is **not** re-raised, so SQS deletes it without DLQ. This prevents pointless cycling of malformed data.
 
 ### Idempotency
 
@@ -130,7 +130,7 @@ SQS (`SPOTIFY_SEARCH_QUEUE_URL`). Messages are sent by the canonicalization work
 ### Processing flow
 
 1. Parse `SpotifySearchMessage` (Pydantic).
-2. Query Aurora for tracks needing ISRC search: `repository.find_tracks_needing_spotify_search(limit=batch_size)`. This query JOINs `clouder_track_artists`/`clouder_artists` to project `length_ms` for metadata-fallback scoring.
+2. Query the database for tracks needing ISRC search: `repository.find_tracks_needing_spotify_search(limit=batch_size)`. This query JOINs `clouder_track_artists`/`clouder_artists` to project `length_ms` for metadata-fallback scoring.
 3. Call `registry.get_lookup("spotify").lookup_batch_by_isrc(...)`. This delegates to `SpotifyClient.search_tracks_by_isrc`.
 4. Write raw batch results to S3 (`SPOTIFY_RAW_PREFIX`).
 5. Process in 200-record chunks: upsert `source_entities`, `identity_map` rows, batch-update `clouder_tracks` with `spotify_id`, `release_type`, `spotify_release_date`.
@@ -194,22 +194,24 @@ See also: [providers.md](providers.md), [ADR-0004](../adr/0004-provider-abstract
 
 ### Trigger
 
-Direct invocation (not HTTP, not SQS). The deploy workflow invokes it via AWS SDK after `terraform apply`. The event payload is a `MigrationCommand` with optional `revision` (default `"head"`).
+Direct invocation (not HTTP, not SQS). The deploy workflow invokes it via AWS SDK after `terraform apply`. The event payload is a `MigrationCommand`: `action` (default `"upgrade"`) and optional `revision` (default `"head"`). The other actions — `clone_prepare`, `clone_table {table}`, `clone_finish` — copied Aurora into RDS at the cutover (`src/collector/db_clone.py`, driven by `scripts/rds_cutover.py`); they refuse to run when `DB_BACKEND=postgres`, because RDS is live.
 
 ### Alembic invocation
 
 The handler builds a database URL (`_build_alembic_database_url`) and calls `alembic.command.upgrade(config, revision)`. At Lambda runtime, migration scripts live in `db_migrations/` (the package zip renames `alembic/` → `db_migrations/`). Locally they live in `alembic/`. The handler locates the script directory relative to its own file path.
 
-### Auth modes
+### Target and auth
 
-`AURORA_AUTH_MODE` (env var, default `password`):
+The Lambda runs in the VPC's private subnets and reaches the database's private address.
 
-- `password` — reads `username`/`password` from the Secrets Manager secret at `AURORA_SECRET_ARN`. The master RDS secret (`rds!cluster-...`) must not be deleted.
-- `iam` — generates an RDS IAM auth token via `boto3.client("rds").generate_db_auth_token(...)` using `AURORA_DB_USER`. Does not need `AURORA_SECRET_ARN`.
+- `DB_BACKEND=postgres` (production) — `upgrade` targets RDS PostgreSQL at `DB_HOST` / `DB_PORT` / `DB_NAME` as `AURORA_DB_USER` (`clouder_migrator`) with an IAM token, whatever `AURORA_AUTH_MODE` says.
+- `DB_BACKEND=data_api` — `upgrade` targets Aurora; `AURORA_AUTH_MODE` (default `password`) picks the login:
+  - `password` — reads `username`/`password` from the Secrets Manager secret at `AURORA_SECRET_ARN`.
+  - `iam` — generates an RDS IAM auth token via `boto3.client("rds").generate_db_auth_token(...)` for `AURORA_DB_USER`. Does not need `AURORA_SECRET_ARN`.
 
-Both modes construct a `postgresql+psycopg://` URL passed to Alembic. `psycopg` is intentionally used only here (local + Lambda migration path); it must not be imported in any handler Lambda path.
+Every path builds a `postgresql+psycopg://` URL for Alembic. Outside `PgClient`, psycopg is used only here (Alembic and the clone) and in local scripts.
 
-See also: [data-api.md](data-api.md), [gotchas.md](gotchas.md), [ADR-0005](../adr/0005-iam-auth-migration.md).
+See also: [data-api.md](data-api.md), [gotchas.md](gotchas.md), [ADR-0005](../adr/0005-iam-auth-migration.md), [ADR-0032](../adr/0032-rds-postgres-direct-driver.md).
 
 ---
 

@@ -52,7 +52,7 @@ After the state check:
 1. Exchanges `code` + `code_verifier` with Spotify's token endpoint (PKCE).
 2. Fetches the user profile (`/me`) using the returned Spotify access token.
 3. Rejects non-Premium accounts (`premium_required`, 403).
-4. Upserts the CLOUDER user record and stores the encrypted Spotify access + refresh tokens in Aurora (KMS envelope encryption via `KMS_USER_TOKENS_KEY_ARN`).
+4. Upserts the CLOUDER user record and stores the encrypted Spotify access + refresh tokens in PostgreSQL (KMS envelope encryption via `KMS_USER_TOKENS_KEY_ARN`).
 5. Creates a new session, issues a CLOUDER refresh JWT and signs it with `JWT_SIGNING_KEY_SSM_PARAMETER` (HS256). The SHA-256 hash of the JWT is stored in the session row — this is the replay-detection anchor (see [ADR-0015](../adr/0015-refresh-cookie-replay.md)).
 6. Issues a short-lived CLOUDER access JWT.
 
@@ -96,7 +96,7 @@ POST /auth/refresh
 The handler:
 
 1. Reads `refresh_token` cookie → verifies signature and expiry.
-2. Loads the active session from Aurora; checks `user_id` matches.
+2. Loads the active session from PostgreSQL; checks `user_id` matches.
 3. Computes SHA-256 of the inbound JWT and compares to `session.refresh_token_hash`. A mismatch means the token was already used → **replay detected** (see below).
 4. Decrypts the stored Spotify refresh token (KMS envelope) and calls Spotify's token refresh endpoint.
 5. Re-encrypts and upserts the new Spotify tokens.

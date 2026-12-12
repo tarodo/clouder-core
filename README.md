@@ -14,7 +14,7 @@
 
 Every week brings a new wave of electronic-music releases on Beatport. For a DJ, turning "what came out this week" into "what goes into my set" means pulling the releases, matching each track across Spotify and YouTube Music, checking labels and artists, weeding out AI-generated music, auditioning, and sorting into playlists. CLOUDER automates the data side of that workflow and gives a small group of DJs a fast, keyboard-first app for the human side, where each DJ's own model suggests where a track belongs.
 
-Under the hood it is a real data system: scheduled batch ingestion into an S3 raw zone, a canonical catalog in Aurora PostgreSQL built by entity resolution, data contracts and nightly data-quality checks, asynchronous enrichment workers, audio analysis feeding a feature store on S3, per-user models trained in Lambda, vector search in PostgreSQL, and an Iceberg lakehouse built by dbt on Athena. Everything is defined in Terraform and deployed by GitHub Actions on every merge to `main`.
+Under the hood it is a real data system: scheduled batch ingestion into an S3 raw zone, a canonical catalog in PostgreSQL built by entity resolution, data contracts and nightly data-quality checks, asynchronous enrichment workers, audio analysis feeding a feature store on S3, per-user models trained in Lambda, vector search in PostgreSQL, and an Iceberg lakehouse built by dbt on Athena. Everything is defined in Terraform and deployed by GitHub Actions on every merge to `main`.
 
 > **Status:** in production for a small closed group of DJs (access goes through a Spotify allow-list). **[Try the app on sample data](https://tarodo.github.io/clouder-core/demo/)** — the same code in your browser, no login; the screenshots below are rendered from its components.
 
@@ -24,7 +24,7 @@ The engineering decisions behind the system and what each one bought, measured o
 
 | Decision | Result | Details |
 |---|---|---|
-| Set-based SQL canonicalization instead of row-by-row Data API calls | 9.9–14.8 s per 1,000 tracks in production, where the row-by-row version took a median 241 s; an average week takes 55 Data API calls | [benchmark](docs/benchmarks/canonicalization.md), [ADR-0022](docs/adr/0022-set-based-canonicalization.md) |
+| Set-based SQL canonicalization instead of row-by-row Data API calls | 9.9–14.8 s per 1,000 tracks in production, where the row-by-row version took a median 241 s; an average week took 55 Data API calls (measured on Aurora, before the move to RDS) | [benchmark](docs/benchmarks/canonicalization.md), [ADR-0022](docs/adr/0022-set-based-canonicalization.md) |
 | Replay-safe writes keyed on observation time, previewed as a dry-run diff | 153 runs / 100,268 tracks replayed in 7 min 56 s; a second run changes nothing | [backfill](docs/ops/backfill.md), [ADR-0024](docs/adr/0024-replayable-canonicalization-backfill.md) |
 | Iceberg silver/gold built by dbt on Athena | A full-table aggregate runs in 0.77 s on silver; the same query over the raw bronze files (1,243 small Parquet files) took 6.1–7.0 s. SCD2 track history, deduplicated events | [lakehouse](docs/data/lakehouse.md), [ADR-0025](docs/adr/0025-iceberg-dbt-lakehouse.md), [lineage](https://tarodo.github.io/clouder-core/lineage/) |
 | A data contract on every raw record, with quarantine and drift alarms | Bad records never reach the catalog; on replayed history the drift alarm would have fired on 2026-09-13 | [contracts](docs/data/contracts.md), [ADR-0026](docs/adr/0026-raw-data-contract.md) |
@@ -47,7 +47,7 @@ flowchart LR
   API & AI --> DB
   Q --> CAN["canonicalization λ<br/>contract · set-based upserts"]
   RAW --> CAN
-  CAN --> DB[("Aurora PostgreSQL + pgvector<br/>via RDS Data API")]
+  CAN --> DB[("RDS PostgreSQL 16 + pgvector<br/>TLS + IAM auth")]
   CAN -->|SQS| ENR["enrichment workers<br/>Spotify · YouTube Music · LLM research"]
   API -->|SQS| ENR
   ENR --> DB
@@ -63,18 +63,17 @@ flowchart LR
   SIL & BRZ --> ATH["Athena"] --> API
 ```
 
-The full diagram and the list of all 20 Lambda functions are in [`docs/architecture.md`](docs/architecture.md); [`docs/engineering-highlights.md`](docs/engineering-highlights.md) points to the code worth reading first. Key decisions (all 31 in [`docs/adr/`](docs/adr/README.md)):
+The full diagram and the list of all 20 Lambda functions are in [`docs/architecture.md`](docs/architecture.md); [`docs/engineering-highlights.md`](docs/engineering-highlights.md) points to the code worth reading first. Key decisions (all 32 in [`docs/adr/`](docs/adr/README.md)):
 
 | Decision | Why | ADR |
 |---|---|---|
-| RDS Data API instead of a DB driver in Lambda | Survives Aurora auto-pause; no connection pooling; most functions need no VPC | [0001](docs/adr/0001-data-api-runtime.md) |
+| RDS PostgreSQL through a drop-in direct driver, replacing Aurora and the Data API | No per-I/O bill and no cold start; a call costs ~1 ms instead of an HTTPS round trip; repository code did not change | [0032](docs/adr/0032-rds-postgres-direct-driver.md) |
 | Shared canonical catalog + per-user overlay | One ingest serves every user; curation state stays private | [0002](docs/adr/0002-multi-tenant-overlay.md) |
 | Provider abstraction behind `VENDORS_ENABLED` | Add or disable a music vendor without touching pipeline code | [0004](docs/adr/0004-provider-abstraction.md) |
-| Aurora Serverless v2 with `min_acu = 0` | Pauses when idle; the cold-start trade-off is documented with a mitigation | [0014](docs/adr/0014-aurora-min-acu-zero.md) |
 | Plain SQL checks + CloudWatch, not a DQ framework | Eleven checks did not justify a framework's dependencies | [0023](docs/adr/0023-sql-data-quality-checks.md) |
 | Iceberg + dbt only where live queries fell short | Deduplication, history and small files were real problems | [0025](docs/adr/0025-iceberg-dbt-lakehouse.md) |
 | Login per run for scheduled ingest | No long-lived Beatport token stored anywhere | [0027](docs/adr/0027-auto-ingest.md) |
-| Audio analysis as an external worker behind a claim / results contract | The catalog depends only on the results; the worker runs on a GPU machine outside AWS, in 6-hour passes so Aurora can pause between them | [0030](docs/adr/0030-analyzer-black-box.md) |
+| Audio analysis as an external worker behind a claim / results contract | The catalog depends only on the results; the worker runs on a GPU machine outside AWS, in 6-hour passes | [0030](docs/adr/0030-analyzer-black-box.md) |
 
 ### Where the data lives
 
@@ -99,7 +98,7 @@ s3://<audio-features>/
   models/similarity/sim-1.npz           the projection behind the similar-tracks vectors
 ```
 
-Aurora PostgreSQL holds the operational model: source entities → identity map
+PostgreSQL holds the operational model: source entities → identity map
 (`source × entity_type × external_id → canonical id`) → canonical catalog → per-user overlay.
 Next to the catalog it keeps the analysis results, each user's model predictions and a
 256-dimension sound vector per recording (pgvector).
@@ -108,7 +107,7 @@ Next to the catalog it keeps the analysis results, each user's model predictions
 
 **Data engineering**
 - Partitioned raw zone on S3 with run metadata and a run state machine; replay-safe, idempotent reprocessing from raw with a dry-run diff.
-- Canonicalization through an identity map (`source × entity_type × external_id → canonical id`), set-based upserts sized to the Data API limits.
+- Canonicalization through an identity map (`source × entity_type × external_id → canonical id`), set-based upserts in bounded chunks.
 - Cross-vendor entity resolution: ISRC matching, metadata fallback, fuzzy scoring, a human review queue, and measured precision.
 - Data contracts with record-level quarantine and drift alarms; nightly data-quality checks with SLOs.
 - An event lakehouse: schema-validated telemetry → Firehose → Parquet bronze → dbt (incremental MERGE, SCD2) → Iceberg silver/gold on Athena, with unit and data tests and published lineage.
@@ -120,9 +119,9 @@ Next to the catalog it keeps the analysis results, each user's model predictions
 - AI-generated music screening: two detectors' verdicts set a three-level badge, flagged tracks go to DISCARD in open triage blocks, and labels and artists carry an AI reputation level.
 
 **Cloud & infrastructure**
-- 20 AWS Lambda functions, 9 SQS work queues each with a dead-letter queue, 2 Step Functions state machines, EventBridge Scheduler, Aurora Serverless v2, S3, Kinesis Data Firehose, Glue, Athena, CodeBuild, API Gateway, CloudFront, KMS, SSM — 290 Terraform resource definitions.
+- 20 AWS Lambda functions, 9 SQS work queues each with a dead-letter queue, 2 Step Functions state machines, EventBridge Scheduler, RDS PostgreSQL, S3, Kinesis Data Firehose, Glue, Athena, CodeBuild, API Gateway, CloudFront, KMS, SSM — 290 Terraform resource definitions.
 - GitHub Actions with OIDC and two roles: pull requests plan Terraform under a read-only role, and only the `production` environment can assume the deploy role ([ADR-0028](docs/adr/0028-ci-roles.md)). Deploys land DB migrations before API code, smoke-test the result and roll the API back to the previous Lambda versions in seconds if it fails ([ADR-0029](docs/adr/0029-api-aliases-smoke-rollback.md)).
-- A least-privilege IAM role per Lambda; API Gateway throttling and JSON access logs; Aurora deletion protection with 7-day backups; error alarms on every function plus throttle and 5xx alarms on the API, routed to email through SNS.
+- A least-privilege IAM role per Lambda; API Gateway throttling and JSON access logs; database deletion protection with 7-day backups; error alarms on every function, throttle and 5xx alarms on the API, and connection, CPU-credit and storage alarms on the database, routed to email through SNS.
 
 **Software engineering**
 - About 4,400 automated tests: ~2,850 backend (including a suite against a real PostgreSQL 16), ~1,550 frontend (unit and real-browser layout tests), plus dbt unit and data tests.
@@ -139,12 +138,12 @@ Next to the catalog it keeps the analysis results, each user's model predictions
 | **Step Functions** | Backfill (plan → map over runs → summarize → DQ check) and the nightly dbt transform |
 | **EventBridge / Scheduler** | Nightly catalog export and data-quality checks; YouTube Music search every 30 minutes; daily auto-ingest planning with one-time run schedules |
 | **S3** | Versioned raw zone with a quarantine prefix; analytics lake; audio feature store and model artifacts; SPA hosting |
-| **Aurora PostgreSQL Serverless v2** | Canonical catalog and user data via the RDS Data API; pgvector for similar tracks; auto-pause |
+| **RDS PostgreSQL** | Canonical catalog and user data on one `db.t4g.small`, reached over TLS with IAM auth; pgvector for similar tracks |
 | **Kinesis Data Firehose** | Telemetry ingest with JSON → Parquet conversion and dynamic partitioning |
 | **Glue Data Catalog + Athena** | Bronze tables with partition projection; Iceberg silver/gold; per-user analytics |
 | **CodeBuild** | Runs `dbt build` for the nightly transform |
 | **CloudWatch + SNS** | Structured JSON logs, API access logs, log metric filters, alarms on every function's errors, API throttles and 5xx, account concurrency and data/pipeline health, email notifications |
-| **KMS / SSM / Secrets Manager** | Envelope encryption of users' OAuth tokens; vendor credentials; Aurora credentials |
+| **KMS / SSM / Secrets Manager** | Envelope encryption of users' OAuth tokens; vendor credentials; the database master password |
 | **CloudFront** | SPA delivery with Origin Access Control |
 | **IAM** | A least-privilege execution role per Lambda (its own log group and only what its code uses); a read-only role for pull-request plans and an environment-gated deploy role, both through GitHub OIDC |
 
@@ -185,7 +184,7 @@ Rendered from the app's React components with sample data (`cd frontend && pnpm 
 
 ![Analytics cards](docs/assets/analytics.png)
 
-**Operations** — production, last 7 days, from the CloudWatch dashboard defined in Terraform ([`infra/dashboard.tf`](infra/dashboard.tf); refresh with `scripts/dashboard_snapshots.py`). Aurora scales to zero between sessions, and with a handful of requests per window the p95 shows the first request after a resume — the price of `min_acu = 0` ([ADR-0014](docs/adr/0014-aurora-min-acu-zero.md)):
+**Operations** — production, last 7 days, from the CloudWatch dashboard defined in Terraform ([`infra/dashboard.tf`](infra/dashboard.tf); refresh with `scripts/dashboard_snapshots.py`). These snapshots predate the move to RDS ([ADR-0032](docs/adr/0032-rds-postgres-direct-driver.md)): Aurora scaled to zero between sessions, and with a handful of requests per window the p95 shows the first request after a resume — the price of `min_acu = 0` ([ADR-0014](docs/adr/0014-aurora-min-acu-zero.md)):
 
 ![Lambda errors](docs/assets/dashboard-lambda-errors.png)
 ![API latency p95](docs/assets/dashboard-api-latency-p95.png)
@@ -210,15 +209,15 @@ Data quality is charted next to the pipeline: one point per nightly check run ag
 ## Production readiness
 
 - **Delivery.** `main` accepts changes only through pull requests with 8 required checks (tests with an 80 % coverage gate, ruff and mypy, dependency audit, real-PostgreSQL tests, Terraform, dbt, frontend). Pull requests plan Terraform under a read-only AWS role and see the same inputs the deploy applies; every merge deploys through GitHub Actions with OIDC — no long-lived AWS keys — and migrations land before the code that needs them ([ADR-0028](docs/adr/0028-ci-roles.md)). A smoke test gates each deploy and, if it fails, points the API Lambdas back to their previous versions ([ADR-0029](docs/adr/0029-api-aliases-smoke-rollback.md)).
-- **Reliability.** A dead-letter queue on every work queue; permanent and transient errors handled differently; replay-safe writes; Aurora deletion protection with 7-day point-in-time recovery; [failure modes](docs/ops/failure-modes.md) with RPO/RTO and an Aurora point-in-time restore rehearsed on 2026-10-11 (16 min 46 s to a queryable copy, identical row counts); six blameless [postmortems](docs/postmortems/README.md).
+- **Reliability.** A dead-letter queue on every work queue; permanent and transient errors handled differently; replay-safe writes; database deletion protection with 7-day point-in-time recovery; [failure modes](docs/ops/failure-modes.md) with RPO/RTO and an Aurora point-in-time restore rehearsed on 2026-10-11, before the move to RDS (16 min 46 s to a queryable copy, identical row counts); six blameless [postmortems](docs/postmortems/README.md).
 - **Observability.** Error alarms on every Lambda function, throttle and 5xx alarms on the API, an account-concurrency alarm, plus pipeline and data-health alarms, all routed to email through SNS; a CloudWatch dashboard defined in Terraform; structured JSON logs with correlation ids; API access logs.
-- **Data governance.** A data contract on every raw record; nightly data-quality SLOs; telemetry kept 400 days; one command exports a user's data and one erases them from Aurora, S3 and the Iceberg tables ([privacy](docs/privacy.md)).
+- **Data governance.** A data contract on every raw record; nightly data-quality SLOs; telemetry kept 400 days; one command exports a user's data and one erases them from PostgreSQL, S3 and the Iceberg tables ([privacy](docs/privacy.md)).
 - **Security.** A least-privilege role per Lambda; KMS envelope encryption of users' OAuth tokens; PKCE and refresh-token rotation with replay detection; a log-field allow-list; CloudFront security headers; a written [threat model](docs/security.md) with known gaps; vulnerabilities are reported privately ([SECURITY.md](SECURITY.md)).
-- **Cost guardrails.** Aurora scales to zero when idle, Athena queries have a scan limit, and cold data moves to cheaper storage on a lifecycle; a monthly budget alert is defined in Terraform and switches on with one secret.
+- **Cost guardrails.** A flat-priced database instance with no per-I/O charge, Athena queries have a scan limit, and cold data moves to cheaper storage on a lifecycle; a monthly budget alert is defined in Terraform and switches on with one secret.
 
 ## Running it locally
 
-**Try the pipeline without AWS.** `make local-db && make demo` (`export PG_PORT=55499` first if port 55433 is taken) starts PostgreSQL in Docker, migrates it and pushes one synthetic Beatport week (300 tracks plus two malformed records) through the production code — contract screening, set-based canonicalization, the nightly data-quality checks — then replays the week to show it changes nothing. The Data API is replaced by a psycopg stand-in with the same transaction visibility. Output, trimmed:
+**Try the pipeline without AWS.** `make local-db && make demo` (`export PG_PORT=55499` first if port 55433 is taken) starts PostgreSQL in Docker, migrates it and pushes one synthetic Beatport week (300 tracks plus two malformed records) through the production code — contract screening, set-based canonicalization, the nightly data-quality checks — then replays the week to show it changes nothing. The database client is a psycopg stand-in (`tests/db/pg_data_api.py`) with production's value formats and transaction visibility. Output, trimmed:
 
 ```json
 {"screen": {"valid": 300, "quarantined": 2},

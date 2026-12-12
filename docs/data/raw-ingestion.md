@@ -133,7 +133,7 @@ Alongside `status`, the API response includes a quartet for the SQS enqueue step
 
 These are returned in the HTTP response body and logged as `collection_completed`. The `ingest_runs` row itself is updated by the worker to `COMPLETED` or `FAILED` after canonicalization.
 
-`GET /runs/{run_id}` returns the current `ingest_runs` row. It returns 503 `db_not_configured` if `AURORA_*` env vars are missing — this is expected in environments without Aurora.
+`GET /runs/{run_id}` returns the current `ingest_runs` row. It returns 503 `db_not_configured` if `AURORA_*` env vars are missing — this is expected in environments without a database.
 
 ---
 
@@ -141,6 +141,6 @@ These are returned in the HTTP response body and logged as `collection_completed
 
 **`FAILED_TO_QUEUE`**: the S3 write and `ingest_runs` row creation succeeded; raw data is persisted. The SQS message was not sent (queue URL missing or SQS error). To retry canonicalization, send a `CanonicalizationMessage` manually to the SQS queue with the `s3_key` from the response.
 
-**API Gateway 29 s timeout**: API GW has a hard 29-second timeout. Bulk ingests with many Beatport API pages can exceed this. The client receives `{"message":"Service Unavailable"}` (API GW format, not CLOUDER's error envelope), but the Lambda usually continues to completion in the background. Check `ingest_runs.status` after a few seconds. Aurora cold-start (when `aurora_serverless_min_acu=0`) can also push the first request past 29 s; see the Ops guide.
+**API Gateway 29 s timeout**: API GW has a hard 29-second timeout. Bulk ingests with many Beatport API pages can exceed this. The client receives `{"message":"Service Unavailable"}` (API GW format, not CLOUDER's error envelope), but the Lambda usually continues to completion in the background. Check `ingest_runs.status` after a few seconds.
 
 **`bp_token` lifecycle**: the token is held in memory only during the Lambda invocation. It is not written to S3, logs, or the database.

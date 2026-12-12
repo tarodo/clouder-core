@@ -1,6 +1,6 @@
 # Data model
 
-Aurora PostgreSQL 16, database `clouder`. All PKs are UUID (String(36)). Timestamps are `TIMESTAMPTZ`.
+PostgreSQL 16 (RDS instance `clouder-prod-postgres`), database `clouder`. All PKs are UUID (String(36)). Timestamps are `TIMESTAMPTZ`.
 
 Source: `src/collector/db_models.py`.
 
@@ -304,4 +304,4 @@ CLOUDER uses a shared canonical core with per-user overlay tables. See ADR-0002 
 - `clouder_*` tables are shared across all users. No user FK on canonical rows.
 - `triage_blocks`, `categories`, `playlists`, `user_tags` are per-user. Every row carries `user_id`.
 - `category_tracks`, `triage_bucket_tracks`, `playlist_tracks` are user-scoped through their parent table.
-- One Aurora database (`clouder`). Row-level access control is enforced in the application layer (handler + repository queries filter by `user_id` from JWT context).
+- One PostgreSQL database (`clouder`). Row-level access control is enforced in the application layer (handler + repository queries filter by `user_id` from JWT context).

@@ -14,7 +14,7 @@ Canonical schema, raw ingestion, transforms, search and enrichment.
 - [Search and enrichment](search-and-enrichment.md) — Spotify ISRC + metadata fallback, YouTube Music matching, vendor-match cache, LLM label/artist research.
 - [Similar tracks](similar-tracks.md) — sound vectors (pgvector), the ML worker's writes and backfill, the ranked track / artist reads.
 
-## Lineage, Aurora side
+## Lineage, PostgreSQL side
 
 ```text
 Beatport API

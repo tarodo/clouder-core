@@ -6,19 +6,20 @@ CLOUDER is a small multi-tenant SaaS: a few DJs sign in with Spotify, and one ad
 
 | Asset | Where | Why it matters |
 |---|---|---|
-| Users' Spotify and YouTube OAuth tokens | Aurora `user_vendor_tokens`, KMS envelope | They act on the user's real accounts (publish playlists) |
+| Users' Spotify and YouTube OAuth tokens | PostgreSQL `user_vendor_tokens`, KMS envelope | They act on the user's real accounts (publish playlists) |
 | CLOUDER sessions | Refresh JWT in an HttpOnly cookie, its hash in `user_sessions` | Whoever holds one is the user for up to 7 days |
 | JWT signing key | SSM SecureString | Mints any session, including admin |
 | Beatport credentials and tokens | GitHub secrets → SSM SecureString; tokens in memory only | Ingest source; the account belongs to the owner |
 | Analyzer service token | On the owner's PC (`.env`); only its SHA-256 in SSM | Leases tracks and writes analysis results, so a stolen token can fake AI badges. It opens only `/v1/analysis/*`; revoking it takes up to 10 min ([runbook](ops/runbook.md#analysis-service-token)) |
 | Vendor API keys (Gemini, OpenAI, Tavily, DeepSeek, YouTube) | GitHub secrets → SSM SecureString | Paid usage |
-| Users' curation data and personal data | Aurora, lake (see [privacy.md](privacy.md)) | Their work, their email |
+| Users' curation data and personal data | PostgreSQL, lake (see [privacy.md](privacy.md)) | Their work, their email |
+| Database logins | RDS-managed master secret (rotated every 7 days); runtime and migration roles use 15-minute IAM tokens | The database endpoint is reachable from the internet |
 | The AWS account | GitHub OIDC deploy role | Everything above |
 
 ## Trust boundaries
 
 ```
-Browser ──HTTPS──▶ CloudFront (SPA) ──▶ API Gateway ──▶ Lambda authorizer ──▶ API Lambdas ──▶ Aurora (Data API), S3, SQS
+Browser ──HTTPS──▶ CloudFront (SPA) ──▶ API Gateway ──▶ Lambda authorizer ──▶ API Lambdas ──▶ PostgreSQL (TLS + IAM), S3, SQS
                                                                               └──▶ Spotify · YouTube · Beatport · LLM vendors
 GitHub Actions ──OIDC──▶ AWS (Terraform, Lambda code, SSM)
 ```
@@ -39,12 +40,13 @@ GitHub Actions ──OIDC──▶ AWS (Terraform, Lambda code, SSM)
 
 | Threat | Control |
 |---|---|
-| A compromised function reaching everything | One IAM role per Lambda, least privilege (`infra/lambda_roles.tf`): each role lists its own queues, bucket prefixes, SSM parameters and Data API cluster. |
-| SQL injection | All SQL takes bind parameters through the RDS Data API. Identifiers built at runtime (user deletion) come from the Postgres catalog, never from input. Athena date literals are validated before they are inlined ([CLAUDE.md gotcha 13](../CLAUDE.md)). |
+| A compromised function reaching everything | One IAM role per Lambda, least privilege (`infra/lambda_roles.tf`): each role lists its own queues, bucket prefixes, SSM parameters and database user (`rds-db:connect`). |
+| SQL injection | All SQL takes bind parameters (`:name` placeholders, bound by `PgClient`). Identifiers built at runtime (user deletion) come from the Postgres catalog, never from input. Athena date literals are validated before they are inlined ([CLAUDE.md gotcha 13](../CLAUDE.md)). |
 | Leaking OAuth tokens from the database | Vendor tokens are encrypted with a per-row data key under a KMS key with rotation on; a database dump without `kms:Decrypt` is useless. |
 | Secrets in logs | Structured logs pass through an allow-list of field names (`ALLOWED_LOG_FIELDS`); anything else is dropped. `bp_token` and OAuth tokens are never logged or persisted. |
-| Public buckets | Every bucket has a public access block; the SPA bucket is reachable only through CloudFront (OAC). Aurora sits in private subnets and is reached only through the Data API. |
-| Losing data to a mistake | Aurora deletion protection, 7-day point-in-time restore, final snapshot; versioned raw bucket. See [ops/failure-modes.md](ops/failure-modes.md). |
+| Public buckets | Every bucket has a public access block; the SPA bucket is reachable only through CloudFront (OAC). |
+| A public database endpoint | The Lambdas run outside the VPC, so the RDS instance is publicly accessible and its security group allows 5432 from anywhere. It accepts only TLS (`rds.force_ssl=1`; clients verify the certificate). The runtime and migration roles log in only with IAM tokens their Lambda role signs; the master password is RDS-managed and rotated every 7 days ([ops/postgres.md](ops/postgres.md#network-and-tls)). |
+| Losing data to a mistake | Database deletion protection, 7-day point-in-time restore, final snapshot; versioned raw bucket. See [ops/failure-modes.md](ops/failure-modes.md). |
 
 ### 3. Lambda ↔ third parties
 
@@ -66,6 +68,7 @@ GitHub Actions ──OIDC──▶ AWS (Terraform, Lambda code, SSM)
 ## Known gaps
 
 - **The deploy role is scoped, not administrator** (applied 2026-10-11, [`infra/bootstrap/`](../infra/bootstrap/README.md)). Only the `production` environment can assume it. Its policy allows the 23 services Terraform manages and IAM writes on `clouder-prod-*` roles only; granting writes (create a role, put or attach a policy, set a boundary) need the role to carry the permissions boundary `clouder-role-boundary` (no IAM writes, Organizations, account or `sts:AssumeRole`), which it may not remove or change. It cannot attach a managed policy other than `ReadOnlyAccess`, assume another role, or change itself. What remains: code run under a project role can use every service the boundary leaves, over this project's and — the account is shared — other projects' resources, and a project role's trust policy is unconstrained (IAM Access Analyzer would flag an external one).
+- **The database endpoint is public.** No source range can be pinned while the Lambdas run outside the VPC; TLS and IAM auth are the controls. The two password roles (the master and `clouder_agent_ro`) are open to guessing from anywhere; both passwords are random.
 - **Minimum TLS is CloudFront's default for `*.cloudfront.net` (TLSv1).** Browsers negotiate TLS 1.2+ anyway; enforcing it needs a custom domain with an ACM certificate.
 - **CSP is report-only.** Enforcing needs an inventory of what the Spotify Web Playback SDK loads.
 - **No WAF.** Throttling and authorizer checks cover the current scale; a WAF is worth it once sign-up is open.

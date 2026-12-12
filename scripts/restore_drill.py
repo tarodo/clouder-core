@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aurora restore drill: point-in-time restore into a new cluster, timed (docs/ops/aurora.md).
+"""Aurora restore drill: point-in-time restore into a new cluster, timed (docs/ops/postgres.md).
 
     .venv/bin/python scripts/restore_drill.py restore --report drill.json
     PYTHONPATH=src .venv/bin/python scripts/restore_drill.py verify --report drill.json

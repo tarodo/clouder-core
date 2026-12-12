@@ -4,7 +4,7 @@ Incident playbooks for common CLOUDER operational issues. Each entry follows: **
 
 ---
 
-## Cold-start 503
+## API Gateway 503 timeout
 
 **Symptom**
 
@@ -18,18 +18,45 @@ This is the API Gateway envelope (capital S, capital U). It is not CLOUDER's err
 
 **Diagnosis**
 
-Two root causes produce this symptom:
+The Lambda ran past API Gateway's 29 s hard timeout. The Lambda usually completes the work in background.
 
-1. **Aurora cold-start** — `aurora_serverless_min_acu = 0` (current default). After 300 s of inactivity Aurora pauses. The first request triggers a resume (15–25 s) which exceeds API GW's 29 s hard timeout. The Lambda usually completes the work in background.
+1. **Long Beatport crawl** — a large `POST /collect_bp_releases` (many pages). The Lambda logs show `beatport_request` / `beatport_response` events but no `collection_completed`.
+2. **A slow or blocked query** — the database's `statement_timeout` (45 s) is longer than 29 s. Check the [PostgreSQL alarms](#postgresql-alarms) and `pg_stat_activity` for long-running or waiting statements.
 
-   Confirm: check the Lambda's CloudWatch log group. If there are no log entries for the failing request (or `request_received` but no `collection_completed`), Aurora was the bottleneck.
-
-2. **Long Beatport crawl** — a large `POST /collect_bp_releases` (many pages) exceeds 29 s even with a warm Aurora. The Lambda logs will show `beatport_request` / `beatport_response` events but no `collection_completed`.
+RDS PostgreSQL does not pause, so there is no cold-start 503 anymore (ADR-0014 applied to Aurora only).
 
 **Fix**
 
-- **Immediate**: retry the same request after 5–10 s. Aurora will be warm for subsequent requests.
-- **Persistent cold-start elimination**: set `aurora_serverless_min_acu = 0.5` in `infra/terraform.tfvars`, then `terraform apply`. Cost: an always-warm 0.5 ACU instead of nothing while idle. See `docs/ops/aurora.md` and ADR-0014.
+- **Immediate**: retry the same request after a few seconds; the run was likely already created.
+- A slow query: see [PostgreSQL alarms](#postgresql-alarms).
+
+---
+
+## PostgreSQL alarms
+
+**Symptom**
+
+Alarm `clouder-prod-postgres-connections-high` (> 120 connections), `-cpu-high` (CPU > 60 % for 30 min), `-cpu-credits-low` (< 50 credits) or `-storage-low` (< 3 GB free). Lambdas log `too many clients`, statement timeouts (`QueryCanceled`) or connect timeouts; `db_reconnect` warnings are normal after a quiet period.
+
+**Diagnosis**
+
+Connect as `clouder_agent_ro` ([postgres.md](postgres.md#read-only-role-for-an-agent)) and look at who holds connections and what runs:
+
+```sql
+SELECT application_name, state, count(*) FROM pg_stat_activity
+WHERE datname = 'clouder' GROUP BY 1, 2 ORDER BY 3 DESC;
+
+SELECT pid, application_name, now() - query_start AS running, wait_event_type, left(query, 120)
+FROM pg_stat_activity WHERE state <> 'idle' ORDER BY running DESC NULLS LAST;
+```
+
+`application_name` is the Lambda function name. Every warm container holds its own connections (one autocommit plus up to 4 idle transaction connections), so a worker fan-out shows up as many connections from one function.
+
+**Fix**
+
+- **Connections:** lower the busy worker's `*_max_concurrency` in `infra/prod.tfvars` and deploy; in an emergency, pause its event source mapping (as in [API 5xx or Lambda throttles](#api-5xx-or-lambda-throttles)). Idle connections of frozen containers close on their own after 300 s.
+- **CPU / credits:** find the heavy query and fix it (an index, a smaller batch). If the load is real, a larger instance class in `infra/postgres.tf`; on a single-AZ instance the change means a few minutes of downtime.
+- **Storage:** autoscaling grows the volume up to `max_allocated_storage` (100 GB). Near that cap, raise it in `infra/postgres.tf`.
 
 ---
 
@@ -214,7 +241,7 @@ aws s3 ls "s3://clouder-prod-analytics-lake/bronze/catalog_export/snapshot_dt=$(
 
 **Fix**
 
-Fix the cause (usually Aurora or the 900 s timeout), re-run the export (it takes minutes; the flag stops the CLI from re-invoking it after 60 s), then the transform:
+Fix the cause (usually the database or the 900 s timeout), re-run the export (it takes minutes; the flag stops the CLI from re-invoking it after 60 s), then the transform:
 
 ```bash
 aws lambda invoke --cli-read-timeout 0 --function-name clouder-prod-catalog-export /dev/stdout
@@ -276,8 +303,6 @@ aws cloudwatch get-metric-statistics --namespace AWS/Lambda --metric-name Thrott
   --start-time <utc-start> --end-time <utc-end> --period 300 --statistics Sum
 ```
 
-A single 503 right after a quiet period is the Aurora resume ([Cold-start 503](#cold-start-503)), not this.
-
 **Fix**
 
 Lower the busy worker's cap (`*_max_concurrency` in `infra/prod.tfvars`) and deploy; in an emergency, pause its trigger with `aws lambda update-event-source-mapping --uuid <uuid> --no-enabled` (the next deploy turns it back on). Queued jobs wait in SQS; nothing is lost.
@@ -306,7 +331,7 @@ Nothing: the resume message starts the search when the ban ends. If bans repeat,
 
 **What runs**
 
-`clouder-prod-youtube-search-worker` searches the catalog on YouTube Music, one batch an hour. The EventBridge rule `clouder-prod-youtube-search-hourly` queues `{"batch_size": 250}` (`youtube_search_batch_size`); nothing else queues searches, neither ingest nor the worker itself. A batch claims the newest releases not yet searched (`publish_date` descending), so a fresh ingest is searched within the next runs and the rest of the catalog follows, newest to oldest. At the 2 s pace a batch takes about 13 minutes (6k tracks a day, above the ~4k a day ingest brings; the 30-minute rate that drained the backlog was then only keeping Aurora awake); what the deadline cuts off waits for the next run. A bigger batch would outrun the 15-minute Lambda timeout; a faster rate would overlap runs and keep Aurora from pausing. The audio analyzer follows the same order over tracks with a YT Music match. Each run first reconciles YouTube with Spotify, in the database only (`youtube_reviews_reconciled`, `closed` / `reopened`). It closes the reviews of tracks Spotify could not find, reopens for search those Spotify found later, and searches once more the tracks first searched within 4 days of release, 4 days on (`second_chance`). Per track it logs `youtube_search_result` (`outcome`: `auto` / `review` / `no_match` / `video_only` / `error`, `request_count`, `video_found`), per batch `youtube_search_completed`.
+`clouder-prod-youtube-search-worker` searches the catalog on YouTube Music, one batch an hour. The EventBridge rule `clouder-prod-youtube-search-hourly` queues `{"batch_size": 250}` (`youtube_search_batch_size`); nothing else queues searches, neither ingest nor the worker itself. A batch claims the newest releases not yet searched (`publish_date` descending), so a fresh ingest is searched within the next runs and the rest of the catalog follows, newest to oldest. At the 2 s pace a batch takes about 13 minutes (6k tracks a day, above the ~4k a day ingest brings); what the deadline cuts off waits for the next run. A bigger batch would outrun the 15-minute Lambda timeout; a faster rate would overlap runs. The audio analyzer follows the same order over tracks with a YT Music match. Each run first reconciles YouTube with Spotify, in the database only (`youtube_reviews_reconciled`, `closed` / `reopened`). It closes the reviews of tracks Spotify could not find, reopens for search those Spotify found later, and searches once more the tracks first searched within 4 days of release, 4 days on (`second_chance`). Per track it logs `youtube_search_result` (`outcome`: `auto` / `review` / `no_match` / `video_only` / `error`, `request_count`, `video_found`), per batch `youtube_search_completed`.
 
 **Run a batch now** (without waiting for the schedule):
 
@@ -364,7 +389,7 @@ Alarm `clouder-prod-auto-ingest-failed`, or the admin's Auto-ingest panel shows 
 - `authorize` / `token`: first suspect a rotated client id — take the current one from the JS of `https://api.beatport.com/v4/docs/`, set the GitHub secret `BEATPORT_CLIENT_ID`, run Deploy by hand, rerun `auth_check`. If that does not help, Beatport changed its login flow — disable auto-ingest in the admin; manual ingest with a pasted token still works.
 - `catalog_auth`: login worked but the catalog API rejected the token (401/403) — check the account's catalog access; no pair was charged.
 - Every period failed with the same Beatport error: an upstream outage; the next planned run retries.
-- The panel shows **interrupted** and the log has a `[ERROR]` with no `auto_ingest_run_failed`: the Lambda died mid-run and left its progress record (e.g. `DatabaseResumingException` past the 60 s every statement waits out a resume). The lease lapses in 15 minutes; the next planned run, or "Run now", picks up its pairs.
+- The panel shows **interrupted** and the log has a `[ERROR]` with no `auto_ingest_run_failed`: the Lambda died mid-run and left its progress record (e.g. the Lambda timeout). The lease lapses in 15 minutes; the next planned run, or "Run now", picks up its pairs.
 
 ---
 
@@ -526,7 +551,7 @@ If it nears 3008, lower `MAX_TRAIN_ROWS`. The real fix is an AWS Support request
 
 **When**
 
-Backfills and repair scripts under `scripts/` (e.g. `backfill_spotify_import_artists.py`) run from a laptop against prod. They talk to Aurora through the Data API, so they need the same environment the Lambdas get — but nothing sets it locally, and there is no committed `.env`.
+Backfills and repair scripts under `scripts/` (e.g. `backfill_spotify_import_artists.py`) run from a laptop against prod. They reach the database through the same client as the Lambdas (`PgClient` when `DB_BACKEND=postgres`), so they need the same environment the Lambdas get — but nothing sets it locally, and there is no committed `.env`.
 
 **Get the env from a deployed Lambda** (ground truth — whatever the Lambda reads is what the settings classes expect):
 
@@ -539,6 +564,9 @@ The values a DB/queue/Spotify script typically needs:
 
 ```bash
 export PYTHONPATH=src
+export AWS_REGION='us-east-1'   # the IAM token needs it; Lambda sets it, a laptop does not
+export DB_BACKEND='postgres' DB_HOST='<postgres endpoint>' DB_PORT='5432' DB_NAME='clouder' DB_USER='clouder_app'
+# Still read by the call-site gates while Aurora exists:
 export AURORA_CLUSTER_ARN='arn:aws:rds:us-east-1:<acct>:cluster:clouder-prod-aurora'
 export AURORA_SECRET_ARN='arn:aws:secretsmanager:us-east-1:<acct>:secret:rds!cluster-...'
 export AURORA_DATABASE='clouder'
@@ -551,6 +579,7 @@ export RAW_BUCKET_NAME='beatport-prod-raw-<acct>'   # required by SpotifyWorkerS
 
 **Rules**
 
+- Your AWS identity signs the IAM token, so it needs `rds-db:connect` on `clouder_app`; the endpoint is public and TLS-only.
 - Use `.venv/bin/python`, not `python3` — these scripts import project dependencies. `PYTHONPATH=src` is required (`pytest.ini` sets it for the test runner only).
 - **Always dry-run first.** Scripts default to read-only and take `--apply` to write; check the printed plan before applying.
 - `RAW_BUCKET_NAME` is one of the deliberate `beatport-prod-*` survivors (see [backend/gotchas.md](../backend/gotchas.md)); everything else is `clouder-prod-*`.
@@ -576,4 +605,4 @@ aws lambda invoke --cli-read-timeout 0 --function-name clouder-prod-catalog-expo
 aws s3 ls "s3://clouder-prod-analytics-lake/bronze/catalog_export/" | tail -2
 ```
 
-Snapshots older than 14 days expire (bucket lifecycle). A first run at midnight may wait out an Aurora resume (`min_acu=0`); the Data API retry covers it.
+Snapshots older than 14 days expire (bucket lifecycle).

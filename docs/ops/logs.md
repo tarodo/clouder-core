@@ -88,15 +88,15 @@ Fallback search is disabled by default (`SPOTIFY_METADATA_FALLBACK_ENABLED=false
 
 ---
 
-## Aurora PostgreSQL logs
+## PostgreSQL logs
 
-Aurora server-side logs are not exported to CloudWatch by default.
+Server-side logs of `clouder-prod-postgres` are not exported to CloudWatch by default (`infra/postgres.tf` does not set it).
 
-**Enable once** (only needed when debugging auth failures, query errors, or Data API `BadRequestException`):
+**Enable once** (only needed when debugging IAM auth failures, connection drops or query errors):
 
 ```bash
-aws rds modify-db-cluster \
-  --db-cluster-identifier clouder-prod-aurora \
+aws rds modify-db-instance \
+  --db-instance-identifier clouder-prod-postgres \
   --cloudwatch-logs-export-configuration '{"EnableLogTypes":["postgresql"]}' \
   --apply-immediately
 ```
@@ -104,19 +104,19 @@ aws rds modify-db-cluster \
 **Tail after enabling:**
 
 ```bash
-aws logs tail /aws/rds/cluster/clouder-prod-aurora/postgresql --follow
+aws logs tail /aws/rds/instance/clouder-prod-postgres/postgresql --follow
 ```
 
 Disable when no longer needed to avoid log storage costs:
 
 ```bash
-aws rds modify-db-cluster \
-  --db-cluster-identifier clouder-prod-aurora \
+aws rds modify-db-instance \
+  --db-instance-identifier clouder-prod-postgres \
   --cloudwatch-logs-export-configuration '{"DisableLogTypes":["postgresql"]}' \
   --apply-immediately
 ```
 
-The cluster identifier `clouder-prod-aurora` is derived from `var.project=beatport` + `var.environment=prod` + suffix `-aurora` (defined in `infra/main.tf` as `local.db_cluster_identifier`).
+The client side logs `db_reconnect` (WARNING) when `PgClient` replaces a dropped idle connection.
 
 ## API Gateway access logs
 
@@ -131,4 +131,4 @@ aws logs filter-log-events --log-group-name /aws/apigateway/clouder-prod-collect
 
 ## Overview dashboard
 
-`clouder-prod-overview` (defined in `infra/dashboard.tf`) puts every alarmed signal on one page: Lambda errors for all functions, API 4xx/5xx and p95 latency, oldest message age per queue, DLQ depth, Aurora ACU, failed data-quality checks and auto-ingest runs, telemetry delivery freshness, and every data-quality check with an SLO (freshness and volume, completeness against the 99 % / 95 % lines, integrity; one point per nightly run). `scripts/dashboard_snapshots.py` renders chosen widgets of the live dashboard into `docs/assets/` for the README.
+`clouder-prod-overview` (defined in `infra/dashboard.tf`) puts every alarmed signal on one page: Lambda errors for all functions, API 4xx/5xx and p95 latency, oldest message age per queue, DLQ depth, PostgreSQL CPU and connections, Aurora ACU (the rollback standby), failed data-quality checks and auto-ingest runs, telemetry delivery freshness, and every data-quality check with an SLO (freshness and volume, completeness against the 99 % / 95 % lines, integrity; one point per nightly run). `scripts/dashboard_snapshots.py` renders chosen widgets of the live dashboard into `docs/assets/` for the README.

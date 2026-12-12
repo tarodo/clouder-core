@@ -56,13 +56,13 @@ Order of steps:
      --cli-binary-format raw-in-base64-out \
      /tmp/migration-response.json
    ```
-   Checks `FunctionError` in meta and `status != "ok"` in response body; fails the workflow if either is set.
+   Checks `FunctionError` in meta and `status != "ok"` in response body; fails the workflow if either is set. The target is RDS PostgreSQL when `DB_BACKEND=postgres` (as `clouder_migrator`, IAM token), Aurora otherwise ([env vars](env-vars.md#migration-lambda-clouder-prod-db-migration)).
 
 5. **Full Terraform apply** — the rest of the stack, including the API Lambdas.
 
 6. **Frontend** — `scripts/deploy_frontend.sh publish` (built before AWS credentials existed; see [Frontend deploy](#frontend-deploy)).
 
-7. **Smoke test** — `scripts/smoke.py` invokes each API Lambda's `live` alias with a request it answers before any I/O and fetches `/auth/login` (302 to Spotify), `/styles` without a token (401) and the site (200). Nothing is written and Aurora is not touched.
+7. **Smoke test** — `scripts/smoke.py` invokes each API Lambda's `live` alias with a request it answers before any I/O and fetches `/auth/login` (302 to Spotify), `/styles` without a token (401) and the site (200). Nothing is written and the database is not touched.
 
 8. **Record the deployed commit** — writes `$GITHUB_SHA` to the SSM parameter `/clouder/dbt/git_ref`, which the nightly dbt build checks out. It runs last, after the rollback step, so its own failure never rolls back a healthy API.
 
@@ -132,7 +132,7 @@ GitHub Actions repo variables (not secrets): `TF_STATE_BUCKET`, `TF_LOCK_TABLE`,
 
 ## Manual operations
 
-**Toggle IAM authentication on Aurora** (needed if Terraform apply does not persist the flag — known AWS Serverless v2 quirk; see `docs/ops/aurora.md`):
+**Toggle IAM authentication on Aurora** (the rollback standby only: needed if Terraform apply does not persist the flag — known AWS Serverless v2 quirk; see [postgres.md](postgres.md#aurora-rollback-standby)):
 
 ```bash
 aws rds modify-db-cluster \
@@ -149,7 +149,7 @@ aws lambda update-function-configuration \
   --environment "Variables={AI_FLAG_CONFIDENCE_THRESHOLD=0.7}"
 ```
 
-> **`--environment` replaces the whole variables map — it does not merge.** Running the command above as-is drops every other variable on that Lambda (Aurora ARNs, queue URLs, SSM parameter names) and breaks it. Read the current map first and pass it back in full:
+> **`--environment` replaces the whole variables map — it does not merge.** Running the command above as-is drops every other variable on that Lambda (`DB_*`, Aurora ARNs, queue URLs, SSM parameter names) and breaks it. Read the current map first and pass it back in full:
 >
 > ```bash
 > aws lambda get-function-configuration \
@@ -168,3 +168,5 @@ export PYTHONPATH=src
 export ALEMBIC_DATABASE_URL='postgresql+psycopg://postgres:postgres@<host>:5432/<db>'
 alembic upgrade head
 ```
+
+Against RDS: user `clouder_migrator`, password an IAM token (`aws rds generate-db-auth-token --hostname <endpoint> --port 5432 --username clouder_migrator`, URL-encoded), database `clouder`, `?sslmode=require`. Your identity needs `rds-db:connect` on that user.

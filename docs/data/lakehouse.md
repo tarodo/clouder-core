@@ -10,7 +10,7 @@ history disappeared after the 14-day snapshot expiry; and every transformation w
 inside Lambda code — no lineage, no data tests, no docs.
 
 A silver/gold layer on Iceberg, built and tested by dbt, fixes each of these without touching
-Aurora or the ingest path.
+the operational database or the ingest path.
 
 ## Before (2026-10-07)
 
@@ -105,10 +105,10 @@ the dbt docs (models, columns, tests, lineage graph) to GitHub Pages (`.github/w
 
 **Catalog export.** `clouder-prod-catalog-export` (00:00 UTC) writes one snapshot a day under
 `bronze/catalog_export/snapshot_dt=<date>/<table>/`, `clouder_styles` last. It pages by primary key
-(`WHERE (keys) > (last row) ORDER BY keys LIMIT 500`) through the Data API and logs rows, pages and
+(`WHERE (keys) > (last row) ORDER BY keys LIMIT 500`) through the database client and logs rows, pages and
 milliseconds per table (`catalog_export_table_written`). The run grew from 211 s to over 300 s in
 four nights as auto-ingest filled the catalog and timed out two nights running (2026-10-10, 10-11).
-Measured on production on 2026-10-11 (433,235 rows in 870 pages):
+Measured on production (Aurora, Data API) on 2026-10-11 (433,235 rows in 870 pages):
 
 | Change | Run | `clouder_tracks` per page |
 |---|---:|---:|

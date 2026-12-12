@@ -1,6 +1,6 @@
 # Migrations
 
-CLOUDER uses [Alembic](https://alembic.sqlalchemy.org/) for schema migrations against Aurora PostgreSQL.
+CLOUDER uses [Alembic](https://alembic.sqlalchemy.org/) for schema migrations against PostgreSQL (RDS `clouder-prod-postgres` in production).
 
 Source files:
 - `alembic.ini` — Alembic configuration; `script_location = alembic`
@@ -64,7 +64,7 @@ This rename is necessary because the Lambda zip flattens directories relative to
 
 Both fields have defaults; an empty payload (`{}`) is equivalent.
 
-**Auth modes** (controlled by `AURORA_AUTH_MODE` env var):
+**Target and auth.** With `DB_BACKEND=postgres` (production) `upgrade` runs on RDS at `DB_HOST` / `DB_PORT` / `DB_NAME` as `AURORA_DB_USER` (`clouder_migrator`) with an IAM token, whatever `AURORA_AUTH_MODE` says. With `DB_BACKEND=data_api` it runs on Aurora, and `AURORA_AUTH_MODE` picks the login:
 
 | Mode | Required env | How it works |
 |---|---|---|

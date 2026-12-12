@@ -43,7 +43,7 @@ Run the documented recovery for "Aurora data lost or corrupted" — a point-in-t
 
 ## Not rehearsed
 
-The **repoint** — making production use the restored data — was not run. The plan, in [`docs/ops/aurora.md`](../ops/aurora.md#data-protection): rename the damaged cluster and its writer out of the way, restore under the production identifiers, and let the next deploy pick up the new master secret. Until it is rehearsed, the full RTO is "16–17 minutes plus the repoint and one deploy".
+The **repoint** — making production use the restored data — was not run. The plan, in [`docs/ops/postgres.md`](../ops/postgres.md#aurora-rollback-standby): rename the damaged cluster and its writer out of the way, restore under the production identifiers, and let the next deploy pick up the new master secret. Until it is rehearsed, the full RTO is "16–17 minutes plus the repoint and one deploy".
 
 ## Follow-ups
 

@@ -15,12 +15,29 @@ Secrets are cached per container via `lru_cache` in `src/collector/settings.py`.
 | `BEATPORT_API_BASE_URL` | string | `https://api.beatport.com/v4/catalog` | Beatport API base URL |
 | `CANONICALIZATION_ENABLED` | bool | `false` | Set `true` in prod to enqueue canonicalization after ingest |
 | `CANONICALIZATION_QUEUE_URL` | string | — | SQS queue URL for canonicalization tasks |
-| `AURORA_CLUSTER_ARN` | string | — | Aurora cluster ARN for RDS Data API calls |
-| `AURORA_SECRET_ARN` | string | — | Secrets Manager ARN (`rds!cluster-...`) for Data API auth |
-| `AURORA_DATABASE` | string | `clouder` | Database name passed to Data API `ExecuteStatement` |
+| `DB_BACKEND`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` | — | — | Database connection ([below](#database-connection-every-db-lambda)) |
+| `AURORA_CLUSTER_ARN` | string | — | Aurora cluster ARN for RDS Data API calls (`DB_BACKEND=data_api`); with `postgres` only the call-site gate |
+| `AURORA_SECRET_ARN` | string | — | Secrets Manager ARN (`rds!cluster-...`) for Data API auth; gate as above |
+| `AURORA_DATABASE` | string | `clouder` | Database name passed to Data API `ExecuteStatement`; gate as above |
 | `LOG_LEVEL` | string | `INFO` | structlog minimum level (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
 
-Also applies to: `clouder-prod-canonicalization-worker`, `clouder-prod-backfill`, `clouder-prod-curation` (shared Aurora / SQS vars only).
+Also applies to: `clouder-prod-canonicalization-worker`, `clouder-prod-backfill`, `clouder-prod-curation` (shared database / SQS vars only).
+
+---
+
+## Database connection (every DB Lambda)
+
+`local.db_env` in `infra/postgres.tf`, merged into every Lambda that talks to the database ([ADR-0032](../adr/0032-rds-postgres-direct-driver.md)):
+
+| Name | Type | Default | Source / Purpose |
+|------|------|---------|-----------------|
+| `DB_BACKEND` | string | `data_api` | `postgres` selects `PgClient` on RDS PostgreSQL; `data_api` the Aurora Data API client. `var.db_backend`, set to `postgres` in `infra/prod.tfvars` |
+| `DB_HOST` | string | — | `aws_db_instance.postgres.address` |
+| `DB_PORT` | int | `5432` | Port |
+| `DB_NAME` | string | — | `clouder` |
+| `DB_USER` | string | — | `clouder_app` (`var.app_db_user`); `PgClient` signs an IAM token for it |
+
+`PgClient` also reads `AWS_REGION` (for the token) and `AWS_LAMBDA_FUNCTION_NAME` (its `application_name`), both set by Lambda. The `AURORA_*` vars stay next to them while Aurora exists: the DB call sites still gate on them. See [`docs/ops/postgres.md`](postgres.md).
 
 ---
 
@@ -97,7 +114,7 @@ Note: `vendor_match_handler` upserts on cache hit (PK `(clouder_track_id, vendor
 
 ## Auto-ingest Lambda (`clouder-prod-auto-ingest`)
 
-Also carries `RAW_BUCKET_NAME`, `RAW_PREFIX`, `BEATPORT_API_BASE_URL`, `CANONICALIZATION_ENABLED`, `CANONICALIZATION_QUEUE_URL`, `AURORA_*`, `VENDORS_ENABLED=beatport` and `LOG_LEVEL`, set as for the API Lambda (it runs the same ingest core).
+Also carries `RAW_BUCKET_NAME`, `RAW_PREFIX`, `BEATPORT_API_BASE_URL`, `CANONICALIZATION_ENABLED`, `CANONICALIZATION_QUEUE_URL`, `DB_*`, `AURORA_*`, `VENDORS_ENABLED=beatport` and `LOG_LEVEL`, set as for the API Lambda (it runs the same ingest core).
 
 | Name | Type | Default | Source / Purpose |
 |------|------|---------|-----------------|
@@ -115,16 +132,21 @@ The API Lambda gets `AUTO_INGEST_FUNCTION_NAME` (`clouder-prod-auto-ingest`) to 
 
 | Name | Type | Default | Source / Purpose |
 |------|------|---------|-----------------|
-| `AURORA_WRITER_ENDPOINT` | string | — | Aurora writer endpoint for direct psycopg connection |
+| `DB_BACKEND` | string | `data_api` | `postgres`: `upgrade` targets RDS and the `clone_*` actions are refused. `data_api`: `upgrade` targets Aurora |
+| `DB_HOST` | string | — | RDS endpoint; required for the RDS target |
+| `DB_PORT` | int | `5432` | RDS port |
+| `DB_NAME` | string | `clouder` | RDS database name |
+| `AURORA_WRITER_ENDPOINT` | string | — | Aurora writer endpoint (`upgrade` target under `data_api`, clone source) |
 | `AURORA_PORT` | int | `5432` | Aurora port |
-| `AURORA_DATABASE` | string | `clouder` | Database name |
-| `AURORA_AUTH_MODE` | string | `password` | `password` or `iam` — selects credential resolution path |
+| `AURORA_DATABASE` | string | `clouder` | Aurora database name |
+| `AURORA_AUTH_MODE` | string | `password` | Aurora only: `password` or `iam` — selects credential resolution path |
 | `AURORA_SECRET_ARN` | string | — | Required when `AURORA_AUTH_MODE=password`; Secrets Manager ARN with `{username, password}` |
-| `AURORA_DB_USER` | string | `clouder_migrator` | Required when `AURORA_AUTH_MODE=iam`; PostgreSQL role that has `rds_iam` granted |
+| `AURORA_DB_USER` | string | `clouder_migrator` | PostgreSQL role with `rds_iam`; the RDS login always, the Aurora login when `AURORA_AUTH_MODE=iam` |
 
-Auth mode details (see `src/collector/migration_handler.py`):
+The migration Lambda gets `local.db_endpoint_env` (no `DB_USER`). Connection details (see `src/collector/migration_handler.py`), all with `sslmode=require`:
 
-- **`password`** (legacy): reads `AURORA_SECRET_ARN` from Secrets Manager, extracts `username`/`password`, builds psycopg URL.
-- **`iam`** (prod default since deploy cutover): calls `rds.generate_db_auth_token()` for `AURORA_DB_USER`, builds psycopg URL with the token as password. The DB role must have `rds_iam` granted by the master user (see `docs/ops/aurora.md`).
+- **RDS**: always IAM — `rds.generate_db_auth_token()` for `AURORA_DB_USER`, whatever `AURORA_AUTH_MODE` says.
+- **Aurora, `password`** (legacy): reads `AURORA_SECRET_ARN` from Secrets Manager, extracts `username`/`password`, builds psycopg URL.
+- **Aurora, `iam`** (prod): calls `rds.generate_db_auth_token()` for `AURORA_DB_USER`, builds psycopg URL with the token as password.
 
-See `docs/ops/aurora.md` for the IAM grant procedure and `rds!cluster-...` master secret retention requirements.
+The role must have `rds_iam` granted by the master user; see [`docs/ops/postgres.md`](postgres.md#roles).

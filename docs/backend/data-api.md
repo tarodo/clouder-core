@@ -1,23 +1,39 @@
-# Data API Client Reference
+# Database Client Reference
 
-## Why Data API at Runtime
+## Runtime database access
 
-Lambda functions cannot use `psycopg` (a native PostgreSQL driver) because:
+Production runs on RDS PostgreSQL 16 (`clouder-prod-postgres`). Runtime code reaches it through `src/collector/pg_client.py:PgClient`, a psycopg drop-in for `DataAPIClient` ([ADR-0032](../adr/0032-rds-postgres-direct-driver.md), which supersedes [ADR-0001](../adr/0001-data-api-runtime.md)).
 
-- `psycopg` requires a long-lived TCP connection, which conflicts with the Aurora Serverless v2 pause/resume lifecycle and the ephemeral nature of Lambda execution.
-- `psycopg` is not in `requirements-lambda.txt`; including it would require a native build layer and complicates cold-start size.
+Repository and handler code never import psycopg. They take a `DataAPIClient` from `create_default_data_api_client(...)` and call `execute`, `batch_execute` and transactions with `:name` parameters. The factory returns the per-container `PgClient` singleton when `DB_BACKEND=postgres`, and otherwise a `DataAPIClient` over the RDS Data API (Aurora, kept paused for rollback until it is deleted).
 
-Instead, all runtime DB access goes through the **AWS RDS Data API** (`rds-data:ExecuteStatement`), which is an HTTP-based, connection-less interface to Aurora. The application-layer wrapper is `src/collector/data_api.py:DataAPIClient`.
+psycopg is imported only by `pg_client.py` (lazily, from the factory), by Alembic and the clone (`db_clone.py`) in the migration Lambda, and by local scripts. Any other import of psycopg in `src/collector/` is a bug.
 
-`psycopg` is used **only** in the Migration Lambda and local Alembic runs. Import it inside migration-only code paths; importing it in any handler module breaks Lambda cold-start.
+See also: [docs/ops/postgres.md](../ops/postgres.md), [handlers.md](handlers.md#migration-lambda-collectormigration_handler).
 
-See also: [ADR-0001](../adr/0001-data-api-runtime.md), [handlers.md](handlers.md#migration-lambda-collectormigration_handler).
+---
+
+## `PgClient`
+
+**Source:** `src/collector/pg_client.py`. It subclasses `DataAPIClient`, so annotated call sites type-check unchanged.
+
+- **Results in the Data API's value forms**, because callers parse strings:
+  - timestamptz / timestamp / time: `YYYY-MM-DD HH:MM:SS[.fff|.ffffff]` in UTC with no offset; a zero fraction is dropped, up to 3 digits are padded to 3, more to 6.
+  - date: `YYYY-MM-DD`. numeric: the server's text (`"1.50"`). json / jsonb and uuid: strings.
+  - int, float, bool, bytea: native. Arrays: lists of the same forms. NULL: `None`.
+- **Parameters bound like the Data API binds them:** `:name` placeholders; str as `varchar`, int as `int8`, dict / list as `json`; an aware datetime becomes naive UTC.
+- **Connections:** one autocommit connection for calls without a `transaction_id`; each transaction gets its own connection (explicit `BEGIN` / `COMMIT` / `ROLLBACK`) from an idle pool of up to 4. No server-side prepared statements: a migration that changes a table would break a warm container's cached plans.
+- **Session settings, mirroring the Data API:** `TimeZone=UTC`, `statement_timeout=45s`, `idle_in_transaction_session_timeout=180s` (also frees the locks of a Lambda killed mid-transaction), `idle_session_timeout=300s` (drops connections of frozen containers), `application_name` = the Lambda function name.
+- **Auth:** an IAM token (`generate_db_auth_token`, signed locally, used only at connect) for `DB_USER` (`clouder_app`); TLS with `sslmode=verify-full` and the CA bundle shipped in the zip (`src/collector/certs/rds-us-east-1-bundle.pem`); `connect_timeout=10`.
+- **Reconnect:** a broken idle connection (closed by `idle_session_timeout` or the network) is replaced and the autocommit statement or `BEGIN` is retried once, logged as `db_reconnect` (WARNING). A statement inside a transaction is never retried: the transaction died with the connection.
+- **`COMMIT` of an aborted transaction raises** `InFailedSqlTransaction` instead of rolling back silently.
+
+`PgClient(dsn)` connects to a plain DSN (tests, scripts). The retry decorators below do not apply to it.
 
 ---
 
 ## `DataAPIClient` Interface
 
-**Source:** `src/collector/data_api.py:DataAPIClient`
+**Source:** `src/collector/data_api.py:DataAPIClient`. This is the interface every repository codes against; the Data API implementation runs only when `DB_BACKEND=data_api`.
 
 Constructor parameters:
 
@@ -90,9 +106,9 @@ client = create_default_data_api_client(
 
 ---
 
-## Retry Policies
+## Retry Policies (Data API path)
 
-**Source:** `src/collector/data_api_retry.py`
+**Source:** `src/collector/data_api_retry.py`. `PgClient` does not use them; it only reconnects once (see above).
 
 Two decorators are defined. Both use exponential backoff with full jitter (AWS recommendation) — `sleep = uniform(0, min(max_delay, base_delay * 2^(attempt-1)))` — and log each retry attempt as `data_api_retry`.
 
@@ -136,7 +152,7 @@ Commit and rollback are not idempotent at the protocol level. Using the wide `re
 
 ## Transactions and `find_identities`
 
-When using `db.transaction() as txn_id`, all `execute` calls inside the block must pass `transaction_id=txn_id`. Failing to do so causes the statement to execute outside the transaction, which means it cannot see uncommitted writes made within the transaction.
+When using `db.transaction() as txn_id`, all `execute` calls inside the block must pass `transaction_id=txn_id`. Failing to do so runs the statement outside the transaction (on `PgClient`, on another connection), so it cannot see uncommitted writes made within the transaction.
 
 This is especially relevant for `find_identities` (called inside `repository.transaction()` blocks right after `claim_identities`, to read back the canonical IDs the same transaction just claimed — ADR-0022). If `transaction_id` is not forwarded, the lookup misses the in-flight `INSERT` and the canonicalizer raises because claimed ids did not resolve.
 
@@ -193,7 +209,7 @@ HAVING EXISTS (
 
 `FakeDataAPI` (used in unit tests) does string-match SQL fragments and will not catch this error. It surfaces only in integration tests against real PostgreSQL or in production.
 
-### Idempotency on non-idempotent writes
+### Idempotency on non-idempotent writes (Data API path)
 
 The `retry_data_api` decorator may retry a write after `StatementTimeoutException` or `InternalServerErrorException`. If the write is not idempotent (e.g., a plain `INSERT` without `ON CONFLICT`), the retry may produce a duplicate row or a unique constraint violation. Mitigations:
 
@@ -201,4 +217,4 @@ The `retry_data_api` decorator may retry a write after `StatementTimeoutExceptio
 - Use `INSERT ... ON CONFLICT DO NOTHING` when duplicates are acceptable.
 - Wrap in an explicit transaction: a timeout inside a transaction causes rollback, so the retry replays cleanly.
 
-Non-idempotent writes outside transactions are a correctness risk when Aurora Serverless is resuming or under transient load.
+Non-idempotent writes outside transactions are a correctness risk when Aurora Serverless is resuming or under transient load. On `PgClient` a timed-out statement raises and is not retried.
