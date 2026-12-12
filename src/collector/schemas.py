@@ -132,6 +132,9 @@ AnalyzerName = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,31}$
 _RESULT_MAX_BYTES = 32_768
 # AI detectors: an ok result is {ai_detected: bool, score: number in [0, 1], ...}.
 AI_ANALYZERS = ("ai_detect", "ai_lofcz", "ai_deezer")
+# The analyzers clouder_tracks.analysis_pending tracks; SQL analysis_pending_analyzers()
+# (migration 52) holds the same set. A claim of any other analyzer walks the whole catalog.
+PENDING_ANALYZERS = frozenset({"ai_deezer", "ai_lofcz", "light_profile"})
 
 
 class AnalysisClaimRequest(BaseModel):
