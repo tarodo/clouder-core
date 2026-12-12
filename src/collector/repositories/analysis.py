@@ -400,36 +400,6 @@ class AnalysisMixin(RepositoryBase):
         names = {r["analyzer"] for r in counts}
         if state and state[0]["claim_analyzers"]:
             names |= set(state[0]["claim_analyzers"].split(","))
-        # due = matched - held in one join; a probe per analyzer and track took 2.5 s (2026-12)
-        due_rows = self._data_api.execute(
-            f"""
-            WITH wanted AS ({_WANTED}), held AS (
-                SELECT a.analyzer, count(*) AS n FROM track_analyses a
-                JOIN vendor_track_map v ON v.clouder_track_id = a.track_id
-                WHERE v.vendor = 'ytmusic' AND a.analyzer IN (SELECT analyzer FROM wanted)
-                  AND {_HELD} GROUP BY 1)
-            SELECT w.analyzer, (SELECT count(*) FROM vendor_track_map WHERE vendor = 'ytmusic')
-                   - coalesce(h.n, 0) AS n
-            FROM wanted w LEFT JOIN held h ON h.analyzer = w.analyzer
-            """,
-            {"analyzers": ",".join(sorted(names)), "now": now},
-        )
-        due = {r["analyzer"]: int(r["n"]) for r in due_rows}
-        analyzers = []
-        for name in sorted(names):
-            by = {r["status"]: r for r in counts if r["analyzer"] == name}
-            n = {s: int(by[s]["n"]) if s in by else 0 for s in _COUNTED}
-            stamps = [as_utc_datetime(r["last_result_at"]) for r in by.values()]
-            last = max((t for t in stamps if t is not None), default=None)
-            analyzers.append(
-                {
-                    "name": name,
-                    "due": due.get(name, 0),
-                    **n,
-                    "ai_detected": int(by["ok"]["ai_detected"]) if "ok" in by else 0,
-                    "last_result_at": last,
-                }
-            )
         lofcz, deezer = PAIR_ANALYZERS
         # Both funnels split the matched tracks: every match lands in exactly one
         # bucket, so the buckets sum to total. For the pair a flag wins (it is what
@@ -469,6 +439,25 @@ class AnalysisMixin(RepositoryBase):
             """,
             {"lofcz": lofcz, "deezer": deezer, "now": now},
         )
+        # due = matched - held, from counts: an analysis row only exists for a matched track (the
+        # claim leases matched tracks only; 0 rows without a match on prod, 2026-12-12). The join
+        # that checked it took 9 s on a just-resumed Aurora.
+        analyzers = []
+        for name in sorted(names):
+            by = {r["status"]: r for r in counts if r["analyzer"] == name}
+            n = {s: int(by[s]["n"]) if s in by else 0 for s in _COUNTED}
+            held = sum(int(r["n"]) for s, r in by.items() if s != "expired")
+            stamps = [as_utc_datetime(r["last_result_at"]) for r in by.values()]
+            last = max((t for t in stamps if t is not None), default=None)
+            analyzers.append(
+                {
+                    "name": name,
+                    "due": max(int(pair["total"]) - held, 0),
+                    **n,
+                    "ai_detected": int(by["ok"]["ai_detected"]) if "ok" in by else 0,
+                    "last_result_at": last,
+                }
+            )
         (prof,) = self._data_api.execute(
             f"""
             SELECT count(*) AS total,
