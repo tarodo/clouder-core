@@ -189,7 +189,7 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-export const PENDING_ADVANCE_MS = 200;
+export const PENDING_ADVANCE_MS = 50;
 export const PULSE_MS = 80;
 /**
  * Pagination prefetch threshold. When the loaded queue drops below this
@@ -565,7 +565,7 @@ export function useCurateSession({
     const isPending = pendingTimerRef.current !== null;
 
     // Always cancel any pending playback advance BEFORE state rollback so the
-    // 200ms timer can't fire post-rollback and play the wrong track.
+    // pending-advance timer can't fire post-rollback and play the wrong track.
     playback.controls.cancelPendingAdvance();
 
     const rollbackForce = () => {

@@ -80,6 +80,9 @@ export interface PlaybackContextValue {
 
 export const PlaybackContext = createContext<PlaybackContextValue | null>(null);
 
+/** How long play() waits for the SDK `ready` event before showing disconnected. */
+export const DEVICE_READY_TIMEOUT_MS = 8000;
+
 type QueueState = {
   source: QueueSource | null;
   tracks: readonly PlaybackTrack[];
@@ -384,7 +387,22 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
       // ready — without this wait `play()` silently bails and Spotify auto-
       // resumes whatever was previously cued in the user's session.
       if (!activeDeviceIdRef.current && deviceReadyRef.current) {
-        await deviceReadyRef.current.promise;
+        // `ready` may never fire (init/account error, blocked SDK). Give up
+        // after DEVICE_READY_TIMEOUT_MS and show the disconnected card (device
+        // picker link) instead of hanging silently. A late `ready` still
+        // transfers playback here and the SDK state event restores the status.
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const ready = await Promise.race([
+          deviceReadyRef.current.promise.then(() => true),
+          new Promise<false>((r) => {
+            timer = setTimeout(() => r(false), DEVICE_READY_TIMEOUT_MS);
+          }),
+        ]);
+        clearTimeout(timer);
+        if (!ready) {
+          queueDispatch({ type: 'STATUS', status: 'disconnected' });
+          return;
+        }
       }
       const player = playerRef.current;
       const deviceId = activeDeviceIdRef.current;

@@ -294,7 +294,7 @@ describe('F6 integration · batch 1', () => {
     // Assign track t1 via destination hotkey 1.
     await user.keyboard('1');
 
-    // Advance pending timers (200ms in scheduleAdvance).
+    // Let the pending advance (scheduleAdvance) fire.
     await act(async () => {
       await new Promise((r) => setTimeout(r, 250));
     });
@@ -312,14 +312,13 @@ describe('F6 integration · batch 1', () => {
   }, 10000);
 
   /**
-   * Scenario 3: Undo within 200ms window.
+   * Scenario 3: Undo after the advance.
    *
-   * Press "1" then "U" before the 200ms scheduleAdvance fires; verify NO
-   * additional /play calls fire after the pre-warm phase. useCurateSession.undo
-   * calls playback.controls.cancelPendingAdvance + clears its own pending
-   * timer, so the post-advance play() never runs.
+   * The pending hold is 50ms, below human reaction time, so a real undo lands
+   * after the next track started: undo must replay the undone track. The
+   * undo-within-window path is covered with fake timers in useCurateSession.test.
    */
-  it('3. undo within 200ms window cancels pending playback advance', async () => {
+  it('3. undo after the advance replays the undone track', async () => {
     installHandlers(
       [
         { id: 't1', spotifyId: 'spA' },
@@ -333,22 +332,17 @@ describe('F6 integration · batch 1', () => {
     renderApp({ initialEntries: ['/curate/s1/b1/src'] });
 
     await waitForCurateCardTrack('Track t1');
-
     await preWarm(user, handle, captures);
-    const beforeUndoCalls = captures.playCalls.length;
 
-    // Assign + undo within window (no setTimeout pause between them).
     await user.keyboard('1');
+    await waitFor(() =>
+      expect(captures.playCalls[captures.playCalls.length - 1]?.uris).toEqual(['spotify:track:spB']),
+    );
+
     await user.keyboard('u');
-
-    // Wait past the 200ms threshold to ensure no advance fires.
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 300));
-    });
-
-    // No additional /play calls beyond the pre-warm phase.
-    expect(captures.playCalls.length).toBe(beforeUndoCalls);
-    // Track t1 should be visible again post-undo (snapshot restored).
+    await waitFor(() =>
+      expect(captures.playCalls[captures.playCalls.length - 1]?.uris).toEqual(['spotify:track:spA']),
+    );
     await waitForCurateCardTrack('Track t1');
   }, 10000);
 

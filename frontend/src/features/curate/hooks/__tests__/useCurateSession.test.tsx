@@ -7,7 +7,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '../../../../test/setup';
 import { tokenStore } from '../../../../auth/tokenStore';
 import { testTheme } from '../../../../test/theme';
-import { useCurateSession } from '../useCurateSession';
+import { PENDING_ADVANCE_MS, useCurateSession } from '../useCurateSession';
 import {
   LAST_CURATE_LOCATION_KEY,
   LAST_CURATE_STYLE_KEY,
@@ -164,7 +164,7 @@ describe('useCurateSession — assign + advance', () => {
     localStorage.clear();
   });
 
-  it('schedules advance 200ms after assign and writes localStorage on success', async () => {
+  it('schedules advance after the hold on assign and writes localStorage on success', async () => {
     const qc = makeClient();
     const { result } = renderHook(
       () => useCurateSession({ blockId: 'b1', bucketId: 'src', styleId: 's1' }),
@@ -191,9 +191,9 @@ describe('useCurateSession — assign + advance', () => {
     expect(result.current.currentIndex).toBe(0);
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(120); // 80 + 120 = 200ms total
+      await vi.advanceTimersByTimeAsync(120); // well past the hold
     });
-    // No state change at 200ms because ADVANCE is no-op; queue + index unchanged.
+    // No state change after the hold because ADVANCE is no-op; queue + index unchanged.
     expect(result.current.currentIndex).toBe(0);
     expect(result.current.currentTrack?.track_id).toBe('t2');
 
@@ -248,14 +248,14 @@ describe('useCurateSession — assign + advance', () => {
 
     act(() => result.current.assign('dst1'));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(150); // not yet at 200
+      await vi.advanceTimersByTimeAsync(PENDING_ADVANCE_MS - 10); // not yet
     });
     expect(result.current.currentIndex).toBe(0);
 
     act(() => result.current.assign('dst1'));
-    // Timer reset — wait another 199ms, still no advance
+    // Timer reset — wait almost a full hold again, still no advance
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(199);
+      await vi.advanceTimersByTimeAsync(PENDING_ADVANCE_MS - 1);
     });
     expect(result.current.currentIndex).toBe(0);
     await act(async () => {
@@ -448,7 +448,7 @@ describe('useCurateSession — playback integration', () => {
     });
   });
 
-  it('200ms after assign fires playback.controls.play', async () => {
+  it('the hold after assign fires playback.controls.play', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const qc = makeClient();
@@ -471,7 +471,7 @@ describe('useCurateSession — playback integration', () => {
     }
   });
 
-  it('undo within 200ms calls playback.cancelPendingAdvance', async () => {
+  it('undo within the hold calls playback.cancelPendingAdvance', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const qc = makeClient();

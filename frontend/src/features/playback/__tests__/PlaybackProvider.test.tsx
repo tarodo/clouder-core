@@ -6,7 +6,7 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { testTheme } from '../../../test/theme';
-import { PlaybackProvider } from '../PlaybackProvider';
+import { DEVICE_READY_TIMEOUT_MS, PlaybackProvider } from '../PlaybackProvider';
 import { usePlayback } from '../usePlayback';
 import { spotifyTokenStore } from '../../../auth/spotifyTokenStore';
 import { AuthContext, type AuthContextValue } from '../../../auth/AuthProvider';
@@ -895,6 +895,22 @@ describe('PlaybackProvider SDK lifecycle', () => {
       handle.getLatest()?.__emit('account_error', { message: 'free' });
     });
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith('/auth/premium-required'));
+  });
+
+  it('play() without SDK ready gives up after DEVICE_READY_TIMEOUT_MS → disconnected', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      installSpotifySdkMock();
+      const { result } = renderHook(() => usePlayback(), { wrapper: makeAuthWrapper() });
+      await act(async () => {
+        const p = result.current.controls.play();
+        await vi.advanceTimersByTimeAsync(DEVICE_READY_TIMEOUT_MS);
+        await p;
+      });
+      expect(result.current.queue.status).toBe('disconnected');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('natural end auto-advances to next track when SDK pauses at position 0', async () => {

@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { isDemo } from '../demo/mode';
 
-export function LoginPage() {
+export function LoginPage({ error }: { error?: string } = {}) {
   const { t } = useTranslation();
   const [params] = useSearchParams();
-  const errorCode = params.get('error');
+  const errorCode = error ?? params.get('error');
 
   let banner: { title: string; body: string } | null = null;
   if (errorCode === 'premium_required') {
