@@ -163,9 +163,14 @@ jobs:
             -var-file=prod.tfvars
 
       - name: Run DB migrations via Lambda
+        # The CLI's default 60 s read timeout retried a long migration into a second, concurrent
+        # run (2026-12-12): wait out the Lambda's own 900 s timeout, never re-invoke.
+        env:
+          AWS_MAX_ATTEMPTS: "1"
         run: |
           MIGRATION_FN="$(terraform output -raw migration_lambda_function_name)"
           aws lambda invoke \
+            --cli-read-timeout 910 \
             --function-name "$MIGRATION_FN" \
             --payload '{"action":"upgrade","revision":"head"}' \
             --cli-binary-format raw-in-base64-out \
