@@ -197,6 +197,15 @@ class ClouderTrack(Base):
             "id",
             postgresql_where=text("youtube_searched_at IS NULL"),
         ),
+        # Kept by triggers on track_analyses / vendor_track_map (migration 52).
+        Index(
+            "ix_clouder_tracks_analysis_pending",
+            text("publish_date DESC NULLS LAST"),
+            text("created_at DESC"),
+            "id",
+            postgresql_include=["length_ms"],
+            postgresql_where=text("analysis_pending"),
+        ),
         Index("ix_clouder_tracks_album", "album_id"),
     )
 
@@ -221,6 +230,9 @@ class ClouderTrack(Base):
         Boolean, nullable=False, server_default=text("FALSE")
     )
     origin: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'beatport'"))
+    analysis_pending: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 

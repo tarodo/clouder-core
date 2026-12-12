@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from ..saturday_week import first_saturday, weeks_in_year
-from ..schemas import AI_ANALYZERS
+from ..schemas import AI_ANALYZERS, PENDING_ANALYZERS
 from ._base import RepositoryBase, as_utc_datetime
 
 SERVICE = "analyzer"
@@ -185,14 +185,14 @@ class AnalysisMixin(RepositoryBase):
         now: datetime,
         lease_seconds: int = LEASE_SECONDS,
     ) -> list[dict[str, Any]]:
-        """Lease up to *limit* tracks with a matched video that miss any of
-        *analyzers*: first the tracks waiting in an open triage block (any bucket
-        but DISCARD, any user: the owner's target number one), then the rest of
-        the catalog; newest release first within each. One statement: the ON CONFLICT
-        guard lets only an expired lease or the same *lease_id* take a pair over, so two
-        claimers never share a pair and a retried claim (the client's own *lease_id*) is
-        idempotent."""
+        """Lease up to *limit* tracks with a matched video that miss any of *analyzers*: first
+        the tracks waiting in an open triage block (any bucket but DISCARD, any user: the owner's
+        target number one), then the rest of the catalog; newest release first within each, and
+        only clouder_tracks.analysis_pending ones if *analyzers* are all PENDING_ANALYZERS. One
+        statement: the ON CONFLICT guard lets only an expired lease or the same *lease_id* take a
+        pair over, so two claimers never share a pair and a retried claim is idempotent."""
         names = ",".join(analyzers)
+        pending = "t.analysis_pending AND " if set(analyzers) <= PENDING_ANALYZERS else ""
         rows = self._data_api.execute(
             f"""
             WITH wanted AS ({_WANTED}),
@@ -209,7 +209,7 @@ class AnalysisMixin(RepositoryBase):
                  FROM open_tracks o
                  JOIN clouder_tracks t ON t.id = o.track_id
                  JOIN vendor_track_map v ON v.clouder_track_id = t.id AND v.vendor = 'ytmusic'
-                 WHERE {_MISSING}
+                 WHERE {pending}{_MISSING}
                  ORDER BY t.publish_date DESC NULLS LAST, t.created_at DESC, t.id
                  LIMIT :limit)
                 UNION ALL
@@ -217,7 +217,7 @@ class AnalysisMixin(RepositoryBase):
                         v.vendor_track_id AS video_id, 1 AS prio
                  FROM vendor_track_map v
                  JOIN clouder_tracks t ON t.id = v.clouder_track_id
-                 WHERE v.vendor = 'ytmusic' AND {_MISSING}
+                 WHERE v.vendor = 'ytmusic' AND {pending}{_MISSING}
                  ORDER BY t.publish_date DESC NULLS LAST, t.created_at DESC, t.id
                  LIMIT :limit)
             ),
