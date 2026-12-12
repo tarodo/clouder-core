@@ -444,7 +444,7 @@ Start the `clouder-prod-backfill` state machine with a dry run (`--input '{}'`, 
 
 **When:** the key may have leaked; anyone gained read access to the Terraform state or to `/clouder/auth/*`; or on a new account (it creates the parameter).
 
-**Effect:** every user is signed out — access and refresh tokens are both JWTs signed with this key. Old tokens stop working within 10 minutes: warm Lambdas re-read the key every 5 minutes and API Gateway caches authorizer answers for 5 more. Until then a token signed by one container can be rejected by another, so rotate when nobody is curating.
+**Effect:** every user is signed out — access and refresh tokens are both JWTs signed with this key. Old tokens stop working within 20 minutes: warm Lambdas re-read the key every 5 minutes and API Gateway caches authorizer answers for 15 more. Until then a token signed by one container can be rejected by another, so rotate when nobody is curating.
 
 **Order:** rotate only after the deploy that took the key out of Terraform (2026-10-11, ADR-0028) has applied — a refresh before that would copy the new key into a state version.
 
@@ -477,7 +477,7 @@ aws ssm put-parameter --name /clouder/auth/analysis_service_token_sha256 \
   --type SecureString --overwrite --value <hash>
 ```
 
-Restart the analyzer (`docker compose up -d`). It takes up to 10 minutes for a new hash to apply, and for an old token to stop working: warm authorizers re-read the parameter every 5 minutes, and API Gateway caches their answers for 5 more.
+Restart the analyzer (`docker compose up -d`). It takes up to 20 minutes for a new hash to apply, and for an old token to stop working: warm authorizers re-read the parameter every 5 minutes, and API Gateway caches their answers for 15 more.
 
 **Revoke.** `aws ssm delete-parameter --name /clouder/auth/analysis_service_token_sha256`.
 
