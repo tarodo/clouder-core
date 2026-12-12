@@ -27,7 +27,7 @@ describe('useResumeTarget', () => {
       JSON.stringify({ s1: { blockId: 'b1', bucketId: 'bk1', updatedAt: new Date().toISOString() } }),
     );
     const blocks = [block('b1', 's1', 'IN_PROGRESS', '2026-05-08T00:00:00Z')];
-    const { result } = renderHook(() => useResumeTarget(blocks, { s1: blocks }));
+    const { result } = renderHook(() => useResumeTarget(blocks));
     expect(result.current.kind).toBe('curate');
     if (result.current.kind === 'curate') {
       expect(result.current.session.bucketId).toBe('bk1');
@@ -44,7 +44,7 @@ describe('useResumeTarget', () => {
     const finalized = block('b1', 's1', 'FINALIZED', '2026-05-08T00:00:00Z');
     const fallback = block('b2', 's1', 'IN_PROGRESS', '2026-05-09T00:00:00Z');
     const { result } = renderHook(() =>
-      useResumeTarget([fallback], { s1: [finalized, fallback] }),
+      useResumeTarget([fallback, finalized]),
     );
     expect(result.current.kind).toBe('triage');
     expect(JSON.parse(localStorage.getItem(LAST_CURATE_LOCATION_KEY) ?? '{}')).toEqual({});
@@ -58,7 +58,7 @@ describe('useResumeTarget', () => {
     );
     const fallback = block('b2', 's1', 'IN_PROGRESS', '2026-05-09T00:00:00Z');
     const { result } = renderHook(() =>
-      useResumeTarget([fallback], { s1: [fallback] }),
+      useResumeTarget([fallback]),
     );
     expect(result.current.kind).toBe('triage');
   });
@@ -72,7 +72,7 @@ describe('useResumeTarget', () => {
     );
     const valid = block('b1', 's1', 'IN_PROGRESS', '2026-05-08T00:00:00Z');
     const { result } = renderHook(() =>
-      useResumeTarget([valid], { s1: [valid] }),
+      useResumeTarget([valid]),
     );
     expect(result.current.kind).toBe('triage');
     expect(JSON.parse(localStorage.getItem(LAST_CURATE_LOCATION_KEY) ?? '{}')).toEqual({});
@@ -80,12 +80,12 @@ describe('useResumeTarget', () => {
 
   it('returns triage when no localStorage but IN_PROGRESS blocks exist', () => {
     const b = block('b1', 's1', 'IN_PROGRESS', '2026-05-08T00:00:00Z');
-    const { result } = renderHook(() => useResumeTarget([b], { s1: [b] }));
+    const { result } = renderHook(() => useResumeTarget([b]));
     expect(result.current.kind).toBe('triage');
   });
 
   it('returns empty when nothing is available', () => {
-    const { result } = renderHook(() => useResumeTarget([], {}));
+    const { result } = renderHook(() => useResumeTarget([]));
     expect(result.current.kind).toBe('empty');
   });
 });

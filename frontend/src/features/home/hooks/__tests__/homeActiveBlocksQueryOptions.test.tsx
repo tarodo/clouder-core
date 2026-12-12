@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../../test/setup';
 import { tokenStore } from '../../../../auth/tokenStore';
-import { homeActiveBlocksQueryOptions, homeActiveBlocksKey } from '../homeActiveBlocksQueryOptions';
+import { homeActiveBlocksQueryOptions } from '../homeActiveBlocksQueryOptions';
 
 function wrap() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -17,10 +17,10 @@ function wrap() {
 describe('homeActiveBlocksQueryOptions', () => {
   beforeEach(() => tokenStore.set('TOK'));
 
-  it('builds a query that fetches IN_PROGRESS blocks for a style', async () => {
+  it('fetches IN_PROGRESS blocks of every style in one request', async () => {
     let capturedUrl = '';
     server.use(
-      http.get('http://localhost/styles/s1/triage/blocks', ({ request }) => {
+      http.get('http://localhost/triage/blocks', ({ request }) => {
         capturedUrl = request.url;
         return HttpResponse.json({
           items: [
@@ -39,24 +39,15 @@ describe('homeActiveBlocksQueryOptions', () => {
             },
           ],
           total: 1,
-          limit: 50,
+          limit: 200,
           offset: 0,
         });
       }),
     );
-    const { result } = renderHook(() => useQuery(homeActiveBlocksQueryOptions('s1')), { wrapper: wrap() });
+    const { result } = renderHook(() => useQuery(homeActiveBlocksQueryOptions()), { wrapper: wrap() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(capturedUrl).toContain('status=IN_PROGRESS');
-    expect(capturedUrl).toContain('limit=50');
+    expect(capturedUrl).toContain('limit=200');
     expect(result.current.data?.[0]?.id).toBe('b1');
-  });
-
-  it('exposes a stable cache key', () => {
-    expect(homeActiveBlocksKey('s1')).toEqual(['home', 'activeBlocks', 's1']);
-  });
-
-  it('disables itself when styleId is empty', () => {
-    const { result } = renderHook(() => useQuery(homeActiveBlocksQueryOptions('')), { wrapper: wrap() });
-    expect(result.current.fetchStatus).toBe('idle');
   });
 });

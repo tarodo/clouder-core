@@ -15,6 +15,7 @@ import {
   type PaginatedTriageBlocks,
   type TriageStatus,
 } from './useTriageBlocksByStyle';
+import { homeActiveBlocksKey } from '../../home/hooks/homeActiveBlocksQueryOptions';
 
 export class PendingCreateError extends Error {
   readonly kind = 'pending';
@@ -117,6 +118,7 @@ export function useCreateTriageBlock(
       for (const s of STATUSES) {
         qc.invalidateQueries({ queryKey: triageBlocksByStyleKey(styleId, s) });
       }
+      qc.invalidateQueries({ queryKey: homeActiveBlocksKey });
     },
   });
 }

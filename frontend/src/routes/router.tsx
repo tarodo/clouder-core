@@ -16,6 +16,7 @@ import {
   CurateIndexRedirect,
   CurateStyleResume,
   CurateSessionPage,
+  CurateBlockStart,
 } from '../features/curate';
 import { PlaylistsListPage } from '../features/playlists/routes/PlaylistsListPage';
 import { PlaylistDetailPage } from '../features/playlists/routes/PlaylistDetailPage';
@@ -86,6 +87,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <CurateIndexRedirect /> },
           { path: ':styleId', element: <CurateStyleResume /> },
+          { path: ':styleId/:blockId', element: <CurateBlockStart /> },
           { path: ':styleId/:blockId/:bucketId', element: <CurateSessionPage /> },
         ],
       },

@@ -19,10 +19,7 @@ export type ResumeTarget =
   | { kind: 'triage'; block: TriageBlockSummary }
   | { kind: 'empty' };
 
-export function useResumeTarget(
-  activeBlocks: TriageBlockSummary[],
-  blocksByStyle: Record<string, TriageBlockSummary[]>,
-): ResumeTarget {
+export function useResumeTarget(activeBlocks: TriageBlockSummary[]): ResumeTarget {
   return useMemo(() => {
     const fallback = (): ResumeTarget =>
       activeBlocks[0]
@@ -41,7 +38,7 @@ export function useResumeTarget(
       return fallback();
     }
 
-    const block = blocksByStyle[styleId]?.find((b) => b.id === loc.blockId);
+    const block = activeBlocks.find((b) => b.id === loc.blockId && b.style_id === styleId);
     if (!block || block.status !== 'IN_PROGRESS') {
       clearLastCurateLocation(styleId);
       return fallback();
@@ -52,5 +49,5 @@ export function useResumeTarget(
       session: { styleId, blockId: loc.blockId, bucketId: loc.bucketId },
       block,
     };
-  }, [activeBlocks, blocksByStyle]);
+  }, [activeBlocks]);
 }

@@ -83,19 +83,14 @@ describe('HomePage', () => {
           offset: 0,
         }),
       ),
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({
-          items: [block('b1', 's1', 'House', 'IN_PROGRESS', '2026-05-08T00:00:00Z', 30)],
-          total: 1,
-          limit: 50,
-          offset: 0,
-        }),
-      ),
-      http.get('http://localhost/styles/s2/triage/blocks', () =>
-        HttpResponse.json({
-          items: [block('b2', 's2', 'Techno', 'IN_PROGRESS', '2026-05-09T00:00:00Z', 50)],
-          total: 1,
-          limit: 50,
+          items: [
+            block('b1', 's1', 'House', 'IN_PROGRESS', '2026-05-08T00:00:00Z', 30),
+            block('b2', 's2', 'Techno', 'IN_PROGRESS', '2026-05-09T00:00:00Z', 50),
+          ],
+          total: 2,
+          limit: 200,
           offset: 0,
         }),
       ),
@@ -114,7 +109,7 @@ describe('HomePage', () => {
       http.get('http://localhost/styles', () =>
         HttpResponse.json({ items: [{ id: 's1', name: 'House' }], total: 1, limit: 200, offset: 0 }),
       ),
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({
           items: [block('b1', 's1', 'House', 'IN_PROGRESS', '2026-05-08T00:00:00Z', 30)],
           total: 1,
@@ -151,7 +146,7 @@ describe('HomePage', () => {
           offset: 0,
         }),
       ),
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({
           items: [block('b1', 's1', 'House', 'IN_PROGRESS', '2026-05-08T00:00:00Z', 30)],
           total: 1,
@@ -171,7 +166,7 @@ describe('HomePage', () => {
     });
   });
 
-  it('falls back to triage and clears localStorage when stored block is FINALIZED', async () => {
+  it('falls back to the latest block and clears localStorage when stored block is FINALIZED', async () => {
     localStorage.setItem(LAST_CURATE_STYLE_KEY, 's1');
     localStorage.setItem(
       LAST_CURATE_LOCATION_KEY,
@@ -189,7 +184,7 @@ describe('HomePage', () => {
         }),
       ),
       // Server only returns IN_PROGRESS blocks (per status=IN_PROGRESS query); b1 is FINALIZED so it's absent.
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({
           items: [block('b2', 's1', 'House', 'IN_PROGRESS', '2026-05-09T00:00:00Z', 12)],
           total: 1,
@@ -204,8 +199,8 @@ describe('HomePage', () => {
       </Wrapper>,
     );
     await waitFor(() => {
-      const link = screen.getByRole('link', { name: /open block/i });
-      expect(link.getAttribute('href')).toBe('/triage/s1/b2');
+      const link = screen.getByRole('link', { name: /start curating/i });
+      expect(link.getAttribute('href')).toBe('/curate/s1/b2');
     });
     expect(JSON.parse(localStorage.getItem(LAST_CURATE_LOCATION_KEY) ?? '{}')).toEqual({});
   });
@@ -220,7 +215,7 @@ describe('HomePage', () => {
           offset: 0,
         }),
       ),
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({ items: [], total: 0, limit: 50, offset: 0 }),
       ),
     );
@@ -235,28 +230,12 @@ describe('HomePage', () => {
     });
   });
 
-  it('renders the warning alert when one style query 500s', async () => {
+  it('renders the full error when the blocks query 500s', async () => {
     server.use(
       http.get('http://localhost/styles', () =>
-        HttpResponse.json({
-          items: [
-            { id: 's1', name: 'House' },
-            { id: 's2', name: 'Techno' },
-          ],
-          total: 2,
-          limit: 200,
-          offset: 0,
-        }),
+        HttpResponse.json({ items: [{ id: 's1', name: 'House' }], total: 1, limit: 200, offset: 0 }),
       ),
-      http.get('http://localhost/styles/s1/triage/blocks', () =>
-        HttpResponse.json({
-          items: [block('b1', 's1', 'House', 'IN_PROGRESS', '2026-05-08T00:00:00Z', 30)],
-          total: 1,
-          limit: 50,
-          offset: 0,
-        }),
-      ),
-      http.get('http://localhost/styles/s2/triage/blocks', () =>
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json(
           { error_code: 'server', message: 'boom', correlation_id: 'x' },
           { status: 500 },
@@ -269,14 +248,16 @@ describe('HomePage', () => {
       </Wrapper>,
     );
     await waitFor(() =>
-      expect(screen.getByText(/Some styles failed to load/)).toBeInTheDocument(),
+      expect(screen.getByText(/Couldn't load your dashboard/)).toBeInTheDocument(),
     );
-    expect(screen.getAllByText('30').length).toBeGreaterThan(0);
   });
 
   it('renders the no-styles empty state', async () => {
     server.use(
       http.get('http://localhost/styles', () =>
+        HttpResponse.json({ items: [], total: 0, limit: 200, offset: 0 }),
+      ),
+      http.get('http://localhost/triage/blocks', () =>
         HttpResponse.json({ items: [], total: 0, limit: 200, offset: 0 }),
       ),
     );

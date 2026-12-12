@@ -42,10 +42,10 @@ describe('ResumeHero', () => {
     expect(link.getAttribute('href')).toBe('/curate/s1/b1/bk1');
   });
 
-  it('renders the triage state with a deep-link to /triage/:style/:id', () => {
+  it('renders the triage state with a deep-link straight into curate', () => {
     render(wrap(<ResumeHero target={{ kind: 'triage', block }} />));
-    const link = screen.getByRole('link', { name: /open block/i });
-    expect(link.getAttribute('href')).toBe('/triage/s1/b1');
+    const link = screen.getByRole('link', { name: /start curating/i });
+    expect(link.getAttribute('href')).toBe('/curate/s1/b1');
   });
 
   it('renders the empty state with the create CTA', () => {

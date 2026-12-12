@@ -7,7 +7,7 @@ import { MantineProvider } from '@mantine/core';
 import { ModalsProvider } from '@mantine/modals';
 import { Notifications, notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Routes, Route } from 'react-router';
+import { Link, MemoryRouter, Routes, Route } from 'react-router';
 
 // Mantine's DatePickerInput renders as a button-like trigger that opens a
 // popover calendar — userEvent.type cannot drive it under jsdom. Replace with
@@ -96,6 +96,10 @@ function renderApp(initialPath = '/triage/s1') {
             <Notifications />
             <Routes>
               <Route path="/triage/:styleId" element={<TriageListPage />} />
+              <Route
+                path="/curate/:styleId/:blockId"
+                element={<Link to="/triage/s1">curate-start</Link>}
+              />
             </Routes>
           </ModalsProvider>
         </QueryClientProvider>
@@ -127,7 +131,7 @@ const sampleBlock = (overrides = {}) => ({
 });
 
 describe('TriageListPage integration', () => {
-  it('happy create + delete', async () => {
+  it('happy create (lands in curate) + delete', async () => {
     let blocks = [sampleBlock()];
     server.use(
       http.get('http://localhost/styles', () =>
@@ -184,6 +188,9 @@ describe('TriageListPage integration', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Create' }));
     await screen.findByText(/Triage block created\.$/i);
+
+    // A new block opens straight into curate; come back to the list.
+    await userEvent.click(await screen.findByRole('link', { name: 'curate-start' }));
 
     // Wait for the new block to appear (refetch landed). The newer "House W18"
     // is prepended; the original "House W17" should still be visible too.

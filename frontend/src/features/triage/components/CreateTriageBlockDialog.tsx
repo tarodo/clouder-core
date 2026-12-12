@@ -71,6 +71,8 @@ export interface CreateTriageBlockDialogProps {
   onClose: () => void;
   styleId: string;
   styleName: string;
+  /** Called with the new block after a synchronous create (not the 503 pending path). */
+  onCreated?: (block: { id: string; style_id: string }) => void;
 }
 
 export function CreateTriageBlockDialog({
@@ -78,6 +80,7 @@ export function CreateTriageBlockDialog({
   onClose,
   styleId,
   styleName,
+  onCreated,
 }: CreateTriageBlockDialogProps) {
   const { t } = useTranslation();
   const aiLevelOptions = [
@@ -186,7 +189,7 @@ export function CreateTriageBlockDialog({
     const remember = () =>
       (createdDateTos.current[styleId] ??= []).push(dayOf(to));
     try {
-      await create.mutateAsync({
+      const block = await create.mutateAsync({
         style_id: styleId,
         name: values.name.trim(),
         date_from: dayOf(from),
@@ -206,6 +209,7 @@ export function CreateTriageBlockDialog({
         color: 'green',
       });
       handleClose();
+      onCreated?.(block);
     } catch (err) {
       if (err instanceof PendingCreateError) {
         remember();
