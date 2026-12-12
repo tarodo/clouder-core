@@ -38,6 +38,11 @@ def test_every_declared_dependency_is_pinned() -> None:
     assert not (ROOT / "src" / "collector" / "requirements.txt").exists()
 
 
+def test_ml_worker_ships_the_db_driver() -> None:
+    # Its own zip; PgClient imports psycopg (cutover 2026-12-12 shipped it without).
+    assert {"psycopg", "psycopg-binary"} <= set(pinned(ROOT / "requirements-ml.txt"))
+
+
 def test_dependabot_watches_every_ecosystem() -> None:
     config = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text())
     seen = {(u["package-ecosystem"], u["directory"]) for u in config["updates"]}

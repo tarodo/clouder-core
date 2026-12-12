@@ -13,6 +13,14 @@ numpy==2.3.5
     #   -r requirements-ml.in
     #   scikit-learn
     #   scipy
+psycopg==3.3.6
+    # via
+    #   -c requirements-lambda.txt
+    #   -r requirements-ml.in
+psycopg-binary==3.3.6 ; implementation_name != 'pypy'
+    # via
+    #   -c requirements-lambda.txt
+    #   psycopg
 pydantic==2.13.5
     # via
     #   -c requirements-lambda.txt
@@ -43,6 +51,7 @@ threadpoolctl==3.7.0
 typing-extensions==4.16.0
     # via
     #   -c requirements-lambda.txt
+    #   psycopg
     #   pydantic
     #   pydantic-core
     #   typing-inspection
@@ -51,3 +60,7 @@ typing-inspection==0.4.4
     #   -c requirements-lambda.txt
     #   pydantic
     #   pydantic-settings
+tzdata==2026.5 ; sys_platform == 'win32'
+    # via
+    #   -c requirements-lambda.txt
+    #   psycopg
