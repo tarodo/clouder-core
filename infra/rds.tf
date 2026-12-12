@@ -16,7 +16,7 @@ resource "aws_rds_cluster" "aurora" {
   copy_tags_to_snapshot = true
 
   # Production data: no accidental delete, a final snapshot if it is ever deleted on
-  # purpose (lift deletion_protection first — docs/ops/aurora.md), and a week of backups.
+  # purpose (lift deletion_protection first — docs/ops/postgres.md), and a week of backups.
   deletion_protection       = true
   skip_final_snapshot       = false
   final_snapshot_identifier = "${local.name_prefix}-aurora-final"

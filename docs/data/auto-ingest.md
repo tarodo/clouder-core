@@ -40,7 +40,7 @@ Code: `src/collector/auto_ingest_plan.py` (pure), the SQL in
 
 ## Schedule
 
-Settings live in one Aurora row (`auto_ingest_settings`) and are edited on the admin coverage
+Settings live in one database row (`auto_ingest_settings`) and are edited on the admin coverage
 page: enabled, mode, fixed times (local to a timezone) or runs per day, periods per run,
 backfill floor (default 2026-01-03, week 1 of 2026).
 
@@ -69,10 +69,10 @@ backfill floor (default 2026-01-03, week 1 of 2026).
 4. Save `last_run` (per-pair outcome) and log `auto_ingest_run_completed` (`count`,
    `runs_failed`); a run whose every pair failed also logs `auto_ingest_run_failed`.
 
-Aurora auto-pauses after 300 s idle, and a pause can begin mid-run: every statement of the
-run and the planner waits out a resume, up to 60 s (`wait_for_resume`). Without it, a run that
-met a pause right after taking its lease (2026-11-10) died with the lease held, and Lambda's
-own retry a minute later was skipped as busy.
+On Aurora (the Data API path) a pause could begin mid-run, so every statement of the run and
+the planner waits out a resume, up to 60 s (`wait_for_resume`). Without it, a run that met a
+pause right after taking its lease (2026-11-10) died with the lease held, and Lambda's own retry
+a minute later was skipped as busy. RDS PostgreSQL does not pause; the wait never triggers there.
 
 While it works, the run keeps a progress record in `last_run` (`in_progress`, the period being
 fetched, done/total); `GET /admin/auto-ingest` reports `running` while the lease is held, and

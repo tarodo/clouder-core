@@ -44,12 +44,11 @@ Postgres (`tests/db/test_data_quality_pg.py`).
 
 ## How it runs
 
-EventBridge starts `clouder-prod-data-quality` at 00:10 UTC. The 00:00 catalog export usually
-leaves Aurora awake (it auto-pauses after 300 s idle), and a wake-up probe (`SELECT 1` for up to
-60 s on `DatabaseResumingException`) covers the nights it does not, so a paused database delays
-the run instead of failing every check. The Lambda runs the checks through
-the RDS Data API with its own role (Data API, the cluster secret, `PutMetricData` limited to its
-namespace), logs a `dq_check_result` event per check, publishes every measured value plus
+EventBridge starts `clouder-prod-data-quality` at 00:10 UTC. A wake-up probe (`SELECT 1` for up
+to 60 s on `DatabaseResumingException`) lets a paused Aurora delay the run instead of failing
+every check; it only matters on the Data API path, as RDS PostgreSQL does not pause. The Lambda
+runs the checks through the shared database client with its own role (`rds-db:connect`,
+`PutMetricData` limited to its namespace), logs a `dq_check_result` event per check, publishes every measured value plus
 `FailedChecks` to the CloudWatch namespace `CLOUDER/DataQuality` (every check with a threshold is
 charted on the `clouder-prod-overview` dashboard, with the completeness SLO lines), and the alarm
 `clouder-prod-data-quality-failed-checks` fires on `FailedChecks ≥ 1`. The failing check's name

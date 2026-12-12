@@ -6,15 +6,15 @@ Known sharp edges that have caused real bugs or confusion. Each entry has what h
 
 ## Runtime and Packaging
 
-### Data API at runtime, psycopg only for migrations
+### psycopg only through `PgClient`
 
-**What:** Lambda functions use `src/collector/data_api.py:DataAPIClient` (HTTP-based RDS Data API). `psycopg` is not in `requirements-lambda.txt` and must not be imported in any handler or collector module.
+**What:** Runtime Lambdas reach RDS PostgreSQL through `src/collector/pg_client.py:PgClient`, which `create_default_data_api_client` returns when `DB_BACKEND=postgres`. Repository and handler code use the `DataAPIClient` interface (`execute`, `batch_execute`, transactions, `:name` parameters) and never import psycopg.
 
-**Why:** Data API requires no persistent TCP connection and works with Aurora Serverless v2 pause/resume. `psycopg` requires a connection pool, native C extension, and an always-on socket — none of which work reliably in Lambda with Aurora auto-pause.
+**Why:** `PgClient` is the one place that owns connections, TLS + IAM, the session limits and the Data API value forms callers parse. The factory imports it lazily, so the Data API path (the Aurora rollback) stays psycopg-free.
 
-**Mitigation:** Keep all `psycopg` imports inside `migration_handler.py` and local Alembic scripts. If you see `ModuleNotFoundError: No module named 'psycopg'` in a Lambda log, a handler module imported `psycopg` transitively. Grep for the import and move it behind a guard or into the migration path only.
+**Mitigation:** New DB code takes a `DataAPIClient` and forwards `transaction_id` inside transactions. psycopg imports belong only in `pg_client.py`, the migration Lambda (`migration_handler.py`, `db_clone.py`), Alembic and local scripts.
 
-See also: [data-api.md](data-api.md), [ADR-0001](../adr/0001-data-api-runtime.md).
+See also: [data-api.md](data-api.md), [ADR-0032](../adr/0032-rds-postgres-direct-driver.md).
 
 ---
 
@@ -47,11 +47,11 @@ For scripts that import `yaml`, `pydantic`, etc. (which are in `.venv` but not i
 
 ### AWS resource prefix is `clouder-prod-*`, with a few `beatport-prod-*` survivors
 
-**What:** Almost all AWS resources are named with prefix `clouder-prod-` (e.g. `clouder-prod-collector-api`, `clouder-prod-vendor-match-worker`, Aurora cluster `clouder-prod-aurora`). A small set deliberately keeps the older `beatport-prod-*` name.
+**What:** Almost all AWS resources are named with prefix `clouder-prod-` (e.g. `clouder-prod-collector-api`, `clouder-prod-vendor-match-worker`, RDS instance `clouder-prod-postgres`). A small set deliberately keeps the older `beatport-prod-*` name.
 
 **Why:** Terraform derives the prefix from `var.project` + `var.environment`. The exceptions were left alone on purpose — renaming them means data loss or a needless cascade: the `raw` ingest bucket, the Terraform state bucket and lock table, the Athena workgroup (`beatport-prod-analytics`), and the frontend OAC / CloudFront functions. The lake (`clouder-prod-analytics-lake`) and frontend buckets carry the new prefix. (The Beatport ingest *provider* code is legitimately named too — it is the upstream source.)
 
-**Mitigation:** Use `clouder-prod-` when looking up Lambdas, SQS queues, or Aurora in the Console or CLI; reach for `beatport-prod-` only for the resources above. Example:
+**Mitigation:** Use `clouder-prod-` when looking up Lambdas, SQS queues, or the database in the Console or CLI; reach for `beatport-prod-` only for the resources above. Example:
 
 ```bash
 aws logs tail "/aws/lambda/clouder-prod-collector-api" --follow
@@ -82,17 +82,19 @@ aws lambda list-functions --query "Functions[?starts_with(FunctionName,'clouder-
 
 ---
 
-### Master RDS secret (`rds!cluster-...`) must not be deleted
+### Aurora master secret (`rds!cluster-...`) stays while the Data API path does
 
-**What:** The Aurora cluster has a master secret managed by AWS (`rds!cluster-...`). Runtime Lambdas pass it to the Data API via `rds-data:ExecuteStatement`.
+**What:** On RDS PostgreSQL the runtime logs in with IAM tokens as `clouder_app`; no secret is read. The Aurora cluster's managed master secret (`rds!cluster-...`) is what the Data API path passes as `secretArn`.
 
-**Why:** The Data API requires a Secrets Manager ARN with DB credentials. Even after an Aurora IAM auth cutover for the Migration Lambda, the Data API path for runtime Lambdas still uses this secret.
+**Why:** Rollback is a revert to `db_backend = "data_api"`, which puts every runtime Lambda back on the Data API and that secret.
 
-**Mitigation:** Do not delete the master secret after an IAM auth migration. Only the Migration Lambda stopped using it; all runtime `DataAPIClient` instances still require it.
+**Mitigation:** Keep the Aurora secret until Aurora and the Data API path are deleted together. The RDS master secret (`rds!db-...`, rotated every 7 days) is read only by the bootstrap scripts ([postgres.md](../ops/postgres.md#roles)).
 
 ---
 
 ### Aurora IAM auth flag may not stick via Terraform
+
+Aurora only (the rollback standby).
 
 **What:** After `terraform apply` sets `enable_iam_database_authentication = true`, `aws rds describe-db-clusters --query '[0].IAMDatabaseAuthenticationEnabled'` may still return `false`.
 
@@ -145,6 +147,16 @@ See also: [ADR-0005](../adr/0005-iam-auth-migration.md).
 
 ---
 
+### Every warm container holds its own DB connections
+
+**What:** `PgClient` keeps one autocommit connection per container plus up to 4 idle transaction connections. `db.t4g.small` allows about 180 connections; the `connections-high` alarm fires above 120.
+
+**Why:** There is no pooler (no RDS Proxy, no PgBouncer). Connections grow with Lambda concurrency; `idle_session_timeout=300s` closes those of frozen containers.
+
+**Mitigation:** Keep SQS `maximum_concurrency` caps in place when adding a worker. On `connections-high`, look at `pg_stat_activity` grouped by `application_name` (the function name) — see [postgres.md](../ops/postgres.md#monitoring).
+
+---
+
 ## Behavioural Surprises
 
 ### Empty artist silently skips vendor match
@@ -165,22 +177,19 @@ See also: [ADR-0005](../adr/0005-iam-auth-migration.md).
 
 **Why:** `create_clouder_repository_from_env()` returns `None` when Aurora env vars are missing. The handler checks for `None` and short-circuits with a 503 rather than crashing.
 
-**Mitigation:** This is intentional for environments where Aurora is not configured. In production, both vars are set and the endpoint works normally. If you see this 503 in production, check the Lambda environment variables for `clouder-prod-collector-api`.
+**Mitigation:** This is intentional for environments where no database is configured. The `AURORA_*` vars still gate every DB call site, also with `DB_BACKEND=postgres`; in production both are set and the endpoint works normally. If you see this 503 in production, check the Lambda environment variables for `clouder-prod-collector-api`.
 
 ---
 
 ### API Gateway 29-second hard timeout
 
-**What:** API Gateway has a 29-second maximum integration timeout. Long-running Lambda calls (bulk ingest, Aurora cold-start after 5+ minutes idle with `min_acu=0`) cause API Gateway to return `{"message":"Service Unavailable"}` with capital S/U — this is NOT the application's error envelope.
+**What:** API Gateway has a 29-second maximum integration timeout. Long-running Lambda calls (bulk ingest) cause API Gateway to return `{"message":"Service Unavailable"}` with capital S/U — this is NOT the application's error envelope.
 
 **Why:** API Gateway enforces the timeout before the Lambda invocation completes. The Lambda usually finishes the work in background; the client just doesn't see the response.
 
 **Mitigation options:**
 - Retry the same request after a few seconds; the run was likely already created.
-- To eliminate Aurora cold-start latency: set `aurora_serverless_min_acu = 0.5` in `infra/terraform.tfvars` (pays for an always-warm 0.5 ACU, but eliminates the 503 on first request after idle).
 - Distinguish the API Gateway timeout from application errors: the application always returns `{"error_code": ..., "message": ..., "correlation_id": ...}` (camelCase statusCode in Lambda response); API Gateway's own timeout uses `{"message": "Service Unavailable"}` without `error_code`.
-
-See also: [ADR-0014](../adr/0014-aurora-min-acu-zero.md).
 
 ---
 
@@ -216,7 +225,7 @@ See also: [ADR-0014](../adr/0014-aurora-min-acu-zero.md).
 
 **Why:** The SQL in `ClouderRepository.list_labels` (and equivalents) does not `SELECT is_ai_suspected`. This was an oversight when the column was added.
 
-**Mitigation:** To verify the flag, query Aurora directly via the RDS Query Editor or the Data API:
+**Mitigation:** To verify the flag, query the database directly (`psql` as `clouder_agent_ro`, see [postgres.md](../ops/postgres.md#read-only-role-for-an-agent)):
 
 ```sql
 SELECT COUNT(*) FROM clouder_labels WHERE is_ai_suspected = true;

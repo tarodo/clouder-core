@@ -8,7 +8,7 @@ How Beatport releases become a canonical, enriched catalog that DJs curate every
 - **One canonical catalog shared by all users**, with per-user state layered on top ([ADR-0002](../adr/0002-multi-tenant-overlay.md)).
 - **Replayable.** Raw data is kept, and every transformation can be re-run over it — previewed first — and converges ([ADR-0024](../adr/0024-replayable-canonicalization-backfill.md)).
 - **Trustworthy.** Bad upstream records are quarantined, not loaded ([ADR-0026](../adr/0026-raw-data-contract.md)); the data itself has SLOs and alarms, not just the pipeline ([ADR-0023](../adr/0023-sql-data-quality-checks.md)).
-- **Near-zero cost at rest.** A small group uses it a few hours a week: every component scales to zero.
+- **Low, flat cost at rest.** A small group uses it a few hours a week: everything but one small database instance scales to zero.
 
 ## Non-goals
 
@@ -26,32 +26,32 @@ Beatport ──▶ auto-ingest / admin ingest ──▶ S3 raw (style/year/week,
                        contract screening ──▶ quarantine (with reasons) + drift alarm
                                                   │
                                                   ▼
-                set-based canonicalization ──▶ Aurora (identity map + canonical catalog)
+                set-based canonicalization ──▶ PostgreSQL (identity map + canonical catalog)
                                                   │ SQS fan-out
                          ┌────────────────────────┼─────────────────────────┐
                          ▼                        ▼                         ▼
                Spotify ISRC search    YouTube Music matching      LLM label / artist research
                                        (human review queue)
-Aurora ──▶ nightly SQL checks (SLOs) ──▶ CloudWatch metrics + alarm
-Aurora ──▶ nightly catalog export ──▶ S3 bronze ─┐
-SPA telemetry ──▶ Firehose ──▶ S3 bronze ────────┴─▶ dbt on Athena ──▶ Iceberg silver / gold ──▶ analytics API
+PostgreSQL ──▶ nightly SQL checks (SLOs) ──▶ CloudWatch metrics + alarm
+PostgreSQL ──▶ nightly catalog export ──▶ S3 bronze ─┐
+SPA telemetry ──▶ Firehose ──▶ S3 bronze ────────────┴─▶ dbt on Athena ──▶ Iceberg silver / gold ──▶ analytics API
 ```
 
 - **Raw zone first.** Ingest writes the untouched API response before anything else; every later step can be replayed from it. A run is a (style, Saturday-week) pair.
 - **Canonicalization** screens records against the contract, normalizes them and upserts tracks, artists, albums and labels in a few set-based statements per entity type ([ADR-0022](../adr/0022-set-based-canonicalization.md)). Writes carry the observation time, so replaying an older run never overwrites newer data.
 - **Enrichment** runs as independent SQS workers with DLQs, so a vendor outage delays one kind of enrichment and nothing else.
-- **Runtime database access** goes only through the RDS Data API ([ADR-0001](../adr/0001-data-api-runtime.md)): no connections, pools or VPC plumbing in Lambda.
+- **Runtime database access** goes only through `PgClient`, a psycopg drop-in for the former Data API client, as `clouder_app` with IAM tokens over TLS ([ADR-0032](../adr/0032-rds-postgres-direct-driver.md), superseding [ADR-0001](../adr/0001-data-api-runtime.md)). No VPC plumbing in Lambda; each warm container holds its own connections, with no pooler.
 - **Lakehouse.** Telemetry lands in bronze through Firehose; a nightly dbt build makes deduplicated Iceberg tables, an SCD2 track history and a plays fact ([ADR-0025](../adr/0025-iceberg-dbt-lakehouse.md)). The analytics API reads silver history plus the last three days of bronze, so a failed build does not drop days.
 
 ## Alternatives considered
 
 | Decision | Chosen | Alternatives | Why |
 |---|---|---|---|
-| Operational store | Aurora Serverless v2, PostgreSQL, Data API | DynamoDB; provisioned RDS with a driver | Relational catalog with joins and constraints; scales to zero; no connection management from Lambda. Costs: resume latency, 1 MB / 4 MB payload limits, explicit transaction ids ([postmortem](../postmortems/2026-04-15-identity-lookup-outside-transaction.md)). |
+| Operational store | RDS PostgreSQL 16 on a `db.t4g.small`, direct driver | DynamoDB; Aurora Serverless v2 with the Data API (used until 2026-12) | Relational catalog with joins and constraints. Aurora scaled to zero but billed an ACU floor plus every I/O, and cost resume latency, 1 MB / 4 MB payload limits and explicit transaction ids ([postmortem](../postmortems/2026-04-15-identity-lookup-outside-transaction.md)). A flat burstable instance costs less for this workload and answers in about 1 ms; it adds connections and CPU credits to watch and a public endpoint ([ADR-0032](../adr/0032-rds-postgres-direct-driver.md)). |
 | Ingest state | Raw zone kept forever, transforms replayable | Transform in flight, keep only results | Canonicalization changed several times; replay turned each change into a previewed backfill instead of a re-download. |
 | Canonical writes | Set-based upserts, one transaction per phase | Row-by-row lookups and inserts | Round-trips went from per entity to about 38 per 1,000 tracks ([scalability](../scalability.md)); concurrency-safe by `ON CONFLICT`. |
 | Bad records | Contract screening with quarantine | Fail the run; schema-on-read | One malformed record must not block a week; drift must be visible the day it starts. |
-| Data quality | Eleven SQL checks in a nightly Lambda | Great Expectations, Soda, dbt tests on Aurora | The checks are SQL either way; a Lambda adds no service, and the results become CloudWatch metrics with one alarm. |
+| Data quality | Eleven SQL checks in a nightly Lambda | Great Expectations, Soda, dbt tests on PostgreSQL | The checks are SQL either way; a Lambda adds no service, and the results become CloudWatch metrics with one alarm. |
 | Analytics | Iceberg + dbt on Athena | Redshift Serverless; Parquet rollups by hand; DuckDB in Lambda | Pay per query, nothing running at rest, MERGE and SCD2 in SQL with tests that run on DuckDB in CI. |
 | Orchestration | SQS per worker; Step Functions for backfill and the nightly build | One state machine for everything; Kafka | Workers fail independently with their own DLQs; state machines only where the order matters. |
 

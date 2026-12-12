@@ -1,5 +1,5 @@
 # ADR-0014: Aurora Serverless v2 `min_acu=0`
-Status: Accepted
+Status: Superseded by [ADR-0032](0032-rds-postgres-direct-driver.md)
 Date: 2026-05-17
 
 ## Context

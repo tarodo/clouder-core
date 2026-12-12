@@ -8,7 +8,7 @@ ADRs capture the *why* behind load-bearing architectural choices in CLOUDER. The
 
 ## Numbering
 
-Four-digit, monotonic, never reused. The next free number is `0032`.
+Four-digit, monotonic, never reused. The next free number is `0033`.
 
 ## Template
 
@@ -62,3 +62,4 @@ Trade-offs accepted. What becomes harder. Cross-references to topical docs.
 | 0029 | [API Lambdas behind a live alias, a smoke test, and automatic rollback](0029-api-aliases-smoke-rollback.md) |
 | 0030 | [The analyzer is a black box behind its contract](0030-analyzer-black-box.md) |
 | 0031 | [One play rule in two engines, pinned by a shared contract test](0031-play-rule-contract.md) |
+| 0032 | [RDS PostgreSQL with a direct driver (supersedes ADR-0001)](0032-rds-postgres-direct-driver.md) |

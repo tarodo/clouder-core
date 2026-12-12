@@ -1,6 +1,6 @@
 # Canonicalization
 
-The canonicalization worker converts raw Beatport track objects (stored in S3) into vendor-neutral canonical entities in Aurora. It is triggered by an SQS message sent by the ingest handler after a successful S3 write.
+The canonicalization worker converts raw Beatport track objects (stored in S3) into vendor-neutral canonical entities in PostgreSQL. It is triggered by an SQS message sent by the ingest handler after a successful S3 write.
 
 Source files:
 - `src/collector/worker_handler.py` — SQS entry point
@@ -40,7 +40,7 @@ Tracks with a missing or non-positive `id` or missing `name` are silently skippe
 
 ### Phase 2 — canonicalize
 
-`canonicalize.py:Canonicalizer.process_run(run_id, bundle)` executes six sequential phases, each in its own Data API transaction:
+`canonicalize.py:Canonicalizer.process_run(run_id, bundle)` executes six sequential phases, each in its own transaction:
 
 1. **labels** → upsert `source_entities` + resolve/create `clouder_labels` + upsert `identity_map`
 2. **styles** → same pattern for `clouder_styles`
@@ -54,9 +54,9 @@ Each phase resolves identities set-based (ADR-0022):
 2. `find_identities` — one `IN (...)` lookup (500 ids per statement) returning the winning `clouder_id`s.
 3. Candidates that won are new → one batch creates their canonical rows (confidence=0.600, match_type=`auto_create`). The rest already existed (or were claimed by a concurrent run) → for tracks, `read_track_state` reads the current mergeable columns, `track_update` decides what changes, and only changed tracks go into one batched `ConservativeUpdateTrackCmd` update (see "Replays and dry runs").
 
-A phase therefore costs a handful of Data API calls regardless of entity count (`docs/benchmarks/canonicalization.md`).
+A phase therefore costs a handful of statements regardless of entity count (`docs/benchmarks/canonicalization.md`).
 
-Track chunks are used to keep individual Data API payloads below the 1 MB limit. Each chunk is its own transaction.
+Track chunks bound the size of each statement (sized for the Data API's 1 MB limit). Each chunk is its own transaction.
 
 ### Replays and dry runs
 
@@ -80,7 +80,7 @@ The `identity_map` table is the translation layer between external source IDs an
 
 **Read path**: `repository.find_identities(source, entity_type, external_ids, transaction_id=)` → `{external_id: clouder_id}`.
 
-Critical: `transaction_id` must be passed when called inside an active `repository.transaction()` context. The RDS Data API does not share connection state across calls; without `transaction_id`, the read goes to a separate connection and misses rows written in the current in-flight transaction — including the identities the phase just claimed — so the claimed ids do not resolve and the canonicalizer raises, rolling the phase back. See `docs/backend/data-api.md` for the Data API transaction model.
+Critical: `transaction_id` must be passed when called inside an active `repository.transaction()` context. The database client does not share connection state across calls (`PgClient` runs a call without `transaction_id` on its autocommit connection, as the Data API did on another connection); without `transaction_id`, the read goes to a separate connection and misses rows written in the current in-flight transaction — including the identities the phase just claimed — so the claimed ids do not resolve and the canonicalizer raises, rolling the phase back. See `docs/backend/data-api.md` for the transaction model.
 
 Match types written by the canonicalizer:
 - `auto_create` (confidence=0.600) — no prior identity found; new canonical entity created.
@@ -124,7 +124,7 @@ def project_ai_suspected(self, entity_id, merged, threshold):
 
 The default prompts (`label_v4_no_ai`, `artist_v2_no_ai`) no longer ask about AI content, so their results carry `ai_content = unknown` and leave the flag unchanged; it moves only when an AI-aware prompt version is chosen for a run.
 
-To verify the current flag status, query Aurora directly (the `GET /labels` API does not project `is_ai_suspected`):
+To verify the current flag status, query the database directly (the `GET /labels` API does not project `is_ai_suspected`):
 
 ```sql
 SELECT COUNT(*) FROM clouder_labels WHERE is_ai_suspected = true;

@@ -4,7 +4,7 @@ A 256-dim pgvector embedding of each light-1 profile (MuLan + EffNet, PCA by the
 `version`, e.g. 'sim-1'); the ML worker writes it, the similar-tracks routes rank by cosine distance.
 
 Prod: pgvector is superuser-only on Aurora (trusted = false) and the migrator is not rds_superuser,
-so the master user creates the extension once before this deploys (docs/ops/aurora.md). IF NOT
+so the master user creates the extension once before this deploys (docs/ops/postgres.md). IF NOT
 EXISTS checks for the extension before it checks privileges: a no-op after that step; CI and
 local runs (a superuser) create it here.
 

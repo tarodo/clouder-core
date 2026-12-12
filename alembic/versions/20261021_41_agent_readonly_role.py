@@ -8,7 +8,7 @@ fails on any readable token/email-like column).
 In production the migrator owns the tables but cannot create roles, so
 scripts/create_agent_reader.py (master user) creates the role, makes it
 read-only and sets its password first; this migration grants on the tables.
-Local and CI databases create the role here (docs/ops/aurora.md).
+Local and CI databases create the role here (docs/ops/postgres.md).
 
 Revision ID: 20261021_41
 Revises: 20261016_40
@@ -36,7 +36,7 @@ UPGRADE_SQL = [
             IF NOT (SELECT rolcreaterole OR rolsuper FROM pg_roles
                     WHERE rolname = current_user) THEN
                 RAISE EXCEPTION 'role {ROLE} is missing: run '
-                    'scripts/create_agent_reader.py first (docs/ops/aurora.md)';
+                    'scripts/create_agent_reader.py first (docs/ops/postgres.md)';
             END IF;
             CREATE ROLE {ROLE} LOGIN;
         END IF;

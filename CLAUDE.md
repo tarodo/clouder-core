@@ -1,6 +1,6 @@
 # CLOUDER — Agent Orientation
 
-CLOUDER is a serverless ingest pipeline plus a React 19 SPA for DJ track curation. The backend lives under `src/collector/`; the SPA under `frontend/`. Infrastructure is Terraform in `infra/`. Aurora PostgreSQL is reached **only via the RDS Data API at runtime** — never `psycopg` inside Lambda code.
+CLOUDER is a serverless ingest pipeline plus a React 19 SPA for DJ track curation. The backend lives under `src/collector/`; the SPA under `frontend/`. Infrastructure is Terraform in `infra/`. Production PostgreSQL (RDS, `clouder-prod-postgres`) is reached at runtime **only through `PgClient`** (psycopg, `src/collector/pg_client.py`) — repository code uses the `DataAPIClient` interface, never `psycopg` directly.
 
 This file is the AI-agent map. Detailed documentation lives in `docs/`.
 
@@ -8,9 +8,9 @@ This file is the AI-agent map. Detailed documentation lives in `docs/`.
 
 - `src/collector/` — Lambdas (API, worker, search, spotify, vendor_match, migration, telemetry, analytics-api, catalog export, data-quality, backfill, auto-ingest) + providers + data-access layer. The collector API's routes are in `api/routes_*` (dispatched by `handler.py`), the ingest repository in `repositories/` (one module per aggregate).
 - `frontend/` — Vite + React 19 + Mantine 9 SPA.
-- **Analytics** (in `src/collector/`, no separate `analytics/` dir) — telemetry → Firehose → S3 lake (`bronze_events`, typed hybrid). `analytics_handler.py` reads it live via Athena for `GET /v1/analytics/listening` (minutes + tracks, today / 7d / 30d); `GET /v1/analytics/funnel` is served by the collector from Aurora (`repositories.analytics_funnel`). Both are personal (own data; `?user_id` admin-only) and back the Home cards + `/admin/analytics`. Nightly `catalog-export` (00:00 UTC) snapshots dims (track → style) to `bronze/catalog_export/`. A nightly dbt build (`dbt/`, CodeBuild at 00:30 UTC) turns bronze into Iceberg silver/gold (`clouder_silver.events`, `dim_track_history`, `clouder_gold.fct_play`); the cards read silver history + the live bronze tail. See `docs/data/lakehouse.md`.
+- **Analytics** (in `src/collector/`, no separate `analytics/` dir) — telemetry → Firehose → S3 lake (`bronze_events`, typed hybrid). `analytics_handler.py` reads it live via Athena for `GET /v1/analytics/listening` (minutes + tracks, today / 7d / 30d); `GET /v1/analytics/funnel` is served by the collector from PostgreSQL (`repositories.analytics_funnel`). Both are personal (own data; `?user_id` admin-only) and back the Home cards + `/admin/analytics`. Nightly `catalog-export` (00:00 UTC) snapshots dims (track → style) to `bronze/catalog_export/`. A nightly dbt build (`dbt/`, CodeBuild at 00:30 UTC) turns bronze into Iceberg silver/gold (`clouder_silver.events`, `dim_track_history`, `clouder_gold.fct_play`); the cards read silver history + the live bronze tail. See `docs/data/lakehouse.md`.
 - `alembic/` — schema migrations.
-- `infra/` — Terraform (API Gateway, Lambdas, SQS, Aurora, VPC).
+- `infra/` — Terraform (API Gateway, Lambdas, SQS, RDS PostgreSQL, VPC).
 - `tests/{unit,integration}` — pytest suites.
 - `docs/` — see `docs/architecture.md` first, then the role folder for your task.
 
@@ -54,13 +54,13 @@ These are enforced by PreToolUse hooks. Failing them blocks the commit / PR.
 
 These bite almost any session. Read the linked topical doc when you need the full picture.
 
-1. **Runtime DB is the Data API, not psycopg.** Importing `psycopg` from any `src/collector/` handler path breaks the Lambda. See `docs/backend/data-api.md`, ADR-0001.
+1. **Runtime DB access goes through `PgClient` only.** `DB_BACKEND=postgres` makes `create_default_data_api_client` return the `PgClient` singleton (psycopg, TLS, IAM token as `clouder_app`). Repository code takes a `DataAPIClient` and never imports `psycopg`; the migration Lambda (Alembic, clone) is the only other user. See `docs/backend/data-api.md`, ADR-0032.
 2. **`PYTHONPATH=src` is required** for scripts outside `pytest` (`pytest.ini` sets it for the test runner only).
 3. **macOS `python` is unavailable.** Use `python3` for stdlib-only scripts; for project scripts importing `yaml`/`pydantic`, use `.venv/bin/python` (Homebrew `python3.14` lacks deps). **In a git worktree `.venv` lives at the MAIN repo root, not the worktree** — call `pytest`/`.venv/bin/python` by absolute main-repo path (`pytest` is not on `PATH`).
-4. **AWS resource prefix is `clouder-prod-*`** (e.g. `clouder-prod-collector-api`, Aurora cluster `clouder-prod-aurora` — verified live 2026-07-16), set by `var.project`. A few resources stay `beatport-prod-*` on purpose (renaming them = data loss / needless cascade): the `raw` ingest bucket, the Terraform state bucket and lock table, the Athena workgroup (`beatport-prod-analytics`), and the frontend OAC/CloudFront functions. The lake (`clouder-prod-analytics-lake`) and frontend buckets carry the new prefix. The Beatport ingest *provider* code (`beatport_client`, `/admin/beatport/ingest`) is also legitimately named — it's the upstream source.
+4. **AWS resource prefix is `clouder-prod-*`** (e.g. `clouder-prod-collector-api`, RDS instance `clouder-prod-postgres`; Aurora `clouder-prod-aurora` stays paused for rollback), set by `var.project`. A few resources stay `beatport-prod-*` on purpose (renaming them = data loss / needless cascade): the `raw` ingest bucket, the Terraform state bucket and lock table, the Athena workgroup (`beatport-prod-analytics`), and the frontend OAC/CloudFront functions. The lake (`clouder-prod-analytics-lake`) and frontend buckets carry the new prefix. The Beatport ingest *provider* code (`beatport_client`, `/admin/beatport/ingest`) is also legitimately named — it's the upstream source.
 5. **`bp_token` is never logged or persisted.** No S3, no localStorage, no cookies, no structlog. See `docs/frontend/auth.md`. Auto-ingest logs in to Beatport on every run from SSM credentials and keeps the token in memory only — no refresh-token cache (`docs/data/auto-ingest.md`).
 6. **Saturday-week, not ISO-week,** is the canonical period. Week 1 begins on the first Saturday on or after January 1. See ADR-0003.
-7. **Aurora cold-start 503.** With `min_acu=0`, first request after a 300 s idle may exceed the API Gateway 29 s timeout. See ADR-0014, `docs/ops/runbook.md`.
+7. **RDS is one burstable `db.t4g.small` with no pooler.** Every warm Lambda container holds its own connections (alarm above 120 of ~180); sustained CPU drains burst credits. Big fan-outs need a concurrency cap. No cold-start 503 anymore (ADR-0014 was Aurora only). See `docs/ops/postgres.md`.
 8. **`docs/api/openapi.yaml` is generated.** Regenerate with `PYTHONPATH=src .venv/bin/python scripts/generate_openapi.py` after editing routes in `infra/*.tf` or `scripts/generate_openapi.py:ROUTES`. The frontend CI diff-checks `frontend/src/api/schema.d.ts` against it.
 9. **Frontend `pnpm dev` must run from `frontend/`,** not the repo root. Requires `frontend/.env.local` with `VITE_API_BASE_URL=$(cd infra && terraform output -raw api_endpoint)`.
 10. **Refresh-cookie replay revokes every session of the user.** Only a fresh `/auth/login` restores them. See ADR-0015.
@@ -74,10 +74,10 @@ These bite almost any session. Read the linked topical doc when you need the ful
 | You are working on | Read first |
 |---|---|
 | Anything you don't recognise | `docs/architecture.md` |
-| Backend code, providers, Data API | `docs/backend/` |
+| Backend code, providers, DB client | `docs/backend/` |
 | Schema, ingest, canonicalization, search | `docs/data/` |
 | SPA, playback, auth, tests | `docs/frontend/` |
-| Deploy, env vars, logs, Aurora, incidents | `docs/ops/` |
+| Deploy, env vars, logs, PostgreSQL, incidents | `docs/ops/` |
 | API surface, OpenAPI, auth flow | `docs/api/` |
 | Telemetry, analytics lake, Home analytics cards, `/admin/analytics` | `src/collector/analytics_handler.py`; event envelope: `docs/superpowers/specs/2026-06-30-analytics-v2-user-daily-design.md` (Part B) |
 | Why this is the way it is | `docs/adr/` |

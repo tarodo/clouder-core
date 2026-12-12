@@ -10,13 +10,13 @@ exist. It deliberately describes levers, not prices.
 | Part | Today | 10× | 100× | First limit | Next step |
 |---|---|---|---|---|---|
 | Canonicalization worker | ≤ 1 min per run | largest week ≈ 6–9 min | largest week > 1 h | 900 s Lambda timeout | Split a run into chunks (see below) |
-| Data API payloads | chunked | chunked | chunked | 1 MB result / 4 MB request | Already paged and size-bounded |
+| PostgreSQL connections | a few per warm container | more warm containers | more warm containers | ~180 `max_connections` (alarm at 120) | Per-worker concurrency caps; a pooler (RDS Proxy or PgBouncer) past that |
 | Admin ingest (API path) | ≤ 16 s fetch | ≈ minutes | — | 29 s API Gateway limit | Use auto-ingest (900 s Lambda) or make the admin path asynchronous |
 | SQS workers | capped per queue (26 executions in total) | back up in their queues | back up in their queues | Account concurrency quota (1000 since 2026-10-11; at 10 the API hit it at 1×) | Reserved concurrency per worker once the quota allows (the Terraform switch exists) |
 | Spotify / YouTube Music matching | per track | 10× calls | 100× calls | Vendor rate limits (429 → SQS retry) | SQS delay and per-worker concurrency caps |
 | Duplicate-artist detection | 34.7k artists | 347k | 3.5M | Pairwise comparison | Blocking keys before comparing |
 | Lakehouse (Athena) | small | linear | linear | Bytes scanned per query | Already incremental MERGE + compaction; keep date pruning |
-| Aurora Serverless v2 | 0–2 ACU | raise max ACU | raise max ACU, review indexes | `aurora_serverless_max_acu = 2` | Raise the ceiling; the floor stays 0 |
+| RDS PostgreSQL | one `db.t4g.small` (2 vCPU burstable, 2 GiB) | watch CPU credits | larger instance class, review indexes | CPU credits; 2 GiB of RAM | Larger instance class (minutes of downtime: single-AZ) |
 | API Gateway | 100 rps stage limit | fine | raise limits | Stage throttle | Raise `throttling_rate_limit` |
 
 ## Canonicalization — measured
@@ -34,7 +34,7 @@ stand-in and counts calls ([full table](benchmarks/canonicalization.md#scale-aft
 Calls grow linearly at about 38 per 1,000 tracks, so the per-entity round-trips that used to
 dominate are gone. In production the batches are large and each call costs more than the
 small-call model suggests: the measured rate after the set-based change is 9.9–14.8 s per
-1,000 tracks. At that rate:
+1,000 tracks (on Aurora through the Data API; not re-measured on RDS). At that rate:
 
 - **10×:** the largest week takes about 6–9 minutes — inside the 15-minute Lambda limit.
 - **100×:** the largest week needs more than an hour. One message per run no longer fits.
@@ -43,12 +43,13 @@ small-call model suggests: the measured rate after the set-based change is 9.9�
 as separate SQS messages (or a Step Functions Map over the chunks, as the backfill already
 does). Each chunk's upserts are independent and replay-safe, so chunks can retry on their own.
 
-## Data API limits
+## Statement size
 
-The RDS Data API returns at most 1 MB per result and accepts at most 4 MB per batch request.
-Reads are paged and `BatchExecuteStatement` calls are split by payload size (since the first
-full backfill hit the 4 MB limit), so these limits do not grow with volume — the per-call
-latency does, and the chunking above is the answer to it.
+The RDS Data API returned at most 1 MB per result and accepted at most 4 MB per batch request.
+Reads are still paged and batches still split by payload size (since the first full backfill
+hit the 4 MB limit). `PgClient` has no such limits, so the chunking now bounds memory and
+statement time — the 45 s `statement_timeout` — rather than payload; the per-call latency grows
+with volume, and the chunking above is the answer to it.
 
 ## Ingest
 
@@ -89,9 +90,12 @@ queries pruned by date, which the models and the API already do.
 
 The six API functions publish a version per code change ([ADR-0029](adr/0029-api-aliases-smoke-rollback.md)): about 25 MB each, ~150 MB per code-changing deploy, against the account's 300 GB code-storage limit (0.45 GB used on 2026-10-11) — roughly 2,000 code deploys before pruning old versions is needed.
 
-## Aurora
+## PostgreSQL
 
-Aurora Serverless v2 runs between 0 (auto-pause) and 2 ACU. At 10× the ceiling is the first
-knob (`aurora_serverless_max_acu`); at 100× (about 14M tracks) the query plans of the catalog
-endpoints and the triage claims (`FOR UPDATE SKIP LOCKED`) deserve a review before raising it
-further.
+One RDS `db.t4g.small` (2 vCPU burstable, 2 GiB) holds about 5 GB (2026-12-12); storage grows
+on its own up to 100 GB ([ops/postgres.md](ops/postgres.md)). The first limits are CPU credits
+under sustained load and connections as workers fan out: every warm container holds its own,
+and there is no pooler. At 10× the knobs are the per-worker concurrency caps and a larger
+instance class; at 100× (about 14M tracks) the query plans of the catalog endpoints and the
+triage claims (`FOR UPDATE SKIP LOCKED`) deserve a review, and a pooler once connections, not
+CPU, are the limit.

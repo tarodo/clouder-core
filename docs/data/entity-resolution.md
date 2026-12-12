@@ -150,7 +150,7 @@ size; the per-track vendor search is.
 ## How to run
 
 ```bash
-# 1. Export (read-only). Production through the RDS Data API, or any Postgres:
+# 1. Export (read-only). Production through the database client (Lambda env vars), or any Postgres:
 PYTHONPATH=src .venv/bin/python scripts/export_match_gold.py
 PYTHONPATH=src .venv/bin/python scripts/export_match_gold.py --database-url postgresql://...
 

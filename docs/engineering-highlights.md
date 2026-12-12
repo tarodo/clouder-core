@@ -4,7 +4,7 @@ Where to look first in the code, and why each piece is there. Every entry links 
 implementation and the document that measured or decided it.
 
 1. **Set-based canonicalization** — [`src/collector/canonicalize.py`](../src/collector/canonicalize.py).
-   Resolves identities and upserts a whole week in a handful of batched Data API calls instead
+   Resolves identities and upserts a whole week in a handful of batched statements instead
    of two calls per entity: 41–92× fewer round-trips, 16–24× faster per track in production.
    [Benchmark](benchmarks/canonicalization.md), [ADR-0022](adr/0022-set-based-canonicalization.md).
 
@@ -34,10 +34,11 @@ implementation and the document that measured or decided it.
    per threshold against human decisions and a labelled sample, with an error-cost model.
    [Entity resolution](data/entity-resolution.md).
 
-7. **Data API retry policy** — [`src/collector/data_api_retry.py`](../src/collector/data_api_retry.py).
-   Full-jitter retries for statements, a narrower policy for commit/rollback (a retried commit
-   must not run twice), and the Aurora auto-pause wake-up.
-   [Data API](backend/data-api.md), [ADR-0001](adr/0001-data-api-runtime.md).
+7. **A drop-in database driver** — `PgClient` in `src/collector/pg_client.py`.
+   A psycopg client behind the `DataAPIClient` interface: the Data API's value formats and
+   parameter binding, a connection per transaction, one reconnect retry outside a transaction
+   and none inside one. Moving off Aurora left every repository call site unchanged.
+   [Database client](backend/data-api.md), [ADR-0032](adr/0032-rds-postgres-direct-driver.md).
 
 8. **Lakehouse models** — [`dbt/models/silver/events.sql`](../dbt/models/silver/events.sql)
    (incremental MERGE, deduplication of at-least-once delivery) and
