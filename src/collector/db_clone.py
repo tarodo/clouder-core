@@ -139,15 +139,19 @@ def copy_table(source: Connect, target: Connect, table: str) -> dict[str, Any]:
 
 
 def finish(source: Connect, target: Connect) -> dict[str, Any]:
-    """Carry the sequences over, ANALYZE, and compare exact row counts per table."""
+    """Carry the sequences over, VACUUM, and compare exact row counts per table."""
     with source() as src, target() as dst:
+        dst.autocommit = True  # VACUUM refuses a transaction block
         sequences = src.execute(
             "SELECT sequencename, last_value FROM pg_sequences"
             " WHERE schemaname = 'public' AND last_value IS NOT NULL"
         ).fetchall()
         for name, last_value in sequences:
             dst.execute(_SETVAL_SQL, (_qualified(dst, name), last_value))
-        dst.execute("ANALYZE")
+        # Autovacuum ran while other COPY transactions were open, so it set no visibility
+        # map bits and won't come back (2026-12-12): index-only scans fetched the heap.
+        names = [sql.Identifier("public", name) for name, _ in _tables(dst)]
+        dst.execute(sql.SQL("VACUUM (FREEZE, ANALYZE) {}").format(sql.SQL(", ").join(names)))
         tables: dict[str, list[int]] = {}
         for name, _ in _tables(src):
             count = sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier("public", name))
