@@ -165,9 +165,14 @@ export function useMoveTracks(
       qc.invalidateQueries({
         queryKey: ['triage', 'bucketTracks', blockId, input.toBucketId],
       });
-      qc.invalidateQueries({ queryKey: triageBlockKey(blockId) });
+      // applyOptimisticMove already set the counters: mark stale only, so a
+      // curate session sends no block GET per tap (reconciled on next mount).
+      qc.invalidateQueries({ queryKey: triageBlockKey(blockId), refetchType: 'none' });
       for (const s of STATUSES) {
-        qc.invalidateQueries({ queryKey: triageBlocksByStyleKey(styleId, s) });
+        qc.invalidateQueries({
+          queryKey: triageBlocksByStyleKey(styleId, s),
+          refetchType: 'none',
+        });
       }
     },
   });

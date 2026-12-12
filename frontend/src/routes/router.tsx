@@ -54,6 +54,13 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorBoundary />,
   },
   {
+    // SDK account_error lands here (PlaybackProvider). No redirectIfAuthenticated:
+    // the user is signed in, only their Spotify plan lacks Premium.
+    path: '/auth/premium-required',
+    element: <LoginPage error="premium_required" />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
     element: <AppShellLayout />,
     loader: requireAuth,
     errorElement: <RouteErrorBoundary />,
