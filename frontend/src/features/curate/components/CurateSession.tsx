@@ -246,7 +246,6 @@ export function CurateSession({ styleId, blockId, bucketId }: CurateSessionProps
             variant={fire.active ? 'filled' : 'default'}
             leftSection={<span aria-hidden>🔥</span>}
             aria-pressed={fire.active}
-            disabled={!fire.ready}
             title={t('curate.card.fire_title')}
             onClick={fire.toggle}
           >

@@ -121,6 +121,18 @@ describe('useFireTag', () => {
     expect(calls.createdTags).toEqual([]);
   });
 
+  it('marks fire on a tap before the track tags have loaded', async () => {
+    const calls = mockApi([FIRE], []);
+    server.use(http.get('http://localhost/tracks/t1/tags', () => new Promise<never>(() => {})));
+    const { result } = renderHook(() => useFireTag('t1'), { wrapper: wrap(makeClient()) });
+    expect(result.current.ready).toBe(false);
+
+    act(() => result.current.toggle());
+
+    await waitFor(() => expect(calls.added).toEqual([{ tag_id: 'fire' }]));
+    await waitFor(() => expect(result.current.active).toBe(true));
+  });
+
   it('removes the fire tag when it is already on', async () => {
     const calls = mockApi([FIRE], [FIRE]);
     const { result } = renderHook(() => useFireTag('t1'), { wrapper: wrap(makeClient()) });
