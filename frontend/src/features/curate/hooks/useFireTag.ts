@@ -37,7 +37,7 @@ async function findOrCreateFireTag(): Promise<{ id: string; created: boolean }> 
 export interface UseFireTagResult {
   /** The current track carries the fire tag (optimistic while a toggle is in flight). */
   active: boolean;
-  /** The track's tag set has loaded; toggling before that is a no-op. */
+  /** The track's tag set has loaded; a toggle before that marks fire. */
   ready: boolean;
   toggle: () => void;
 }
@@ -102,9 +102,11 @@ export function useFireTag(trackId: string | null): UseFireTagResult {
   const active = current?.some(isFire) ?? false;
 
   const toggle = () => {
-    if (!trackId || !current || inFlight.current.has(trackId)) return;
+    if (!trackId || inFlight.current.has(trackId)) return;
     inFlight.current.add(trackId);
-    mutation.mutate({ trackId, on: !active, current });
+    // Tags not loaded yet (track just advanced): the button shows "off", so a
+    // tap means "mark fire". The server attach is idempotent.
+    mutation.mutate({ trackId, on: !active, current: current ?? [] });
   };
 
   return { active, ready: current !== undefined, toggle };
