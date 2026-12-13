@@ -17,6 +17,7 @@ from collector.curation import (
     NotFoundError,
     StyleMismatchError,
     TracksNotInSourceError,
+    ValidationError,
     utc_now,
 )
 from collector.curation.triage_classify import not_tier_terms
@@ -39,6 +40,7 @@ from collector.repositories.analysis import (
     ai_rep_sql,
     parse_ai_rep,
 )
+from collector.user_styles.repository import INGESTED_TO_SQL
 
 # A keep_score this close to the model's keep threshold is a coin flip (live check of model v3,
 # 2026-10-27: 8 of 22 such calls right), so the UI lights its buttons pale.
@@ -178,19 +180,18 @@ class TriageRepository:
         old_cutoff = date_from - timedelta(weeks=old_offset_weeks)
 
         with self._data_api.transaction() as tx_id:
-            # 1. Verify style exists (and grab name for response shape).
+            # 1. Verify style exists; grab its name and last ingested day.
             style_rows = self._data_api.execute(
-                """
-                SELECT id, name FROM clouder_styles WHERE id = :style_id
-                """,
+                f"SELECT s.id, s.name, {INGESTED_TO_SQL} FROM clouder_styles s WHERE s.id = :style_id",
                 {"style_id": style_id},
                 transaction_id=tx_id,
             )
             if not style_rows:
-                raise NotFoundError(
-                    "style_not_found",
-                    f"clouder_styles row not found: {style_id}",
-                )
+                raise NotFoundError("style_not_found", f"clouder_styles row not found: {style_id}")
+            # A block can't end after the last ingested day (never ingested = no bound).
+            last = style_rows[0].get("ingested_to")
+            if last and date_to.isoformat() > str(last):
+                raise ValidationError(f"date_to is after the last ingested day {last}")
 
             # 2. Insert triage_blocks row.
             block_id = str(uuid4())

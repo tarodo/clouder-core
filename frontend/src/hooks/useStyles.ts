@@ -4,6 +4,8 @@ import { api } from '../api/client';
 export interface Style {
   id: string;
   name: string;
+  /** Last day of the style's latest completed ingest; null = never ingested. */
+  ingested_to?: string | null;
 }
 
 export interface PaginatedStyles {

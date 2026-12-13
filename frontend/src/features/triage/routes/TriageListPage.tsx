@@ -14,7 +14,7 @@ export function TriageListPage() {
   const { styleId } = useParams<{ styleId: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { data: styles } = useStyles();
+  const { data: styles, isPending: stylesPending } = useStyles();
   const [opened, { open, close }] = useDisclosure(false);
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -33,7 +33,8 @@ export function TriageListPage() {
 
   if (!styleId) return <Navigate to="/triage" replace />;
 
-  const styleName = styles?.items.find((s) => s.id === styleId)?.name ?? '';
+  const style = styles?.items.find((s) => s.id === styleId);
+  const styleName = style?.name ?? '';
 
   return (
     <Stack gap="lg">
@@ -52,11 +53,13 @@ export function TriageListPage() {
 
       <TriageBlocksList styleId={styleId} />
 
+      {/* Opens once styles load: the proposed week depends on `ingested_to`. */}
       <CreateTriageBlockDialog
-        opened={opened}
+        opened={opened && !stylesPending}
         onClose={close}
         styleId={styleId}
         styleName={styleName}
+        ingestedTo={style?.ingested_to}
         onCreated={(b) => navigate(`/curate/${b.style_id}/${b.id}`)}
       />
     </Stack>

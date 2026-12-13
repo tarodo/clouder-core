@@ -10,7 +10,18 @@ from ..errors import ValidationError
 
 MAX_SELECTION = 100
 
-_STYLE_COLUMNS = "s.id, s.name, s.normalized_name, s.created_at, s.updated_at"
+# Last release day the platform holds for style `s`: the end of its latest
+# completed ingest run (NULL when never ingested). Triage blocks can't end later.
+INGESTED_TO_SQL = """(
+    SELECT max(ir.period_end)
+    FROM identity_map im
+    JOIN ingest_runs ir ON CAST(ir.style_id AS text) = im.external_id
+    WHERE im.source = 'beatport' AND im.entity_type = 'style'
+      AND im.clouder_entity_type = 'style' AND im.clouder_id = s.id
+      AND ir.status = 'COMPLETED'
+) AS ingested_to"""
+
+_STYLE_COLUMNS = f"s.id, s.name, s.normalized_name, s.created_at, s.updated_at, {INGESTED_TO_SQL}"
 
 
 class UserStylesRepository:
@@ -86,7 +97,7 @@ class UserStylesRepository:
             params["search"] = f"%{search.lower()}%"
         return self._data_api.execute(
             f"""
-            SELECT id, name, normalized_name, created_at, updated_at
+            SELECT {_STYLE_COLUMNS}
             FROM clouder_styles s
             {where}
             ORDER BY created_at DESC

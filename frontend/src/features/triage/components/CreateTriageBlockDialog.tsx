@@ -71,6 +71,8 @@ export interface CreateTriageBlockDialogProps {
   onClose: () => void;
   styleId: string;
   styleName: string;
+  /** Last day the platform holds for the style (`GET /styles`); null/undefined = unknown. */
+  ingestedTo?: string | null;
   /** Called with the new block after a synchronous create (not the 503 pending path). */
   onCreated?: (block: { id: string; style_id: string }) => void;
 }
@@ -80,6 +82,7 @@ export function CreateTriageBlockDialog({
   onClose,
   styleId,
   styleName,
+  ingestedTo,
   onCreated,
 }: CreateTriageBlockDialogProps) {
   const { t } = useTranslation();
@@ -120,8 +123,15 @@ export function CreateTriageBlockDialog({
     form.clearFieldError('dateRange.1');
   };
 
+  // Last whole week the platform holds: the one ending on or before
+  // `ingestedTo` (unknown → the last finished week). Blocks can't go past it.
+  const capWeek = shiftWeek(
+    weekOfDate(ingestedTo ? new Date(utcDay(ingestedTo).getTime() + 86_400_000) : localToday()),
+    -1,
+  );
+
   // Propose a week once per opening, after the style's blocks have loaded
-  // (or failed — then it is the last finished week). Blocks created from
+  // (or failed — then it is the cap week). Blocks created from
   // this dialog count even before the list refetch (or a 503 recovery) lands.
   // ponytail: first page = the 50 most recently created blocks; an older
   // block with a later date_to is ignored.
@@ -136,7 +146,7 @@ export function CreateTriageBlockDialog({
       ...(blocks.data?.pages[0]?.items.map((b) => b.date_to) ?? []),
       ...(createdDateTos.current[styleId] ?? []),
     ];
-    setWeek(defaultTriageWeek(dateTos, localToday()));
+    setWeek(defaultTriageWeek(dateTos, capWeek));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, blocks.isPending, blocks.isFetching, blocks.data, styleId]);
 
@@ -144,8 +154,7 @@ export function CreateTriageBlockDialog({
   const fromDay = rawFrom ? dayOf(rawFrom) : null;
   const toDay = rawTo ? dayOf(rawTo) : null;
   const week = fromDay ? weekOfDate(utcDay(fromDay)) : null;
-  const currentWeek = weekOfDate(localToday());
-  const atCurrentWeek = !week || weekStartMs(week) >= weekStartMs(currentWeek);
+  const atCapWeek = !week || weekStartMs(week) >= weekStartMs(capWeek);
 
   useEffect(() => {
     if (userEditedName.current) return;
@@ -272,7 +281,7 @@ export function CreateTriageBlockDialog({
             <ActionIcon
               variant="default"
               aria-label={t('triage.form.week_next_aria')}
-              disabled={atCurrentWeek}
+              disabled={atCapWeek}
               onClick={() => week && setWeek(shiftWeek(week, 1))}
             >
               <IconChevronRight size={16} />
@@ -307,6 +316,7 @@ export function CreateTriageBlockDialog({
               description={t('triage.form.date_range_description')}
               placeholder={t('triage.form.date_range_placeholder')}
               valueFormat="YYYY-MM-DD"
+              maxDate={ingestedTo ?? undefined}
               {...form.getInputProps('dateRange')}
               error={advancedOpen ? dateError : undefined}
             />
