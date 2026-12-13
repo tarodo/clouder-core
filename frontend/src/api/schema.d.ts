@@ -3233,7 +3233,7 @@ export interface paths {
         };
         /**
          * List styles (paginated).
-         * @description Returns the caller's selected styles ordered by their own position. When the caller has selected nothing, returns the whole catalog. `scope=all` returns the whole catalog annotated with `selected` and `position`. Styles hidden by an admin are never returned.
+         * @description Returns the caller's selected styles ordered by their own position. When the caller has selected nothing, returns the whole catalog. `scope=all` returns the whole catalog annotated with `selected` and `position`. Styles hidden by an admin are never returned. Each item carries `ingested_to`: the last day of the style's latest completed ingest (null when never ingested) — a triage block can't end after it.
          */
         get: {
             parameters: {
@@ -4440,7 +4440,7 @@ export interface paths {
         put?: never;
         /**
          * Create a triage block + 5 technical buckets + STAGING per category.
-         * @description Aurora-only. Snapshots `clouder_categories` for the style into STAGING buckets at create time; subsequent category renames/deletes do not retroactively mutate the block. Tracks are classified into NEW/OLD/NOT/UNCLASSIFIED by `spotify_release_date` + `release_type` vs `date_from` (R4 in the spec).
+         * @description Aurora-only. Snapshots `clouder_categories` for the style into STAGING buckets at create time; subsequent category renames/deletes do not retroactively mutate the block. Tracks are classified into NEW/OLD/NOT/UNCLASSIFIED by `spotify_release_date` + `release_type` vs `date_from` (R4 in the spec). `date_to` can't be after the style's `ingested_to` (see `GET /styles`).
          */
         post: {
             parameters: {
@@ -4547,7 +4547,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description validation_error (blank name, date_to < date_from, etc.). */
+                /** @description validation_error (blank name, date_to < date_from, date_to after the style's last ingested day, etc.). */
                 422: {
                     headers: {
                         [name: string]: unknown;

@@ -3486,7 +3486,9 @@ ROUTES: list[dict[str, Any]] = [
             "position. When the caller has selected nothing, returns the "
             "whole catalog. `scope=all` returns the whole catalog annotated "
             "with `selected` and `position`. Styles hidden by an admin are "
-            "never returned."
+            "never returned. Each item carries `ingested_to`: the last day "
+            "of the style's latest completed ingest (null when never "
+            "ingested) — a triage block can't end after it."
         ),
         "parameters": [
             *PAGINATION_PARAMS,
@@ -3906,7 +3908,8 @@ ROUTES: list[dict[str, Any]] = [
             "buckets at create time; subsequent category renames/deletes do not "
             "retroactively mutate the block. Tracks are classified into "
             "NEW/OLD/NOT/UNCLASSIFIED by `spotify_release_date` + `release_type` "
-            "vs `date_from` (R4 in the spec)."
+            "vs `date_from` (R4 in the spec). `date_to` can't be after the "
+            "style's `ingested_to` (see `GET /styles`)."
         ),
         "requestBody": {
             "required": True,
@@ -3927,7 +3930,11 @@ ROUTES: list[dict[str, Any]] = [
         "responses": {
             "201": _make_response(201, "Block created.", TRIAGE_BLOCK_DETAIL),
             "404": _error(404, "style_not_found."),
-            "422": _error(422, "validation_error (blank name, date_to < date_from, etc.)."),
+            "422": _error(
+                422,
+                "validation_error (blank name, date_to < date_from, "
+                "date_to after the style's last ingested day, etc.).",
+            ),
             **COMMON_AUTH_ERRORS,
         },
     },

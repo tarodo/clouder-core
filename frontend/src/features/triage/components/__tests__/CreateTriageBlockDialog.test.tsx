@@ -194,21 +194,32 @@ describe('CreateTriageBlockDialog', () => {
     });
   });
 
-  it('arrows step whole weeks and stop at the current week', async () => {
+  it('arrows step whole weeks and stop at the last finished week when ingest is unknown', async () => {
     renderDialog();
     await screen.findByText('W40 · Oct 3 – Oct 9, 2026');
     const next = screen.getByRole('button', { name: 'Next week' });
 
     await userEvent.click(next);
     expect(screen.getByText('W41 · Oct 10 – Oct 16, 2026')).toBeInTheDocument();
-    await userEvent.click(next);
-    expect(screen.getByText('W42 · Oct 17 – Oct 23, 2026')).toBeInTheDocument();
     expect(next).toBeDisabled();
-    await waitFor(() => expect(nameValue()).toBe('House W42'));
+    await waitFor(() => expect(nameValue()).toBe('House W41'));
 
     await userEvent.click(screen.getByRole('button', { name: 'Previous week' }));
-    expect(screen.getByText('W41 · Oct 10 – Oct 16, 2026')).toBeInTheDocument();
+    expect(screen.getByText('W40 · Oct 3 – Oct 9, 2026')).toBeInTheDocument();
     expect(next).toBeEnabled();
+  });
+
+  it('stops at the last whole week the platform holds', async () => {
+    // Ingested through Wed Oct 14 (mid-W41) → W40 is the last whole week.
+    renderDialog({ ingestedTo: '2026-10-14' });
+    await screen.findByText('W40 · Oct 3 – Oct 9, 2026');
+    expect(screen.getByRole('button', { name: 'Next week' })).toBeDisabled();
+  });
+
+  it('proposes the last ingested week when the style has no blocks', async () => {
+    existingDateTos = [];
+    renderDialog({ ingestedTo: '2026-10-09' });
+    expect(await screen.findByText('W40 · Oct 3 – Oct 9, 2026')).toBeInTheDocument();
   });
 
   it('a manual range in advanced options overrides the week', async () => {
