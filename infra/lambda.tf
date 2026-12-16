@@ -464,6 +464,14 @@ resource "aws_lambda_function" "ml_worker" {
   depends_on = [aws_cloudwatch_log_group.ml_worker]
 }
 
+# score_style and similarity_embed page through a style by re-enqueueing themselves on
+# ml-jobs. AWS recursive loop detection cuts such a chain after 16 hops (~30k tracks a
+# style) and drops the message to the DLQ; styles are past that now.
+resource "aws_lambda_function_recursion_config" "ml_worker" {
+  function_name  = aws_lambda_function.ml_worker.function_name
+  recursive_loop = "Allow"
+}
+
 resource "aws_lambda_event_source_mapping" "ml_jobs_queue" {
   event_source_arn = aws_sqs_queue.ml_jobs.arn
   function_name    = aws_lambda_function.ml_worker.arn
