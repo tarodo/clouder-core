@@ -1,4 +1,4 @@
-"""The production database cannot be deleted by accident and keeps a week of backups."""
+"""Aurora (being deleted, docs/ops/postgres.md) leaves a final snapshot and keeps a week of backups."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ CLUSTER = CLUSTER[: CLUSTER.index("\n}\n")]
 
 def test_aurora_cluster_is_protected() -> None:
     for pattern in (
-        r"deletion_protection\s*=\s*true",
         r"skip_final_snapshot\s*=\s*false",
         r'final_snapshot_identifier\s*=\s*"\$\{local\.name_prefix\}-aurora-final"',
         r"backup_retention_period\s*=\s*7",
