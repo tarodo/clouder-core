@@ -22,23 +22,7 @@ resource "aws_subnet" "db_b" {
   map_public_ip_on_launch = false
 }
 
-resource "aws_db_subnet_group" "aurora" {
-  name       = "${local.name_prefix}-aurora-subnets"
-  subnet_ids = [aws_subnet.db_a.id, aws_subnet.db_b.id]
-}
 
-resource "aws_security_group" "aurora" {
-  name        = "${local.name_prefix}-aurora-sg"
-  description = "Security group for Aurora PostgreSQL"
-  vpc_id      = aws_vpc.main.id
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-}
 
 resource "aws_security_group" "migration_lambda" {
   name        = "${local.name_prefix}-migration-lambda-sg"
@@ -53,13 +37,6 @@ resource "aws_security_group" "migration_lambda" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "aurora_from_migration_lambda" {
-  security_group_id            = aws_security_group.aurora.id
-  referenced_security_group_id = aws_security_group.migration_lambda.id
-  ip_protocol                  = "tcp"
-  from_port                    = 5432
-  to_port                      = 5432
-}
 
 resource "aws_security_group" "vpc_endpoints" {
   count       = var.enable_secretsmanager_vpc_endpoint ? 1 : 0

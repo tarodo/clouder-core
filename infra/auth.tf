@@ -54,8 +54,6 @@ resource "aws_lambda_function" "auth_handler" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN                        = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN                         = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                           = var.aurora_database_name
       KMS_USER_TOKENS_KEY_ARN                   = aws_kms_key.user_tokens.arn
       JWT_SIGNING_KEY_SSM_PARAMETER             = var.jwt_signing_key_ssm_parameter

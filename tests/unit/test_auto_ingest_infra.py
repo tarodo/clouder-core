@@ -79,16 +79,7 @@ def test_scheduler_role_may_only_invoke_auto_ingest() -> None:
 
 def test_auto_ingest_role_can_ingest_and_schedule() -> None:
     tf = _tf("auto_ingest.tf")
-    data_api = _statement(tf, "AllowRdsDataApi")
-    for action in (
-        "ExecuteStatement",
-        "BatchExecuteStatement",
-        "BeginTransaction",
-        "CommitTransaction",
-    ):
-        assert f'"rds-data:{action}"' in data_api
-    assert "aws_rds_cluster.aurora.arn" in data_api
-    assert "master_user_secret" in _statement(tf, "AllowReadDatabaseSecret")
+    assert "local.st_db_connect" in _statement(tf, "AllowRdsIamConnect")
     raw = _statement(tf, "AllowWriteRawReleases")
     assert '"s3:PutObject"' in raw and '"${aws_s3_bucket.raw.arn}/${var.raw_prefix}/*"' in raw
     sqs = _statement(tf, "AllowEnqueueCanonicalization")
@@ -109,14 +100,13 @@ def test_auto_ingest_lambda_env_matches_the_api_ingest() -> None:
         "RAW_PREFIX": "var.raw_prefix",
         "BEATPORT_API_BASE_URL": "var.beatport_api_base_url",
         "CANONICALIZATION_QUEUE_URL": "aws_sqs_queue.canonicalization.url",
-        "AURORA_CLUSTER_ARN": "aws_rds_cluster.aurora.arn",
         "AURORA_DATABASE": "var.aurora_database_name",
         "VENDORS_ENABLED": '"beatport"',
         "AUTO_INGEST_SCHEDULE_GROUP": "aws_scheduler_schedule_group.auto_ingest.name",
         "AUTO_INGEST_SCHEDULER_ROLE_ARN": "aws_iam_role.auto_ingest_scheduler.arn",
     }.items():
         assert re.search(rf"{key}\s*=\s*{re.escape(value)}", fn), key
-    assert "CANONICALIZATION_ENABLED" in fn and "AURORA_SECRET_ARN" in fn
+    assert "CANONICALIZATION_ENABLED" in fn and "local.db_env" in fn
 
 
 def test_api_lambda_can_start_auto_ingest() -> None:

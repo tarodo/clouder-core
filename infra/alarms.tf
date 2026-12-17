@@ -163,29 +163,6 @@ resource "aws_cloudwatch_metric_alarm" "label_enricher_throttles" {
   ok_actions    = local.alarm_actions
 }
 
-# ── Aurora alarms ────────────────────────────────────────────────
-# YouTube search runs and the nightly jobs hold the cap for up to 15 min (5-min averages,
-# 2026-11); only half an hour there is a shortage worth a mail.
-resource "aws_cloudwatch_metric_alarm" "aurora_acu_near_max" {
-  alarm_name          = "${aws_rds_cluster.aurora.cluster_identifier}-acu-near-max"
-  comparison_operator = "GreaterThanThreshold"
-  evaluation_periods  = 6
-  metric_name         = "ServerlessDatabaseCapacity"
-  namespace           = "AWS/RDS"
-  period              = 300
-  statistic           = "Average"
-  threshold           = var.aurora_serverless_max_acu * 0.9
-  treat_missing_data  = "notBreaching"
-  alarm_description   = "Aurora ACU > 90% of max for 30 min — bump max_acu or optimize queries"
-
-  dimensions = {
-    DBClusterIdentifier = aws_rds_cluster.aurora.cluster_identifier
-  }
-
-  alarm_actions = local.alarm_actions
-  ok_actions    = local.alarm_actions
-}
-
 # ── RDS PostgreSQL alarms ────────────────────────────────────────
 # A burstable t4g: sustained CPU drains the credits, and at zero it runs at baseline.
 # max_connections is ~180 on 2 GiB, and every warm Lambda container holds its own.

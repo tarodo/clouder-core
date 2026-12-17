@@ -108,9 +108,13 @@ class DataApiSettings(_SettingsBase):
     aurora_cluster_arn: str | None = Field(default=None, alias="AURORA_CLUSTER_ARN")
     aurora_secret_arn: str | None = Field(default=None, alias="AURORA_SECRET_ARN")
     aurora_database: str = Field(default="postgres", alias="AURORA_DATABASE")
+    db_backend: str = Field(default="data_api", alias="DB_BACKEND")
 
     @property
     def is_configured(self) -> bool:
+        # RDS (ADR-0032) needs no Aurora ARNs: create_default_data_api_client ignores them.
+        if self.db_backend.strip().lower() == "postgres":
+            return True
         return bool(self.aurora_cluster_arn and self.aurora_secret_arn)
 
 
@@ -164,7 +168,7 @@ class SpotifyWorkerSettings(_SettingsBase):
 
 class MigrationSettings(_SettingsBase):
     aurora_secret_arn: str = Field(default="", alias="AURORA_SECRET_ARN")
-    aurora_writer_endpoint: str = Field(alias="AURORA_WRITER_ENDPOINT")
+    aurora_writer_endpoint: str = Field(default="", alias="AURORA_WRITER_ENDPOINT")
     aurora_database: str = Field(alias="AURORA_DATABASE")
     aurora_port: int = Field(default=5432, alias="AURORA_PORT")
     aurora_auth_mode: str = Field(default="password", alias="AURORA_AUTH_MODE")

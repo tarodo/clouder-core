@@ -26,28 +26,10 @@ data "aws_iam_policy_document" "backfill" {
     resources = ["${aws_cloudwatch_log_group.backfill.arn}:*"]
   }
   statement {
-    sid    = "AllowRdsDataApi"
-    effect = "Allow"
-    actions = [
-      "rds-data:BeginTransaction",
-      "rds-data:CommitTransaction",
-      "rds-data:RollbackTransaction",
-      "rds-data:ExecuteStatement",
-      "rds-data:BatchExecuteStatement",
-    ]
-    resources = [aws_rds_cluster.aurora.arn]
-  }
-  statement {
     sid       = "AllowRdsIamConnect"
     effect    = "Allow"
     actions   = local.st_db_connect.actions
     resources = local.st_db_connect.resources
-  }
-  statement {
-    sid       = "AllowReadDatabaseSecret"
-    effect    = "Allow"
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "*")]
   }
   statement {
     sid       = "AllowReadRawReleases"
@@ -91,8 +73,6 @@ resource "aws_lambda_function" "backfill" {
       RAW_BUCKET_NAME          = aws_s3_bucket.raw.bucket
       RAW_PREFIX               = var.raw_prefix
       SPOTIFY_SEARCH_QUEUE_URL = aws_sqs_queue.spotify_search.url
-      AURORA_CLUSTER_ARN       = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN        = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE          = var.aurora_database_name
       LOG_LEVEL                = "INFO"
     })

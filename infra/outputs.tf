@@ -53,29 +53,11 @@ output "canonicalization_queue_url" {
   value       = aws_sqs_queue.canonicalization.url
 }
 
-output "aurora_cluster_arn" {
-  description = "Aurora cluster ARN used by Data API"
-  value       = aws_rds_cluster.aurora.arn
-}
 
-output "aurora_cluster_identifier" {
-  description = "Aurora cluster identifier"
-  value       = aws_rds_cluster.aurora.cluster_identifier
-}
 
 output "aurora_database_name" {
   description = "Aurora database name"
   value       = var.aurora_database_name
-}
-
-output "aurora_secret_arn" {
-  description = "Secrets Manager ARN with Aurora master credentials"
-  value       = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, null)
-}
-
-output "aurora_writer_endpoint" {
-  description = "Aurora writer endpoint for direct SQL migrations"
-  value       = aws_rds_cluster.aurora.endpoint
 }
 
 output "postgres_address" {

@@ -28,7 +28,6 @@ def test_dashboard_covers_every_alarmed_signal() -> None:
         '"AWS/SQS", "ApproximateAgeOfOldestMessage"',
         "for q in local.dlq_queues",
         '"AWS/SQS", "ApproximateNumberOfMessagesVisible"',
-        '"AWS/RDS", "ServerlessDatabaseCapacity"',
         'local.data_quality_namespace, "FailedChecks"',
         '"CLOUDER/AutoIngest", "AutoIngestRunFailed"',
         '"AWS/Firehose", "DeliveryToS3.DataFreshness"',

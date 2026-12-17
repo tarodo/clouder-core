@@ -26,22 +26,10 @@ data "aws_iam_policy_document" "data_quality" {
     resources = ["${aws_cloudwatch_log_group.data_quality.arn}:*"]
   }
   statement {
-    sid       = "AllowRdsDataApiRead"
-    effect    = "Allow"
-    actions   = ["rds-data:ExecuteStatement"]
-    resources = [aws_rds_cluster.aurora.arn]
-  }
-  statement {
     sid       = "AllowRdsIamConnect"
     effect    = "Allow"
     actions   = local.st_db_connect.actions
     resources = local.st_db_connect.resources
-  }
-  statement {
-    sid       = "AllowReadDatabaseSecret"
-    effect    = "Allow"
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "*")]
   }
   statement {
     sid       = "AllowPutDataQualityMetrics"
@@ -74,10 +62,8 @@ resource "aws_lambda_function" "data_quality" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN  = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
-      AURORA_DATABASE    = var.aurora_database_name
-      LOG_LEVEL          = "INFO"
+      AURORA_DATABASE = var.aurora_database_name
+      LOG_LEVEL       = "INFO"
     })
   }
 

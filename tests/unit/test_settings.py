@@ -220,3 +220,15 @@ def test_spotify_worker_metadata_fallback_overrides(monkeypatch):
     assert settings.metadata_fallback_duration_tolerance_ms == 5000
 
     s.reset_settings_cache()
+
+
+def test_db_gate_needs_no_aurora_arns_on_rds(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Aurora is gone (ADR-0032): DB call sites gate on is_configured, so RDS must pass it bare."""
+    from collector.settings import DataApiSettings
+
+    for name in ("AURORA_CLUSTER_ARN", "AURORA_SECRET_ARN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DB_BACKEND", "postgres")
+    assert DataApiSettings().is_configured
+    monkeypatch.setenv("DB_BACKEND", "data_api")
+    assert not DataApiSettings().is_configured

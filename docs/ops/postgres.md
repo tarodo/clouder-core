@@ -103,11 +103,8 @@ Similar tracks (`audio_embeddings`, migration `20261101_49`) need pgvector. The 
 
 ---
 
-## Aurora (rollback standby)
+## Aurora (deleted 2026-12-17)
 
-The previous database, Aurora Serverless v2 cluster `clouder-prod-aurora` (`infra/rds.tf`, reached through the RDS Data API), stays auto-paused until the owner deletes it. Its `AURORA_*` env vars stay on the Lambdas because the DB call sites still gate on them, and its managed master secret (`rds!cluster-…`) stays because the Data API path needs it.
+The previous database, Aurora Serverless v2 cluster `clouder-prod-aurora` (reached through the RDS Data API), was deleted on 2026-12-17. Its final snapshot `clouder-prod-aurora-final` holds the data as of the cutover (2026-12-12); nothing written since is in it. A rollback now means restoring that snapshot into a new cluster and re-adding the Terraform that the deletion removed.
 
-- **Rollback:** revert the flip PR (`db_backend` back to `data_api`). Aurora has nothing written since the cutover; that data is lost unless copied back by hand.
-- **Clone:** the migration Lambda's `clone_*` actions copied Aurora into RDS at the cutover (`src/collector/db_clone.py`, driven by `scripts/rds_cutover.py`). They refuse to run while `DB_BACKEND=postgres`.
-- **Delete:** set `deletion_protection = false` in `infra/rds.tf`, apply, then destroy; it leaves the final snapshot `clouder-prod-aurora-final`. The Data API path, the `AURORA_*` gates and ADR-0014's cold-start concerns go with it.
-- The Aurora restore drill (`scripts/restore_drill.py`, [game day 2026-10-11](../postmortems/2026-10-11-game-day-aurora-restore.md)) and the Aurora IAM-flag quirk ([backend gotchas](../backend/gotchas.md)) apply to this cluster only.
+`DB_BACKEND=postgres` passes the DB call sites' `is_configured` gate without Aurora ARNs. The Data API client (`data_api.py`), the clone actions (`db_clone.py`, `scripts/rds_cutover.py`) and `scripts/restore_drill.py` are dead code left for a follow-up cleanup.

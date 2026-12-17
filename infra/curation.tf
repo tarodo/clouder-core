@@ -16,8 +16,6 @@ resource "aws_lambda_function" "curation" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN                        = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN                         = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                           = var.aurora_database_name
       LABEL_ENRICHMENT_QUEUE_URL                = aws_sqs_queue.label_enrichment.url
       ARTIST_ENRICHMENT_QUEUE_URL               = aws_sqs_queue.artist_enrichment.url
