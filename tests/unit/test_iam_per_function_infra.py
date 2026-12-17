@@ -23,7 +23,7 @@ def q(name: str) -> str:
     return f"aws_sqs_queue.{name}.arn"
 
 
-DB = ["local.st_data_api", "local.st_db_connect", "local.st_db_secret"]
+DB = ["local.st_db_connect"]
 SSM = "local.st_ssm_kms"
 TOKENS = "local.st_user_tokens"
 
@@ -112,7 +112,7 @@ REQUIRED: dict[str, list[str]] = {
         "var.youtube_api_key_ssm_parameter",
     ],
     "ml_worker": [*DB, FEATURES, MODELS, "local.sqs_consume", q("ml_jobs")],
-    "db_migration": ["local.st_db_secret", '"rds-db:connect"', '"ec2:CreateNetworkInterface"'],
+    "db_migration": ['"rds-db:connect"', '"ec2:CreateNetworkInterface"'],
 }
 
 FORBIDDEN: dict[str, list[str]] = {
@@ -134,7 +134,7 @@ FORBIDDEN: dict[str, list[str]] = {
     "comments_collect_worker": [TOKENS, '"s3:', '"ec2:'],
     "ml_worker": [TOKENS, SSM, RAW, COVERS, '"ec2:', "s3:DeleteObject"],
     # It connects as var.migration_db_user, never as the app role.
-    "db_migration": ["local.st_data_api", "local.st_db_connect", '"s3:', '"sqs:', TOKENS],
+    "db_migration": ["local.st_db_connect", '"s3:', '"sqs:', TOKENS],
 }
 
 

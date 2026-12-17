@@ -46,28 +46,10 @@ data "aws_iam_policy_document" "auto_ingest" {
     resources = ["arn:aws:kms:${var.aws_region}:${data.aws_caller_identity.current.account_id}:alias/aws/ssm"]
   }
   statement {
-    sid    = "AllowRdsDataApi"
-    effect = "Allow"
-    actions = [
-      "rds-data:BeginTransaction",
-      "rds-data:CommitTransaction",
-      "rds-data:RollbackTransaction",
-      "rds-data:ExecuteStatement",
-      "rds-data:BatchExecuteStatement",
-    ]
-    resources = [aws_rds_cluster.aurora.arn]
-  }
-  statement {
     sid       = "AllowRdsIamConnect"
     effect    = "Allow"
     actions   = local.st_db_connect.actions
     resources = local.st_db_connect.resources
-  }
-  statement {
-    sid       = "AllowReadDatabaseSecret"
-    effect    = "Allow"
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "*")]
   }
   statement {
     sid       = "AllowWriteRawReleases"
@@ -132,8 +114,6 @@ resource "aws_lambda_function" "auto_ingest" {
       BEATPORT_API_BASE_URL           = var.beatport_api_base_url
       CANONICALIZATION_ENABLED        = var.canonicalization_enabled ? "true" : "false"
       CANONICALIZATION_QUEUE_URL      = aws_sqs_queue.canonicalization.url
-      AURORA_CLUSTER_ARN              = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN               = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                 = var.aurora_database_name
       VENDORS_ENABLED                 = "beatport"
       AUTO_INGEST_SCHEDULE_GROUP      = aws_scheduler_schedule_group.auto_ingest.name

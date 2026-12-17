@@ -129,34 +129,10 @@ variable "openai_max_tool_calls" {
   default     = 2
 }
 
-variable "aurora_engine_version" {
-  description = "Aurora PostgreSQL engine version of a new cluster; AWS applies minor upgrades (rds.tf ignores the drift)"
-  type        = string
-  default     = "16.13"
-}
-
 variable "aurora_master_username" {
   description = "Master username for Aurora PostgreSQL"
   type        = string
   default     = "clouder_admin"
-}
-
-variable "aurora_serverless_min_acu" {
-  description = "Aurora Serverless v2 min ACU. 0 = auto-pause after aurora_auto_pause_seconds (cold-start 503 risk through API Gateway; see ADR-0014). 0.5 = always warm."
-  type        = number
-  default     = 0
-}
-
-variable "aurora_serverless_max_acu" {
-  description = "Aurora Serverless v2 max ACU"
-  type        = number
-  default     = 2
-}
-
-variable "aurora_auto_pause_seconds" {
-  description = "Aurora Serverless v2 seconds until auto pause. Only effective when aurora_serverless_min_acu = 0; ignored otherwise."
-  type        = number
-  default     = 300
 }
 
 variable "vpc_cidr" {

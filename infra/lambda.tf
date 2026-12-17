@@ -24,8 +24,6 @@ resource "aws_lambda_function" "collector" {
       ARTIST_ENRICHMENT_QUEUE_URL = aws_sqs_queue.artist_enrichment.url
       ML_JOBS_QUEUE_URL           = aws_sqs_queue.ml_jobs.url
       AUDIO_FEATURES_BUCKET       = aws_s3_bucket.audio_features.bucket
-      AURORA_CLUSTER_ARN          = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN           = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE             = var.aurora_database_name
       LOG_LEVEL                   = "INFO"
       VENDORS_ENABLED             = "beatport"
@@ -58,8 +56,6 @@ resource "aws_lambda_function" "canonicalization_worker" {
       RAW_BUCKET_NAME          = aws_s3_bucket.raw.bucket
       RAW_PREFIX               = var.raw_prefix
       SPOTIFY_SEARCH_QUEUE_URL = aws_sqs_queue.spotify_search.url
-      AURORA_CLUSTER_ARN       = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN        = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE          = var.aurora_database_name
       LOG_LEVEL                = "INFO"
     })
@@ -88,13 +84,11 @@ resource "aws_lambda_function" "db_migration" {
 
   environment {
     variables = merge(local.db_endpoint_env, {
-      AURORA_WRITER_ENDPOINT = aws_rds_cluster.aurora.endpoint
-      AURORA_DATABASE        = var.aurora_database_name
-      AURORA_PORT            = "5432"
-      AURORA_SECRET_ARN      = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
-      AURORA_AUTH_MODE       = var.migration_aurora_auth_mode
-      AURORA_DB_USER         = var.migration_db_user
-      LOG_LEVEL              = "INFO"
+      AURORA_DATABASE  = var.aurora_database_name
+      AURORA_PORT      = "5432"
+      AURORA_AUTH_MODE = var.migration_aurora_auth_mode
+      AURORA_DB_USER   = var.migration_db_user
+      LOG_LEVEL        = "INFO"
     })
   }
 
@@ -138,8 +132,6 @@ resource "aws_lambda_function" "spotify_search_worker" {
       RAW_BUCKET_NAME                     = aws_s3_bucket.raw.bucket
       SPOTIFY_RAW_PREFIX                  = var.spotify_raw_prefix
       SPOTIFY_SEARCH_QUEUE_URL            = aws_sqs_queue.spotify_search.url
-      AURORA_CLUSTER_ARN                  = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN                   = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                     = var.aurora_database_name
       LOG_LEVEL                           = "INFO"
       VENDORS_ENABLED                     = "spotify"
@@ -183,8 +175,6 @@ resource "aws_lambda_function" "youtube_search_worker" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN             = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
       LOG_LEVEL                      = "INFO"
       YOUTUBE_SEARCH_MIN_INTERVAL_MS = var.youtube_search_min_interval_ms
@@ -257,8 +247,6 @@ resource "aws_lambda_function" "vendor_match_worker" {
       SPOTIFY_CREDENTIALS_SECRET_ARN      = var.spotify_credentials_secret_arn
       SPOTIFY_CLIENT_ID_SSM_PARAMETER     = var.spotify_client_id_ssm_parameter
       SPOTIFY_CLIENT_SECRET_SSM_PARAMETER = var.spotify_client_secret_ssm_parameter
-      AURORA_CLUSTER_ARN                  = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN                   = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                     = var.aurora_database_name
       LOG_LEVEL                           = "INFO"
       VENDORS_ENABLED                     = var.vendor_match_vendors_enabled
@@ -308,8 +296,6 @@ resource "aws_lambda_function" "label_enricher_worker" {
       LABEL_ENRICHMENT_QUEUE_URL     = aws_sqs_queue.label_enrichment.url
       OPENAI_MAX_TOOL_CALLS          = tostring(var.openai_max_tool_calls)
       AI_FLAG_CONFIDENCE_THRESHOLD   = tostring(var.ai_flag_confidence_threshold)
-      AURORA_CLUSTER_ARN             = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
       LOG_LEVEL                      = "INFO"
     })
@@ -358,8 +344,6 @@ resource "aws_lambda_function" "artist_enricher_worker" {
       ARTIST_ENRICHMENT_QUEUE_URL    = aws_sqs_queue.artist_enrichment.url
       OPENAI_MAX_TOOL_CALLS          = tostring(var.openai_max_tool_calls)
       AI_FLAG_CONFIDENCE_THRESHOLD   = tostring(var.ai_flag_confidence_threshold)
-      AURORA_CLUSTER_ARN             = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN              = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE                = var.aurora_database_name
       LOG_LEVEL                      = "INFO"
     })
@@ -399,8 +383,6 @@ resource "aws_lambda_function" "auto_enrich_dispatch_worker" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN          = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN           = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE             = var.aurora_database_name
       LABEL_ENRICHMENT_QUEUE_URL  = aws_sqs_queue.label_enrichment.url
       ARTIST_ENRICHMENT_QUEUE_URL = aws_sqs_queue.artist_enrichment.url
@@ -452,8 +434,6 @@ resource "aws_lambda_function" "ml_worker" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN    = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN     = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE       = var.aurora_database_name
       AUDIO_FEATURES_BUCKET = aws_s3_bucket.audio_features.bucket
       ML_JOBS_QUEUE_URL     = aws_sqs_queue.ml_jobs.url
@@ -498,8 +478,6 @@ resource "aws_lambda_function" "comments_collect_worker" {
 
   environment {
     variables = merge(local.db_env, {
-      AURORA_CLUSTER_ARN            = aws_rds_cluster.aurora.arn
-      AURORA_SECRET_ARN             = try(aws_rds_cluster.aurora.master_user_secret[0].secret_arn, "")
       AURORA_DATABASE               = var.aurora_database_name
       COMMENT_PLATFORMS_ENABLED     = "youtube"
       YOUTUBE_API_KEY_SSM_PARAMETER = var.youtube_api_key_ssm_parameter
