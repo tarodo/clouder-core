@@ -151,17 +151,48 @@ def test_repub_without_confirm_raises() -> None:
         svc.publish(user_id="u-1", playlist_id="p-1", confirm_overwrite=False)
 
 
-def test_repub_with_confirm_uses_update_then_replace() -> None:
+def test_repub_syncs_delta_instead_of_replace() -> None:
     repo = MagicMock()
     repo.get.return_value = _playlist(spotify_playlist_id="existing")
-    repo.list_tracks.return_value = ([_track("t-1", "spt-1")], 1)
+    repo.list_tracks.return_value = (
+        [_track("t-0", "spt-0"), _track("t-1", "spt-1"), _track("t-2", "spt-2")],
+        3,
+    )
     sp = MagicMock()
+    sp.get_playlist_uris.return_value = ["spotify:track:spt-1", "spotify:track:spt-2"]
     user_repo = MagicMock()
     user_repo.get_spotify_id.return_value = "u-sp"
     svc = _build(repo, sp, user_repo, MagicMock())
     svc.publish(user_id="u-1", playlist_id="p-1", confirm_overwrite=True)
     sp.update_playlist.assert_called_once()
-    sp.replace_tracks.assert_called_once()
+    sp.get_playlist_uris.assert_called_once_with("existing")
+    sp.add_tracks_at.assert_called_once_with("existing", ["spotify:track:spt-0"], 0)
+    sp.replace_tracks.assert_not_called()
+    sp.append_tracks.assert_not_called()
+    sp.remove_tracks.assert_not_called()
+    sp.move_range.assert_not_called()
+
+
+def test_repub_executes_remove_and_move_ops() -> None:
+    repo = MagicMock()
+    repo.get.return_value = _playlist(spotify_playlist_id="existing")
+    repo.list_tracks.return_value = (
+        [_track("t-2", "spt-2"), _track("t-1", "spt-1")],
+        2,
+    )
+    sp = MagicMock()
+    sp.get_playlist_uris.return_value = [
+        "spotify:track:spt-1",
+        "spotify:track:gone",
+        "spotify:track:spt-2",
+    ]
+    user_repo = MagicMock()
+    user_repo.get_spotify_id.return_value = "u-sp"
+    svc = _build(repo, sp, user_repo, MagicMock())
+    svc.publish(user_id="u-1", playlist_id="p-1", confirm_overwrite=True)
+    sp.remove_tracks.assert_called_once_with("existing", ["spotify:track:gone"])
+    sp.move_range.assert_called_once_with("existing", 1, 0)
+    sp.add_tracks_at.assert_not_called()
 
 
 def test_repub_orphan_falls_back_to_create() -> None:
@@ -182,6 +213,8 @@ def test_repub_orphan_falls_back_to_create() -> None:
         confirm_overwrite=True,
     )
     assert result.spotify_playlist_id == "new-spt-id"
+    sp.replace_tracks.assert_called_once_with("new-spt-id", ["spotify:track:spt-1"])
+    sp.get_playlist_uris.assert_not_called()
 
 
 def test_publish_raises_not_authorized_when_no_spotify_identity() -> None:

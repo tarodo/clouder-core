@@ -274,3 +274,65 @@ def test_get_playlist_tracks_respects_limit() -> None:
     client = _client(session)
     tracks = client.get_playlist_tracks("pl-1", limit=2)
     assert [t.id for t in tracks] == ["a", "b"]
+
+
+def _sent(session: MagicMock) -> tuple[str, str, dict]:
+    import json
+
+    _, kwargs = session.request.call_args
+    return kwargs["method"], kwargs["url"], json.loads(kwargs["data"])
+
+
+def test_get_playlist_uris_follows_next_and_keeps_null_tracks() -> None:
+    page1 = _Resp(
+        200,
+        {
+            "items": [
+                {"track": {"uri": "spotify:track:a"}},
+                {"track": None},
+                {"track": {"uri": "spotify:local:x"}},
+            ],
+            "next": "https://api.spotify.com/v1/next-page",
+        },
+    )
+    page2 = _Resp(200, {"items": [{"track": {"uri": "spotify:track:b"}}], "next": None})
+    session = MagicMock()
+    session.request.side_effect = [page1, page2]
+    uris = _client(session).get_playlist_uris("pl-1")
+    assert uris == ["spotify:track:a", None, "spotify:local:x", "spotify:track:b"]
+    first, second = session.request.call_args_list
+    assert first.kwargs["method"] == "GET"
+    assert first.kwargs["url"] == (
+        "https://api.spotify.com/v1/playlists/pl-1/tracks?limit=100&fields=items(track(uri)),next"
+    )
+    assert second.kwargs["url"] == "https://api.spotify.com/v1/next-page"
+
+
+def test_add_tracks_at_posts_uris_with_position() -> None:
+    session = MagicMock()
+    session.request.return_value = _Resp(201, {})
+    _client(session).add_tracks_at("pl-1", ["spotify:track:a"], 3)
+    method, url, body = _sent(session)
+    assert method == "POST"
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
+    assert body == {"uris": ["spotify:track:a"], "position": 3}
+
+
+def test_remove_tracks_deletes_by_uri() -> None:
+    session = MagicMock()
+    session.request.return_value = _Resp(200, {})
+    _client(session).remove_tracks("pl-1", ["spotify:track:a", "spotify:track:b"])
+    method, url, body = _sent(session)
+    assert method == "DELETE"
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
+    assert body == {"tracks": [{"uri": "spotify:track:a"}, {"uri": "spotify:track:b"}]}
+
+
+def test_move_range_puts_single_item_reorder() -> None:
+    session = MagicMock()
+    session.request.return_value = _Resp(200, {})
+    _client(session).move_range("pl-1", 5, 0)
+    method, url, body = _sent(session)
+    assert method == "PUT"
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
+    assert body == {"range_start": 5, "insert_before": 0, "range_length": 1}

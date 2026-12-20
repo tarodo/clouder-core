@@ -17,6 +17,7 @@ from . import (
     SpotifyNotAuthorizedError,
     SpotifyNotFoundError,
 )
+from .spotify_playlist_sync import MoveOp, RemoveOp, plan_spotify_sync
 
 
 @dataclass(frozen=True)
@@ -124,12 +125,21 @@ class PlaylistsPublishService:
             )
             target_id = ref.id
             spotify_url = ref.url
+            self._sp.replace_tracks(target_id, uris[:100])
+            for i in range(100, len(uris), 100):
+                self._sp.append_tracks(target_id, uris[i : i + 100])
         else:
             spotify_url = f"https://open.spotify.com/playlist/{target_id}"
-
-        self._sp.replace_tracks(target_id, uris[:100])
-        for i in range(100, len(uris), 100):
-            self._sp.append_tracks(target_id, uris[i : i + 100])
+            # Delta sync keeps Spotify's "date added" on untouched tracks.
+            # ponytail: synchronous publish; listing ~50 pages at 5000 tracks nears the 29 s API budget — move to an SQS worker + status polling when masters get there.
+            current = self._sp.get_playlist_uris(target_id)
+            for op in plan_spotify_sync(current, uris):
+                if isinstance(op, RemoveOp):
+                    self._sp.remove_tracks(target_id, op.uris)
+                elif isinstance(op, MoveOp):
+                    self._sp.move_range(target_id, op.range_start, op.insert_before)
+                else:
+                    self._sp.add_tracks_at(target_id, op.uris, op.position)
 
         cover_failed = False
         if playlist.cover_s3_key:
