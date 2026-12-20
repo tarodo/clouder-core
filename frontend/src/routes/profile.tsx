@@ -4,6 +4,7 @@ import { useAuth } from '../auth/useAuth';
 import { IconLogout } from '../components/icons';
 import { MyStylesSection } from '../features/profile/components/MyStylesSection';
 import { PlayerSection } from '../features/profile/components/PlayerSection';
+import { YtMusicSection } from '../features/profile/components/YtMusicSection';
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -36,6 +37,10 @@ export function ProfilePage() {
         <Divider />
 
         <PlayerSection />
+
+        <Divider />
+
+        <YtMusicSection />
       </Stack>
     </Container>
   );

@@ -416,7 +416,7 @@
     },
     "ytmusic_connect": {
       "title": "Connect YouTube Music",
-      "body": "Open the link, sign in with the YouTube Music account you want to publish to, and enter this code:",
+      "body": "Open the link, enter this code, then sign in and pick the YouTube channel you want to publish to:",
       "open_link": "Open google.com/device",
       "waiting": "Waiting for you to approve…",
       "expired": "The code expired. Close and try again.",
@@ -1358,6 +1358,13 @@
     }
   },
   "profile": {
+    "ytmusic": {
+      "title": "YouTube Music",
+      "connected": "Playlists publish to the YouTube channel you picked when connecting. Connect again to switch channel.",
+      "not_connected": "Not connected. Connect to publish playlists to YouTube Music.",
+      "connect": "Connect",
+      "reconnect": "Switch channel"
+    },
     "player": {
       "title": "Player",
       "description": "The waveform shows where the breaks and drops are. A track the analyzer hasn't read yet, or whose Spotify version is another edit, gets a flat bar.",
