@@ -412,3 +412,79 @@ def test_playlist_track_response_includes_comment_count() -> None:
     )
 
     assert _playlist_track_response(row)["comment_count"] == 12
+
+
+def _merge_event(body=None):
+    return _event(
+        "POST", "/playlists/{id}/merge", body=body or {"master_playlist_id": "m-1"},
+        path_params={"id": "p-1"},
+    )
+
+
+def test_merge_into_master_200() -> None:
+    from collector.curation.playlists_ordering import MergeResult
+
+    repo = MagicMock()
+    repo.merge_into_master.return_value = MergeResult(["t-1", "t-2"], ["t-3"])
+    repo.get.return_value = _row(id="m-1", is_master=True)
+    with _patch_factory(repo):
+        resp = lambda_handler(_merge_event(), None)
+    assert resp["statusCode"] == 200
+    body = json.loads(resp["body"])
+    assert body["added"] == 2
+    assert body["skipped_duplicates"] == 1
+    assert body["master"]["id"] == "m-1"
+    assert body["master"]["is_master"] is True
+    assert body["correlation_id"] == "cid-1"
+
+
+def test_merge_invalid_state_422() -> None:
+    from collector.curation import InvalidStateError
+
+    repo = MagicMock()
+    repo.merge_into_master.side_effect = InvalidStateError("not a master")
+    with _patch_factory(repo):
+        resp = lambda_handler(_merge_event(), None)
+    assert resp["statusCode"] == 422
+    assert json.loads(resp["body"])["error_code"] == "invalid_state"
+
+
+def test_merge_missing_404() -> None:
+    from collector.curation import PlaylistNotFoundError
+
+    repo = MagicMock()
+    repo.merge_into_master.side_effect = PlaylistNotFoundError()
+    with _patch_factory(repo):
+        resp = lambda_handler(_merge_event(), None)
+    assert resp["statusCode"] == 404
+
+
+def _move_event(body):
+    return _event(
+        "POST", "/playlists/{id}/tracks/move", body=body, path_params={"id": "p-1"}
+    )
+
+
+def test_move_track_204() -> None:
+    repo = MagicMock()
+    with _patch_factory(repo):
+        resp = lambda_handler(_move_event({"track_id": "t-1", "position": 0}), None)
+    assert resp["statusCode"] == 204
+    assert repo.move_track.call_args.kwargs["position"] == 0
+
+
+def test_move_track_negative_position_422() -> None:
+    repo = MagicMock()
+    with _patch_factory(repo):
+        resp = lambda_handler(_move_event({"track_id": "t-1", "position": -1}), None)
+    assert resp["statusCode"] == 422
+
+
+def test_move_track_missing_404() -> None:
+    from collector.curation import PlaylistNotFoundError
+
+    repo = MagicMock()
+    repo.move_track.side_effect = PlaylistNotFoundError()
+    with _patch_factory(repo):
+        resp = lambda_handler(_move_event({"track_id": "t-1", "position": 0}), None)
+    assert resp["statusCode"] == 404

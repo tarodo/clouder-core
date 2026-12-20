@@ -4471,6 +4471,7 @@ ROUTES: list[dict[str, Any]] = [
                             "name": {"type": "string", "minLength": 1, "maxLength": 100},
                             "description": {"type": ["string", "null"], "maxLength": 300},
                             "is_public": {"type": "boolean", "default": False},
+                            "is_master": {"type": "boolean", "default": False},
                         },
                         "additionalProperties": False,
                     }
@@ -4552,6 +4553,7 @@ ROUTES: list[dict[str, Any]] = [
                             "name": {"type": "string", "minLength": 1, "maxLength": 100},
                             "description": {"type": ["string", "null"], "maxLength": 300},
                             "is_public": {"type": "boolean"},
+                            "is_master": {"type": "boolean"},
                             "status": {"type": "string", "enum": ["active", "completed"]},
                         },
                         "additionalProperties": False,
@@ -4772,6 +4774,100 @@ ROUTES: list[dict[str, Any]] = [
             "200": _make_response(200, "Reorder applied.", {"type": "object"}),
             "400": _error(400, "validation_error or order_mismatch."),
             "404": _error(404, "playlist_not_found."),
+            **COMMON_AUTH_ERRORS,
+        },
+    },
+    {
+        "method": "post",
+        "path": "/playlists/{id}/merge",
+        "auth": AUTH,
+        "summary": "Merge a playlist's tracks into a master playlist.",
+        "description": (
+            "Appends tracks of the source playlist missing from the master "
+            "(duplicates are skipped). Source must not be a master; target "
+            "must be a master (422 `invalid_state` otherwise)."
+        ),
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["master_playlist_id"],
+                        "properties": {
+                            "master_playlist_id": {"type": "string", "format": "uuid"},
+                        },
+                        "additionalProperties": False,
+                    }
+                }
+            },
+        },
+        "request_example": {"master_playlist_id": "11111111-1111-1111-1111-111111111111"},
+        "responses": {
+            "200": _make_response(
+                200,
+                "Merge applied.",
+                {
+                    "type": "object",
+                    "required": ["added", "skipped_duplicates", "master", "correlation_id"],
+                    "properties": {
+                        "added": {"type": "integer"},
+                        "skipped_duplicates": {"type": "integer"},
+                        "master": {"type": "object"},
+                        "correlation_id": {"type": "string"},
+                    },
+                },
+            ),
+            "404": _error(404, "playlist_not_found."),
+            "422": _error(422, "invalid_state or validation_error."),
+            **COMMON_AUTH_ERRORS,
+        },
+    },
+    {
+        "method": "post",
+        "path": "/playlists/{id}/tracks/move",
+        "auth": AUTH,
+        "summary": "Move one track to a new position in a playlist.",
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["track_id", "position"],
+                        "properties": {
+                            "track_id": {"type": "string", "format": "uuid"},
+                            "position": {"type": "integer", "minimum": 0},
+                        },
+                        "additionalProperties": False,
+                    }
+                }
+            },
+        },
+        "request_example": {
+            "track_id": "11111111-1111-1111-1111-111111111111",
+            "position": 0,
+        },
+        "responses": {
+            "204": {"description": "Track moved."},
+            "404": _error(404, "playlist_not_found."),
+            "422": _error(422, "validation_error."),
             **COMMON_AUTH_ERRORS,
         },
     },

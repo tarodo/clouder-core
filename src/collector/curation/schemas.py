@@ -140,6 +140,17 @@ class ReorderPlaylistTracksIn(BaseModel):
     track_ids: list[str]
 
 
+class MergeIntoMasterIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    master_playlist_id: str = Field(..., min_length=1)
+
+
+class MoveTrackIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    track_id: str = Field(..., min_length=1)
+    position: int = Field(..., ge=0)
+
+
 class ImportSpotifyTracksIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     spotify_refs: list[str] = Field(..., min_length=1, max_length=50)
