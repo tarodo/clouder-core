@@ -73,7 +73,6 @@ def test_create_playlist_posts_and_returns_ref() -> None:
     )
     client = _client(session)
     ref = client.create_playlist(
-        user_spotify_id="user-1",
         name="My Set",
         description="desc",
         public=False,
@@ -152,7 +151,7 @@ def test_replace_tracks_uses_put() -> None:
     method = kwargs.get("method")
     url = kwargs.get("url")
     assert method == "PUT"
-    assert "playlists/pl-1/tracks" in url
+    assert url.endswith("playlists/pl-1/items")
 
 
 def test_append_tracks_uses_post() -> None:
@@ -212,7 +211,7 @@ def test_get_playlist_tracks_paginates_and_filters() -> None:
         {
             "items": [
                 {
-                    "track": {
+                    "item": {  # Feb 2026 key
                         "id": "b",
                         "name": "B",
                         "duration_ms": 2000,
@@ -295,16 +294,14 @@ def test_get_playlist_uris_follows_next_and_keeps_null_tracks() -> None:
             "next": "https://api.spotify.com/v1/next-page",
         },
     )
-    page2 = _Resp(200, {"items": [{"track": {"uri": "spotify:track:b"}}], "next": None})
+    page2 = _Resp(200, {"items": [{"item": {"uri": "spotify:track:b"}}], "next": None})
     session = MagicMock()
     session.request.side_effect = [page1, page2]
     uris = _client(session).get_playlist_uris("pl-1")
     assert uris == ["spotify:track:a", None, "spotify:local:x", "spotify:track:b"]
     first, second = session.request.call_args_list
     assert first.kwargs["method"] == "GET"
-    assert first.kwargs["url"] == (
-        "https://api.spotify.com/v1/playlists/pl-1/tracks?limit=100&fields=items(track(uri)),next"
-    )
+    assert first.kwargs["url"] == ("https://api.spotify.com/v1/playlists/pl-1/items?limit=100")
     assert second.kwargs["url"] == "https://api.spotify.com/v1/next-page"
 
 
@@ -314,7 +311,7 @@ def test_add_tracks_at_posts_uris_with_position() -> None:
     _client(session).add_tracks_at("pl-1", ["spotify:track:a"], 3)
     method, url, body = _sent(session)
     assert method == "POST"
-    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/items"
     assert body == {"uris": ["spotify:track:a"], "position": 3}
 
 
@@ -324,8 +321,8 @@ def test_remove_tracks_deletes_by_uri() -> None:
     _client(session).remove_tracks("pl-1", ["spotify:track:a", "spotify:track:b"])
     method, url, body = _sent(session)
     assert method == "DELETE"
-    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
-    assert body == {"tracks": [{"uri": "spotify:track:a"}, {"uri": "spotify:track:b"}]}
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/items"
+    assert body == {"items": [{"uri": "spotify:track:a"}, {"uri": "spotify:track:b"}]}
 
 
 def test_move_range_puts_single_item_reorder() -> None:
@@ -334,5 +331,22 @@ def test_move_range_puts_single_item_reorder() -> None:
     _client(session).move_range("pl-1", 5, 0)
     method, url, body = _sent(session)
     assert method == "PUT"
-    assert url == "https://api.spotify.com/v1/playlists/pl-1/tracks"
+    assert url == "https://api.spotify.com/v1/playlists/pl-1/items"
     assert body == {"range_start": 5, "insert_before": 0, "range_length": 1}
+
+
+def test_create_playlist_posts_to_me_playlists() -> None:
+    # Feb 2026: POST /users/{id}/playlists was removed (400) — /me/playlists only.
+    session = MagicMock()
+    session.request.return_value = _Resp(201, {"id": "pl-1", "external_urls": {}})
+    _client(session).create_playlist(name="n", description=None, public=True)
+    method, url, _ = _sent(session)
+    assert method == "POST"
+    assert url == "https://api.spotify.com/v1/me/playlists"
+
+
+def test_400_error_carries_spotify_message() -> None:
+    session = MagicMock()
+    session.request.return_value = _Resp(400, {"error": {"status": 400, "message": "Bad thing"}})
+    with pytest.raises(SpotifyApiError, match="Spotify 400: Bad thing"):
+        _client(session).get_track("x")
