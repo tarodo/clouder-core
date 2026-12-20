@@ -1205,3 +1205,15 @@ def test_patch_sets_is_master() -> None:
     upd = next(c for c in api.execute.call_args_list if "UPDATE playlists SET" in c.args[0])
     assert "is_master = COALESCE(:is_master::boolean, is_master)" in upd.args[0]
     assert upd.args[1]["is_master"] is True
+
+
+def test_patch_unmark_master_over_regular_cap_raises() -> None:
+    from collector.curation import PlaylistTrackLimitError
+
+    api = _make_data_api({"SELECT COUNT(*) AS cnt FROM playlist_tracks": [{"cnt": 1001}]})
+    with pytest.raises(PlaylistTrackLimitError):
+        _make_repo(api).patch(
+            user_id="u-1", playlist_id="p-1", name=None, normalized_name=None,
+            description=None, is_public=None, status=None, now=_utc(), is_master=False,
+        )  # fmt: skip
+    assert not any("UPDATE playlists SET" in c.args[0] for c in api.execute.call_args_list)

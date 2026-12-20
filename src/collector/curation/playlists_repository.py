@@ -340,6 +340,17 @@ class PlaylistsRepository(PlaylistOrderingMixin):
         needs_republish=TRUE. Status flips alone do NOT trigger drift —
         status is organizational, not Spotify-visible.
         """
+        if is_master is False:
+            cnt_rows = self._data_api.execute(
+                "SELECT COUNT(*) AS cnt FROM playlist_tracks pt JOIN playlists p "
+                "ON p.id = pt.playlist_id WHERE pt.playlist_id = :id AND p.user_id = :user_id",
+                {"id": playlist_id, "user_id": user_id},
+            )
+            if cnt_rows and int(cnt_rows[0]["cnt"]) > MAX_TRACKS_PER_PLAYLIST:
+                raise PlaylistTrackLimitError(
+                    f"Playlist has more than {MAX_TRACKS_PER_PLAYLIST} tracks — "
+                    "trim it before unmarking master"
+                )
         try:
             # Explicit ::type casts on every param: when status-only patches
             # send NULL for name/description/is_public, Aurora Data API fails

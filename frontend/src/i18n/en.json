@@ -312,7 +312,7 @@
       "first": "Publish to Spotify",
       "again": "Re-publish to Spotify",
       "confirm_title": "Re-publish to Spotify?",
-      "confirm_body": "This will overwrite the existing Spotify playlist \"{{name}}\". {{count}} CLOUDER tracks will fully replace its current contents, along with the cover and description.",
+      "confirm_body": "This will update the existing Spotify playlist \"{{name}}\" to match CLOUDER: {{count}} tracks, plus the cover and description. Unchanged tracks keep their date added.",
       "confirm_cta": "Re-publish",
       "cancel": "Cancel",
       "result_skipped_title": "{{count}} tracks were skipped",

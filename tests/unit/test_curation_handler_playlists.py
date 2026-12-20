@@ -416,7 +416,9 @@ def test_playlist_track_response_includes_comment_count() -> None:
 
 def _merge_event(body=None):
     return _event(
-        "POST", "/playlists/{id}/merge", body=body or {"master_playlist_id": "m-1"},
+        "POST",
+        "/playlists/{id}/merge",
+        body=body or {"master_playlist_id": "m-1"},
         path_params={"id": "p-1"},
     )
 
@@ -460,9 +462,7 @@ def test_merge_missing_404() -> None:
 
 
 def _move_event(body):
-    return _event(
-        "POST", "/playlists/{id}/tracks/move", body=body, path_params={"id": "p-1"}
-    )
+    return _event("POST", "/playlists/{id}/tracks/move", body=body, path_params={"id": "p-1"})
 
 
 def test_move_track_204() -> None:

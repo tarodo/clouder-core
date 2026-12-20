@@ -39,11 +39,13 @@ const peak: Playlist = { ...base, id: 'm2', name: 'Peak master', is_master: true
 const other: Playlist = { ...base, id: 'p2', name: 'Week 50' };
 
 let listUrl: string | null = null;
+let listCalls = 0;
 
 function serveList(items: Playlist[]) {
   server.use(
     http.get('http://localhost/playlists', ({ request }) => {
       listUrl = request.url;
+      listCalls += 1;
       return HttpResponse.json({ items, total: items.length, limit: 200, offset: 0 });
     }),
   );
@@ -81,6 +83,7 @@ const mergeBtn = () => screen.findByRole('button', { name: /merge into master/i 
 beforeEach(() => {
   tokenStore.set('TOK');
   listUrl = null;
+  listCalls = 0;
   serveList([base, deep, other, peak]);
 });
 
@@ -167,5 +170,20 @@ describe('MergeIntoMasterButton', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }));
     expect(await screen.findByText(message)).toBeInTheDocument();
+  });
+
+  it('refetches the playlists list after a failed merge', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('http://localhost/playlists/p1/merge', () =>
+        HttpResponse.json({ error_code: 'playlist_not_found', message: 'gone' }, { status: 404 }),
+      ),
+    );
+    renderButton();
+    await user.click(await mergeBtn());
+    await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
+    await waitFor(() => expect(listCalls).toBe(1));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }));
+    await waitFor(() => expect(listCalls).toBe(2));
   });
 });

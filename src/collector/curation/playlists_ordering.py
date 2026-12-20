@@ -23,6 +23,7 @@ class PlaylistOrderingMixin:
     def _mark_dirty_if_published(self, playlist_id: str, now: datetime, tx_id: str) -> None:
         raise NotImplementedError
 
+    # ponytail: no row lock; concurrent merge/move on one master fails at commit (deferred unique) with a 500 — add SELECT … FOR UPDATE on the master row if that ever happens.
     def merge_into_master(
         self, *, user_id: str, source_id: str, master_id: str, now: datetime
     ) -> MergeResult:
@@ -90,6 +91,7 @@ class PlaylistOrderingMixin:
             )
             return MergeResult(added_track_ids=added, skipped_track_ids=skipped)
 
+    # ponytail: no row lock; concurrent merge/move on one master fails at commit (deferred unique) with a 500 — add SELECT … FOR UPDATE on the master row if that ever happens.
     def move_track(
         self, *, user_id: str, playlist_id: str, track_id: str, position: int, now: datetime
     ) -> None:

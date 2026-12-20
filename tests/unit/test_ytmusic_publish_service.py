@@ -130,6 +130,16 @@ def test_playlist_not_found():
         svc.publish(user_id="u", playlist_id="p", confirm_overwrite=False)
 
 
+def test_first_publish_dedupes_shared_video():
+    pl = FakePlaylist(id="p", name="N", description="D", is_public=True)
+    rows = [FakeTrackRow("t1", "T1"), FakeTrackRow("t2", "T2")]
+    repo = FakeRepo(pl, rows, {"t1": _matched("v1"), "t2": _matched("v1")})
+    client = FakeClient()
+    svc = YtmusicPublishService(repo=repo, ytmusic_client=client, now=_now)
+    svc.publish(user_id="u", playlist_id="p", confirm_overwrite=False)
+    assert client.added[0][1] == ["v1"]
+
+
 def test_first_publish_creates_and_adds():
     pl = FakePlaylist(id="p", name="N", description="D", is_public=True)
     rows = [FakeTrackRow("t1", "T1"), FakeTrackRow("t2", "T2")]

@@ -93,3 +93,12 @@ Admin-only routes:
 - `GET /admin/spotify-not-found` → `AdminSpotifyNotFoundPage` — tracks with no Spotify match.
 
 `POST /admin/beatport/ingest` is the current ingestion endpoint (the older `POST /collect_bp_releases` is deprecated). Both share `_run_beatport_ingest` in the backend handler.
+
+## Master playlists
+
+A playlist can be a **master** (`is_master`, set at create or via `PATCH`): one permanent playlist per theme that listeners follow once. Unmarking is refused while it holds more than 1000 tracks.
+
+- **Merge** (`POST /playlists/{id}/merge`, "Merge into master" on a regular playlist's page) is a one-shot copy of the source's tracks to the top of the master. Tracks already in the master are skipped (reported as duplicates) and the source becomes `completed`. Masters stay `active` (no status toggle) and are never a merge source.
+- **Cap:** 5000 tracks for a master, 1000 for a regular playlist.
+- **Publish** syncs by delta instead of replacing. Spotify: a planner emits the minimum remove/move/insert ops, so unchanged tracks keep their "date added". YouTube Music: new items are inserted at their position. A first publish still creates the playlist. Local Spotify files are never removed from the remote playlist. Re-publish asks for confirmation (`confirm_overwrite`); the dialog says the playlist is updated to match.
+- **Track list** is paged by 200 (`PlaylistTracksList`); a drag is a single-track move (`POST /playlists/{id}/tracks/move`), not a full reorder.

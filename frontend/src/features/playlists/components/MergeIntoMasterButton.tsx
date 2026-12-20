@@ -2,6 +2,7 @@ import { Button, Group, Menu, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconChevronDown } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../api/error';
@@ -14,6 +15,7 @@ const SERVER_MESSAGE_CODES = new Set(['invalid_state', 'playlist_track_limit']);
 export function MergeIntoMasterButton({ playlist }: { playlist: Playlist }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const qc = useQueryClient();
   // all statuses: a master stays a merge target even when marked completed
   const listQ = usePlaylists({ limit: 200, enabled: !playlist.is_master });
   const merge = useMergeIntoMaster(playlist.id);
@@ -48,6 +50,8 @@ export function MergeIntoMasterButton({ playlist }: { playlist: Playlist }) {
         ),
       });
     } catch (err) {
+      // the master may be gone (deleted elsewhere): refresh the menu
+      void qc.invalidateQueries({ queryKey: ['playlists', 'list'] });
       notifications.show({
         color: 'red',
         message:

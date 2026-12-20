@@ -67,7 +67,7 @@ class YtmusicPublishService:
         if playlist.ytmusic_playlist_id and not confirm_overwrite:
             raise ConfirmOverwriteRequiredError(
                 "Playlist already published to YouTube Music — pass "
-                "confirm_overwrite=true to replace"
+                "confirm_overwrite=true to update"
             )
 
         rows, _total = self._repo.list_tracks(
@@ -85,6 +85,7 @@ class YtmusicPublishService:
                 skipped.append(
                     {"track_id": r.track_id, "title": r.title, "reason": "no_ytmusic_match"}
                 )
+        video_ids = list(dict.fromkeys(video_ids))
         if not video_ids:
             raise NothingToPublishError("Playlist has no matched YouTube Music tracks")
 
@@ -130,8 +131,7 @@ class YtmusicPublishService:
         else:
             # Incremental sync — touch only the delta. Each playlistItems
             # insert/delete/update costs 50 YouTube quota units.
-            # ponytail: synchronous publish; listing ~50 pages at 5000 tracks nears the 29 s API budget — move to an SQS worker + status polling when masters get there.
-            video_ids = list(dict.fromkeys(video_ids))  # plan_min_moves needs unique targets
+            # ponytail: synchronous publish; listing ~100 pages at 5000 tracks nears the 29 s API budget — move to an SQS worker + status polling when masters get there.
             existing_items = existing or []
             desired = set(video_ids)
             present = {it["videoId"] for it in existing_items}

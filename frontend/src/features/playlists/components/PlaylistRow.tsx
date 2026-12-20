@@ -115,11 +115,13 @@ export function PlaylistRow({
             <Menu.Item onClick={() => onEditDescription(playlist)}>
               {t('playlists.form.edit_description_title')}
             </Menu.Item>
-            <Menu.Item onClick={() => void handleToggleStatus()}>
-              {nextStatus === 'completed'
-                ? t('playlists.status.mark_completed')
-                : t('playlists.status.mark_active')}
-            </Menu.Item>
+            {playlist.is_master ? null : (
+              <Menu.Item onClick={() => void handleToggleStatus()}>
+                {nextStatus === 'completed'
+                  ? t('playlists.status.mark_completed')
+                  : t('playlists.status.mark_active')}
+              </Menu.Item>
+            )}
             <Menu.Item color="red" onClick={() => onDelete(playlist)}>
               {t('playlists.detail.delete_cta')}
             </Menu.Item>
