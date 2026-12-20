@@ -95,6 +95,12 @@ def test_add_items_one_insert_per_video():
         }
 
 
+def test_add_items_positions_in_body():
+    s = FakeSession()
+    _client(s).add_items("PL", ["v1", "v2"], [0, 1])
+    assert [c["json"]["snippet"]["position"] for c in s.calls] == [0, 1]
+
+
 def _pi(item_id, video_id):
     return {"id": item_id, "snippet": {"resourceId": {"videoId": video_id}}}
 

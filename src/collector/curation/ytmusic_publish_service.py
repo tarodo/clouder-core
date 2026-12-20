@@ -24,6 +24,7 @@ from . import (
     YtmusicApiError,
     YtmusicNotFoundError,
 )
+from .spotify_playlist_sync import plan_min_moves
 
 _YTMUSIC_PLAYLIST_URL = "https://music.youtube.com/playlist?list={}"
 
@@ -129,17 +130,29 @@ class YtmusicPublishService:
         else:
             # Incremental sync — touch only the delta. Each playlistItems
             # insert/delete/update costs 50 YouTube quota units.
+            # ponytail: synchronous publish; listing ~50 pages at 5000 tracks nears the 29 s API budget — move to an SQS worker + status polling when masters get there.
+            video_ids = list(dict.fromkeys(video_ids))  # plan_min_moves needs unique targets
             existing_items = existing or []
-            existing_vids = [it["videoId"] for it in existing_items]
+            desired = set(video_ids)
+            present = {it["videoId"] for it in existing_items}
+            seen: set[str] = set()
             to_remove: list[str] = []
-            to_add: list[str] = []
-            if set(existing_vids) != set(video_ids):
-                desired = set(video_ids)
-                present = set(existing_vids)
-                to_remove = [it["itemId"] for it in existing_items if it["videoId"] not in desired]
-                to_add = [v for v in video_ids if v not in present]
+            for it in existing_items:
+                # Drop videos no longer wanted and extra copies (keep the first).
+                if it["videoId"] not in desired or it["videoId"] in seen:
+                    to_remove.append(it["itemId"])
+                seen.add(it["videoId"])
+            to_add = [v for v in video_ids if v not in present]
+            if to_remove or to_add:
                 self._yt.remove_items(target_id, to_remove)
-                self._yt.add_items(target_id, to_add)
+                # Insert at the final index so no reorder moves are needed;
+                # min() keeps YouTube from seeing an out-of-range position.
+                cur = len(existing_items) - len(to_remove)
+                positions = []
+                for v in to_add:
+                    positions.append(min(video_ids.index(v), cur))
+                    cur += 1
+                self._yt.add_items(target_id, to_add, positions)
             # Reorder pass. New items get YouTube-assigned itemIds, so re-fetch
             # once when membership changed; otherwise reuse what we already have.
             items_for_order = (
@@ -190,17 +203,14 @@ class YtmusicPublishService:
         )
 
     def _reorder_items(self, target_id: str, desired_vids: list[str], items: list[dict]) -> None:
-        """Move only out-of-place items so YouTube order matches desired_vids.
-        Selection-style: walk desired left-to-right; if the slot already holds
-        the right video, skip; otherwise move the matching item to that index.
-        ``work`` mirrors YouTube's post-move order so positions stay correct."""
+        """Fewest moves (plan_min_moves) so YouTube order matches desired_vids.
+        ``work`` mirrors YouTube's post-move order; items not in desired_vids
+        (skipped or unavailable videos) are never moved."""
         work = [(it["videoId"], it["itemId"]) for it in items]
-        for i, vid in enumerate(desired_vids):
-            if i < len(work) and work[i][0] == vid:
-                continue
-            j = next((k for k in range(i, len(work)) if work[k][0] == vid), None)
-            if j is None:
-                continue  # not in items (skipped or video unavailable) — nothing to move
-            moved = work.pop(j)
-            work.insert(i, moved)
-            self._yt.move_item(target_id, moved[1], moved[0], i)
+        present = {w[0] for w in work}
+        target = [v for v in desired_vids if v in present]  # YouTube may have dropped some
+        for start, before in plan_min_moves([w[0] for w in work], target):
+            index = before - 1 if before > start else before  # pop-then-insert index
+            moved = work.pop(start)
+            work.insert(index, moved)
+            self._yt.move_item(target_id, moved[1], moved[0], index)
