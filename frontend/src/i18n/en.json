@@ -278,7 +278,9 @@
       "description_label": "Description",
       "submit_create": "Create",
       "submit_save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "master_label": "Master playlist",
+      "master_hint": "Weekly playlists merge into it; holds up to 5000 tracks."
     },
     "detail": {
       "back_to_list": "Back to playlists",
@@ -419,6 +421,17 @@
       "waiting": "Waiting for you to approve…",
       "expired": "The code expired. Close and try again.",
       "error": "Could not connect. Close and try again."
+    },
+    "masters": {
+      "section_title": "Masters",
+      "badge": "Master",
+      "track_count": "{{count}} / 5000",
+      "merge_cta": "Merge into master",
+      "merge_confirm_title": "Merge into master",
+      "merge_confirm_body": "Add {{count}} tracks to the top of {{name}}? This playlist will be marked completed.",
+      "merge_confirm": "Merge",
+      "merged": "Added {{added}}, {{skipped}} were already there",
+      "open_master": "Open master"
     }
   },
   "tags": {

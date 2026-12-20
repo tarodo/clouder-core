@@ -11,7 +11,7 @@ const playlist: Playlist = {
   cover_s3_key: null, cover_url: null, cover_uploaded_at: null,
   spotify_playlist_id: null, last_published_at: null, needs_republish: false,
   ytmusic_playlist_id: null, ytmusic_last_published_at: null, ytmusic_needs_republish: false,
-  track_count: 2, status: 'active', created_at: 't', updated_at: 't',
+  track_count: 2, status: 'active', is_master: false, created_at: 't', updated_at: 't',
 };
 
 describe('PublishYtMusicButton', () => {

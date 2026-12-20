@@ -18,6 +18,7 @@ import { notifications } from '@mantine/notifications';
 import type { Playlist } from '../lib/playlistTypes';
 import { DriftBadge } from './DriftBadge';
 import { StatusBadge } from './StatusBadge';
+import { MasterBadge } from './MasterBadge';
 import { useTogglePlaylistStatus } from '../hooks/useTogglePlaylistStatus';
 
 export interface PlaylistRowProps {
@@ -67,17 +68,24 @@ export function PlaylistRow({
         </Avatar>
       </Table.Td>
       <Table.Td>
-        <Anchor
-          component={Link}
-          to={`/playlists/${playlist.id}`}
-          c="var(--color-fg)"
-          td="none"
-          fw={500}
-        >
-          {playlist.name}
-        </Anchor>
+        <Group gap="xs" wrap="nowrap">
+          <Anchor
+            component={Link}
+            to={`/playlists/${playlist.id}`}
+            c="var(--color-fg)"
+            td="none"
+            fw={500}
+          >
+            {playlist.name}
+          </Anchor>
+          {playlist.is_master ? <MasterBadge /> : null}
+        </Group>
       </Table.Td>
-      <Table.Td>{playlist.track_count}</Table.Td>
+      <Table.Td>
+        {playlist.is_master
+          ? t('playlists.masters.track_count', { count: playlist.track_count })
+          : playlist.track_count}
+      </Table.Td>
       <Table.Td>
         <StatusBadge status={playlist.status} />
       </Table.Td>

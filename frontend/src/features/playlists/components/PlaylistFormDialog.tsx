@@ -5,6 +5,7 @@ import {
   Group,
   Modal,
   Stack,
+  Switch,
   Textarea,
   TextInput,
 } from '@mantine/core';
@@ -25,12 +26,13 @@ export type PlaylistFormMode = 'create' | 'rename' | 'edit-description';
 export interface PlaylistFormDialogProps {
   mode: PlaylistFormMode;
   opened: boolean;
-  initial: { name: string; description: string | null };
+  initial: { name: string; description: string | null; is_master?: boolean };
   submitting: boolean;
   onClose: () => void;
   onSubmit: (input: {
     name?: string;
     description?: string | null;
+    is_master?: boolean;
   }) => void;
   serverNameError?: string;
 }
@@ -41,6 +43,7 @@ const editDescriptionSchema = z.object({ description: playlistDescriptionSchema 
 type FormValues = {
   name: string;
   description: string;
+  is_master: boolean;
 };
 
 export function PlaylistFormDialog({
@@ -66,6 +69,7 @@ export function PlaylistFormDialog({
     initialValues: {
       name: initial.name,
       description: initial.description ?? '',
+      is_master: initial.is_master ?? false,
     },
     validate: resolver,
   });
@@ -75,10 +79,11 @@ export function PlaylistFormDialog({
       form.setValues({
         name: initial.name,
         description: initial.description ?? '',
+        is_master: initial.is_master ?? false,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, initial.name, initial.description]);
+  }, [opened, initial.name, initial.description, initial.is_master]);
 
   const title =
     mode === 'create'
@@ -99,8 +104,11 @@ export function PlaylistFormDialog({
   );
 
   function handleSubmit(values: FormValues) {
-    const out: { name?: string; description?: string | null } = {};
-    if (mode === 'create' || mode === 'rename') out.name = values.name.trim();
+    const out: { name?: string; description?: string | null; is_master?: boolean } = {};
+    if (mode === 'create' || mode === 'rename') {
+      out.name = values.name.trim();
+      out.is_master = values.is_master;
+    }
     if (mode === 'create' || mode === 'edit-description') {
       out.description = values.description.trim() === '' ? null : values.description.trim();
     }
@@ -129,6 +137,13 @@ export function PlaylistFormDialog({
             maxRows={6}
             {...form.getInputProps('description')}
             error={descriptionError}
+          />
+        )}
+        {(mode === 'create' || mode === 'rename') && (
+          <Switch
+            label={t('playlists.form.master_label')}
+            description={t('playlists.form.master_hint')}
+            {...form.getInputProps('is_master', { type: 'checkbox' })}
           />
         )}
         <Group justify="flex-end" gap="sm">

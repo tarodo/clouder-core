@@ -28,6 +28,7 @@ export function usePatchPlaylist(
           ...('status' in input && input.status !== undefined
             ? { status: input.status }
             : {}),
+          ...(input.is_master !== undefined ? { is_master: input.is_master } : {}),
         });
       }
       return { previous };

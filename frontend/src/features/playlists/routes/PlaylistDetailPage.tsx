@@ -51,6 +51,8 @@ import { PublishButton } from '../components/PublishButton';
 import { PublishYtMusicButton } from '../components/PublishYtMusicButton';
 import { CopyPlaylistButton } from '../components/CopyPlaylistButton';
 import { DriftBadge } from '../components/DriftBadge';
+import { MasterBadge } from '../components/MasterBadge';
+import { MergeIntoMasterButton } from '../components/MergeIntoMasterButton';
 import { AddTracksModal } from '../components/AddTracksModal';
 import { ImportSpotifyModal } from '../components/ImportSpotifyModal';
 import type { PlaylistTrack } from '../lib/playlistTypes';
@@ -286,6 +288,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
         onPatch={handlePatch}
         titleSlot={
           <>
+            {playlist.is_master ? <MasterBadge /> : null}
             {playlist.needs_republish ? <DriftBadge /> : null}
             {playlist.ytmusic_needs_republish ? <DriftBadge target="ytmusic" /> : null}
           </>
@@ -294,6 +297,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
           <Group gap="sm" align="center">
             <PublishButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
             <PublishYtMusicButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
+            <MergeIntoMasterButton playlist={playlist} />
             <CopyPlaylistButton playlistId={playlist.id} trackCount={tracks.length} />
             {playlist.spotify_playlist_id ? (
               <Tooltip label={t('playlists.detail.open_spotify')} withinPortal>
