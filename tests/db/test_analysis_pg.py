@@ -510,7 +510,11 @@ def test_new_block_puts_ai_flagged_tracks_in_discard(repo, pg) -> None:
     repo.claim_analysis(limit=3, analyzers=["ai_deezer"], lease_id=L1, now=T0)
     repo.record_analysis_results(
         lease_id=L1,
-        items=[_ok("new", ai=True, analyzer="ai_deezer"), _ok("mid", analyzer="ai_deezer")],
+        items=[
+            _ok("new", ai=True, analyzer="ai_deezer"),
+            _ok("mid", analyzer="ai_deezer"),
+            {**_ok("old", analyzer="ai_deezer"), "result": {"ai_detected": True, "score": 0.59}},
+        ],
         now=T0,
     )
     block = TriageRepository(pg).create_block(
@@ -524,7 +528,22 @@ def test_new_block_puts_ai_flagged_tracks_in_discard(repo, pg) -> None:
     rows = pg.execute(
         "SELECT track_id FROM triage_bucket_tracks WHERE triage_bucket_id = :b", {"b": discard}
     )
-    assert [r["track_id"] for r in rows] == ["new"]  # a Deezer-only flag (badge "low") counts too
+    assert [r["track_id"] for r in rows] == ["new"]  # a Deezer-only flag counts from 0.6 up
+
+
+def test_a_weak_deezer_only_flag_keeps_the_track_in_play(repo, pg) -> None:
+    _seed_triage(pg)
+    pg.execute(
+        "INSERT INTO triage_bucket_tracks (triage_bucket_id, track_id, added_at) VALUES"
+        " ('ob-new', 'mid', now()), ('ob-new', 'old', now())"
+    )
+    repo.claim_analysis(limit=3, analyzers=["ai_deezer"], lease_id=L1, now=T0)
+    weak = _ok("mid", ai=True, analyzer="ai_deezer")
+    strong = _ok("old", ai=True, analyzer="ai_deezer")
+    weak["result"]["score"], strong["result"]["score"] = 0.59, 0.6
+    repo.record_analysis_results(lease_id=L1, items=[weak, strong], now=T0)
+    assert _buckets(pg, "mid") == ["ob-new"]  # under 0.6: the yellow badge only
+    assert _buckets(pg, "old") == ["ob-dis"]
 
 
 def test_a_block_that_opted_out_keeps_its_ai_tracks(repo, pg) -> None:
