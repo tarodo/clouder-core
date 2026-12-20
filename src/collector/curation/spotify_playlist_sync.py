@@ -88,7 +88,7 @@ def plan_min_moves(work: list, target_order: list) -> list[tuple[int, int]]:
 def plan_spotify_sync(current: list[str | None], desired: list[str]) -> list[Op]:
     """Untouched items keep their position (and "date added"). Null tracks and
     local files are never removed or moved."""
-    counts = Counter(u for u in current if not _is_free(u))
+    counts = Counter(u for u in current if u is not None and not _is_free(u))
     wanted = set(desired)
     remove = [u for u in counts if u not in wanted or counts[u] > 1]
     ops: list[Op] = [RemoveOp(remove[i : i + _BATCH]) for i in range(0, len(remove), _BATCH)]

@@ -128,14 +128,13 @@ class YoutubeDataApiClient:
         # Data API v3 has no bulk insert: one playlistItems.insert per video.
         # positions[i] (optional) is the insert index for video_ids[i].
         for i, video_id in enumerate(video_ids):
-            body = {
-                "snippet": {
-                    "playlistId": playlist_id,
-                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                }
+            snippet: dict[str, Any] = {
+                "playlistId": playlist_id,
+                "resourceId": {"kind": "youtube#video", "videoId": video_id},
             }
             if positions is not None:
-                body["snippet"]["position"] = positions[i]
+                snippet["position"] = positions[i]
+            body = {"snippet": snippet}
             self._request(
                 "POST",
                 f"{_BASE}/playlistItems",
