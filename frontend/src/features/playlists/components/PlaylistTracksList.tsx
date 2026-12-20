@@ -15,14 +15,14 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
-  arrayMove,
 } from '@dnd-kit/sortable';
 import type { PlaylistTrack } from '../lib/playlistTypes';
 import { PlaylistTrackRow, PlaylistTrackRowView } from './PlaylistTrackRow';
 
 export interface PlaylistTracksListProps {
   tracks: PlaylistTrack[];
-  onReorder: (orderedIds: string[]) => void;
+  /** Dragged track and its new index in `tracks`. */
+  onMove: (trackId: string, newIndex: number) => void;
   onRemove: (track: PlaylistTrack) => void;
   reorderDisabled?: boolean;
   /** Called when the user clicks play on a track row. */
@@ -39,7 +39,7 @@ export interface PlaylistTracksListProps {
 
 export function PlaylistTracksList({
   tracks,
-  onReorder,
+  onMove,
   onRemove,
   reorderDisabled = false,
   onPlayTrack,
@@ -68,7 +68,7 @@ export function PlaylistTracksList({
     const oldIndex = ids.indexOf(String(active.id));
     const newIndex = ids.indexOf(String(over.id));
     if (oldIndex === -1 || newIndex === -1) return;
-    onReorder(arrayMove(ids, oldIndex, newIndex));
+    onMove(String(active.id), newIndex);
   }
 
   const activeIndex = activeId ? ids.indexOf(activeId) : -1;

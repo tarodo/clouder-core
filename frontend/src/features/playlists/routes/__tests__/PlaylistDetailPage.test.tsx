@@ -203,6 +203,34 @@ describe('PlaylistDetailPage', () => {
   });
 });
 
+describe('PlaylistDetailPage — paging', () => {
+  it('shows Load more with the count left when items.length < total', async () => {
+    server.use(
+      http.get('http://localhost/playlists/p1/tracks', ({ request }) => {
+        const offset = Number(new URL(request.url).searchParams.get('offset'));
+        const item = { ...seedTracks.items[0], track_id: `t${offset}`, title: `Track ${offset}` };
+        return HttpResponse.json({ items: [item], total: 451, limit: 200, offset });
+      }),
+    );
+    render(
+      <Wrapper>
+        <PlaylistDetailPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByRole('button', { name: 'Load more (450 left)' })).toBeInTheDocument();
+  });
+
+  it('hides Load more when every track is loaded', async () => {
+    render(
+      <Wrapper>
+        <PlaylistDetailPage />
+      </Wrapper>,
+    );
+    expect(await screen.findByText('Test Track')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Load more/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('toPlaybackTrack', () => {
   it.each(['high', 'medium', 'low', null] as const)('carries ai_verdict=%s to the player', (verdict) => {
     const track = toPlaybackTrack({
