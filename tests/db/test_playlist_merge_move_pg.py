@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 import pytest
 
 from collector.curation import InvalidStateError, PlaylistNotFoundError, PlaylistTrackLimitError
-from collector.curation import playlists_repository as repo_mod
+from collector.curation import playlists_ordering as ord_mod
 from collector.curation.playlists_repository import PlaylistsRepository
 from collector.user_deletion import delete_user
 
@@ -141,7 +141,7 @@ def test_merge_other_users_playlist_not_found(env) -> None:
 
 
 def test_merge_over_cap_raises_and_writes_nothing(env, monkeypatch) -> None:
-    monkeypatch.setattr(repo_mod, "MAX_TRACKS_PER_MASTER", 3)
+    monkeypatch.setattr(ord_mod, "MAX_TRACKS_PER_MASTER", 3)
     env.playlist("mst", ["m1", "m2"], master=True)
     env.playlist("src", ["s1", "s2"])
     with pytest.raises(PlaylistTrackLimitError):
