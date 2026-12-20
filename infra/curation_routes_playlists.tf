@@ -13,6 +13,8 @@ locals {
     "POST /playlists/{id}/tracks",
     "DELETE /playlists/{id}/tracks/{track_id}",
     "POST /playlists/{id}/tracks/order",
+    "POST /playlists/{id}/merge",
+    "POST /playlists/{id}/tracks/move",
     "POST /playlists/{id}/cover/upload-url",
     "POST /playlists/{id}/cover/confirm",
     "DELETE /playlists/{id}/cover",

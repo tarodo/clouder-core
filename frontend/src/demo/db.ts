@@ -566,6 +566,7 @@ export class DemoDb {
       ytmusic_playlist_id: null,
       ytmusic_last_published_at: null,
       ytmusic_needs_republish: false,
+      is_master: false,
       track_count: tracks.length,
     };
   }

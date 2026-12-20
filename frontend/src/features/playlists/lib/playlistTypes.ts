@@ -22,6 +22,7 @@ export interface Playlist {
   ytmusic_needs_republish: boolean;
   track_count: number;
   status: PlaylistStatus;
+  is_master: boolean;
   created_at: string;
   updated_at: string;
 }

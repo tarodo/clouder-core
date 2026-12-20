@@ -6049,6 +6049,8 @@ export interface paths {
                         description?: string | null;
                         /** @default false */
                         is_public?: boolean;
+                        /** @default false */
+                        is_master?: boolean;
                     };
                 };
             };
@@ -6245,6 +6247,7 @@ export interface paths {
                         name?: string;
                         description?: string | null;
                         is_public?: boolean;
+                        is_master?: boolean;
                         /** @enum {string} */
                         status?: "active" | "completed";
                     };
@@ -6831,6 +6834,195 @@ export interface paths {
                 };
                 /** @description playlist_not_found. */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/playlists/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Merge a playlist's tracks into a master playlist.
+         * @description Appends tracks of the source playlist missing from the master (duplicates are skipped). Source must not be a master; target must be a master (422 `invalid_state` otherwise).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "master_playlist_id": "11111111-1111-1111-1111-111111111111"
+                     *     }
+                     */
+                    "application/json": {
+                        /** Format: uuid */
+                        master_playlist_id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Merge applied. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            added: number;
+                            skipped_duplicates: number;
+                            master: Record<string, never>;
+                            correlation_id: string;
+                        };
+                    };
+                };
+                /** @description playlist_track_limit (master track cap exceeded). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Missing or invalid bearer token. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Authenticated but lacks required role (admin). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description playlist_not_found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description invalid_state or validation_error. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/playlists/{id}/tracks/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move one track to a new position in a playlist. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "track_id": "11111111-1111-1111-1111-111111111111",
+                     *       "position": 0
+                     *     }
+                     */
+                    "application/json": {
+                        /** Format: uuid */
+                        track_id: string;
+                        position: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Track moved. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Missing or invalid bearer token. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Authenticated but lacks required role (admin). */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description playlist_not_found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description validation_error. */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };

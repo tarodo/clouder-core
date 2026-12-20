@@ -4165,6 +4165,9 @@ paths:
                 is_public:
                   type: boolean
                   default: false
+                is_master:
+                  type: boolean
+                  default: false
               additionalProperties: false
             example:
               name: Saturday techno
@@ -4283,6 +4286,8 @@ paths:
                   - 'null'
                   maxLength: 300
                 is_public:
+                  type: boolean
+                is_master:
                   type: boolean
                 status:
                   type: string
@@ -4816,6 +4821,130 @@ paths:
               track_ids:
               - 11111111-1111-1111-1111-111111111111
               - 22222222-2222-2222-2222-222222222222
+      security:
+      - BearerAuth: []
+      tags:
+      - user
+  /playlists/{id}/merge:
+    post:
+      summary: Merge a playlist's tracks into a master playlist.
+      responses:
+        '200':
+          description: Merge applied.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - added
+                - skipped_duplicates
+                - master
+                - correlation_id
+                properties:
+                  added:
+                    type: integer
+                  skipped_duplicates:
+                    type: integer
+                  master:
+                    type: object
+                  correlation_id:
+                    type: string
+        '400':
+          description: playlist_track_limit (master track cap exceeded).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: playlist_not_found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: invalid_state or validation_error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401': *id001
+        '403': *id002
+      description: Appends tracks of the source playlist missing from the master (duplicates
+        are skipped). Source must not be a master; target must be a master (422 `invalid_state`
+        otherwise).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - master_playlist_id
+              properties:
+                master_playlist_id:
+                  type: string
+                  format: uuid
+              additionalProperties: false
+            example:
+              master_playlist_id: 11111111-1111-1111-1111-111111111111
+      security:
+      - BearerAuth: []
+      tags:
+      - user
+  /playlists/{id}/tracks/move:
+    post:
+      summary: Move one track to a new position in a playlist.
+      responses:
+        '204':
+          description: Track moved.
+        '404':
+          description: playlist_not_found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: validation_error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401': *id001
+        '403': *id002
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - track_id
+              - position
+              properties:
+                track_id:
+                  type: string
+                  format: uuid
+                position:
+                  type: integer
+                  minimum: 0
+              additionalProperties: false
+            example:
+              track_id: 11111111-1111-1111-1111-111111111111
+              position: 0
       security:
       - BearerAuth: []
       tags:

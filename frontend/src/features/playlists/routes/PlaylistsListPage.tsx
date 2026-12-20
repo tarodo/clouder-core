@@ -43,12 +43,14 @@ export function PlaylistsListPage() {
   async function handleCreate(input: {
     name?: string;
     description?: string | null;
+    is_master?: boolean;
   }) {
     setCreateServerError(undefined);
     try {
       await create.mutateAsync({
         name: input.name!,
         description: input.description ?? null,
+        is_master: input.is_master,
       });
       notifications.show({ message: t('playlists.toast.created'), color: 'green' });
       setCreateOpen(false);
@@ -63,11 +65,11 @@ export function PlaylistsListPage() {
     }
   }
 
-  async function handleRename(input: { name?: string }) {
+  async function handleRename(input: { name?: string; is_master?: boolean }) {
     if (!renameTarget) return;
     setRenameServerError(undefined);
     try {
-      await renameMut.mutateAsync({ name: input.name });
+      await renameMut.mutateAsync({ name: input.name, is_master: input.is_master });
       notifications.show({ message: t('playlists.toast.renamed'), color: 'green' });
       setRenameTarget(null);
     } catch (err) {
@@ -112,6 +114,13 @@ export function PlaylistsListPage() {
     return <EmptyState title={t('errors.unknown')} body={t('errors.server_error')} />;
   }
   const items = data?.items ?? [];
+  const masters = items.filter((p) => p.is_master);
+  const rest = items.filter((p) => !p.is_master);
+  const tableProps = {
+    onRename: (p: Playlist) => setRenameTarget(p),
+    onEditDescription: (p: Playlist) => setDescTarget(p),
+    onDelete: openDelete,
+  };
 
   return (
     <Stack gap="lg">
@@ -148,12 +157,17 @@ export function PlaylistsListPage() {
           body={t('playlists.empty.body')}
         />
       ) : (
-        <PlaylistsTable
-          playlists={items}
-          onRename={(p) => setRenameTarget(p)}
-          onEditDescription={(p) => setDescTarget(p)}
-          onDelete={openDelete}
-        />
+        <>
+          {masters.length > 0 ? (
+            <Stack gap="xs">
+              <Title order={2} size="h4">
+                {t('playlists.masters.section_title')}
+              </Title>
+              <PlaylistsTable playlists={masters} {...tableProps} />
+            </Stack>
+          ) : null}
+          {rest.length > 0 ? <PlaylistsTable playlists={rest} {...tableProps} /> : null}
+        </>
       )}
 
       <PlaylistFormDialog
@@ -173,7 +187,11 @@ export function PlaylistsListPage() {
         opened={!!renameTarget}
         initial={
           renameTarget
-            ? { name: renameTarget.name, description: renameTarget.description }
+            ? {
+                name: renameTarget.name,
+                description: renameTarget.description,
+                is_master: renameTarget.is_master,
+              }
             : { name: '', description: null }
         }
         submitting={renameMut.isPending}

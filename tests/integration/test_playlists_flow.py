@@ -107,7 +107,16 @@ class FakePlaylistsRepo:
     # ---------- CRUD -------------------------------------------------------
 
     def create(
-        self, *, user_id, playlist_id, name, normalized_name, description, is_public, now
+        self,
+        *,
+        user_id,
+        playlist_id,
+        name,
+        normalized_name,
+        description,
+        is_public,
+        now,
+        is_master=False,
     ) -> PlaylistRow:
         if len(self._alive_playlists_for(user_id)) >= 200:
             raise PlaylistLimitReachedError("limit")
@@ -147,7 +156,17 @@ class FakePlaylistsRepo:
         return [self._row(p) for p in items[offset : offset + limit]], len(items)
 
     def patch(
-        self, *, user_id, playlist_id, name, normalized_name, description, is_public, status, now
+        self,
+        *,
+        user_id,
+        playlist_id,
+        name,
+        normalized_name,
+        description,
+        is_public,
+        status,
+        now,
+        is_master=None,
     ) -> PlaylistRow:
         p = self.playlists.get(playlist_id)
         if p is None or p["user_id"] != user_id or p.get("deleted_at"):

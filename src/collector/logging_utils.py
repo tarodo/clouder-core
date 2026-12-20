@@ -146,6 +146,12 @@ ALLOWED_LOG_FIELDS = {
     # ML worker (collector.ml_worker_handler).
     "model_version",
     "max_rss_mb",
+    # master playlists merge/move + publish op counts
+    "added",
+    "position",
+    "removed_count",
+    "moved_count",
+    "inserted_count",
 }
 
 

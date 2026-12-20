@@ -179,6 +179,44 @@ class SpotifyUserClient:
             json_body={"uris": uris},
         )
 
+    def get_playlist_uris(self, spotify_playlist_id: str) -> list[str | None]:
+        """Every item in order; `None` where Spotify returns a null track."""
+        out: list[str | None] = []
+        url: str | None = (
+            f"{_BASE}/playlists/{spotify_playlist_id}/tracks"
+            "?limit=100&fields=items(track(uri)),next"
+        )
+        while url:
+            body = self._request("GET", url)
+            out.extend((item.get("track") or {}).get("uri") for item in body.get("items") or [])
+            url = body.get("next")
+        return out
+
+    def add_tracks_at(self, spotify_playlist_id: str, uris: list[str], position: int) -> None:
+        self._request(
+            "POST",
+            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            json_body={"uris": uris, "position": position},
+        )
+
+    def remove_tracks(self, spotify_playlist_id: str, uris: list[str]) -> None:
+        self._request(
+            "DELETE",
+            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            json_body={"tracks": [{"uri": u} for u in uris]},
+        )
+
+    def move_range(self, spotify_playlist_id: str, range_start: int, insert_before: int) -> None:
+        self._request(
+            "PUT",
+            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            json_body={
+                "range_start": range_start,
+                "insert_before": insert_before,
+                "range_length": 1,
+            },
+        )
+
     def set_cover(self, spotify_playlist_id: str, jpeg_bytes: bytes) -> None:
         encoded = base64.b64encode(jpeg_bytes)
         self._request(

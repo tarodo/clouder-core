@@ -21,6 +21,7 @@ export const createPlaylistSchema = z.object({
   name: playlistNameSchema,
   description: playlistDescriptionSchema.optional(),
   is_public: z.boolean().optional().default(true),
+  is_master: z.boolean().optional(),
 });
 
 export const playlistStatusSchema = z.enum(['active', 'completed']);
@@ -31,13 +32,15 @@ export const patchPlaylistSchema = z
     description: playlistDescriptionSchema.optional(),
     is_public: z.boolean().optional(),
     status: playlistStatusSchema.optional(),
+    is_master: z.boolean().optional(),
   })
   .refine(
     (v) =>
       v.name !== undefined ||
       v.description !== undefined ||
       v.is_public !== undefined ||
-      v.status !== undefined,
+      v.status !== undefined ||
+      v.is_master !== undefined,
     { message: 'at_least_one_field' },
   );
 

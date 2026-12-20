@@ -278,7 +278,9 @@
       "description_label": "Description",
       "submit_create": "Create",
       "submit_save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "master_label": "Master playlist",
+      "master_hint": "Weekly playlists merge into it; holds up to 5000 tracks."
     },
     "detail": {
       "back_to_list": "Back to playlists",
@@ -291,6 +293,7 @@
       "add_tracks_cta": "Add tracks",
       "import_spotify_cta": "Import from Spotify",
       "tracks_search_placeholder": "Search loaded tracks",
+      "load_more": "Load more ({{count}} left)",
       "empty_tracks_title": "No tracks yet",
       "empty_tracks_body": "Add tracks from a category or import from Spotify.",
       "remove_track_cta": "Remove",
@@ -309,7 +312,7 @@
       "first": "Publish to Spotify",
       "again": "Re-publish to Spotify",
       "confirm_title": "Re-publish to Spotify?",
-      "confirm_body": "This will overwrite the existing Spotify playlist \"{{name}}\". {{count}} CLOUDER tracks will fully replace its current contents, along with the cover and description.",
+      "confirm_body": "This will update the existing Spotify playlist \"{{name}}\" to match CLOUDER: {{count}} tracks, plus the cover and description. Unchanged tracks keep their date added.",
       "confirm_cta": "Re-publish",
       "cancel": "Cancel",
       "result_skipped_title": "{{count}} tracks were skipped",
@@ -384,7 +387,6 @@
       "undo_action": "Undo",
       "undone": "Undone",
       "undo_failed": "Undo failed",
-      "reorder_race": "Tracks changed, list refreshed.",
       "published_first": "Playlist published to Spotify",
       "published_again": "Playlist re-published to Spotify",
       "cover_saved": "Cover updated",
@@ -419,6 +421,17 @@
       "waiting": "Waiting for you to approve…",
       "expired": "The code expired. Close and try again.",
       "error": "Could not connect. Close and try again."
+    },
+    "masters": {
+      "section_title": "Masters",
+      "badge": "Master",
+      "track_count": "{{count}} / 5000",
+      "merge_cta": "Merge into master",
+      "merge_confirm_title": "Merge into master",
+      "merge_confirm_body": "Add {{count}} tracks to the top of {{name}}? This playlist will be marked completed.",
+      "merge_confirm": "Merge",
+      "merged": "Added {{added}}, {{skipped}} were already there",
+      "open_master": "Open master"
     }
   },
   "tags": {

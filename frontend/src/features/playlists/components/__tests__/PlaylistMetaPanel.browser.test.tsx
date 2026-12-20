@@ -29,6 +29,7 @@ const playlist: Playlist = {
   ytmusic_needs_republish: false,
   track_count: 42,
   status: 'active',
+  is_master: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-05-01T00:00:00Z',
 };

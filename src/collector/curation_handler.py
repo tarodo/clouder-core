@@ -55,6 +55,8 @@ from .curation.routes_playlists import (
     _handle_list_playlists,
     _handle_list_track_comments,
     _handle_match_candidates,
+    _handle_merge_into_master,
+    _handle_move_playlist_track,
     _handle_patch_playlist,
     _handle_publish,
     _handle_publish_ytmusic,
@@ -175,6 +177,11 @@ _ROUTE_TABLE: dict[str, tuple[Callable[..., dict[str, Any]], Callable[[], Any]]]
     ),
     "POST /playlists/{id}/tracks/order": (
         _handle_reorder_playlist_tracks,
+        _playlists_factory,
+    ),
+    "POST /playlists/{id}/merge": (_handle_merge_into_master, _playlists_factory),
+    "POST /playlists/{id}/tracks/move": (
+        _handle_move_playlist_track,
         _playlists_factory,
     ),
     "POST /playlists/{id}/cover/upload-url": (

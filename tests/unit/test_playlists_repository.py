@@ -202,7 +202,7 @@ def test_append_tracks_uses_max_position_plus_one() -> None:
     api.transaction.return_value.__exit__.return_value = False
 
     def _execute(sql, params=None, transaction_id=None):
-        if "SELECT 1 AS ok FROM playlists" in sql:
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
             return [{"ok": 1}]
         if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
             return [{"cnt": 3}]
@@ -244,7 +244,7 @@ def test_append_tracks_dedups_intra_input_duplicates() -> None:
     api.transaction.return_value.__exit__.return_value = False
 
     def _execute(sql, params=None, transaction_id=None):
-        if "SELECT 1 AS ok FROM playlists" in sql:
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
             return [{"ok": 1}]
         if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
             return [{"cnt": 0}]
@@ -281,7 +281,7 @@ def test_append_tracks_dedups_against_existing() -> None:
     api.transaction.return_value.__exit__.return_value = False
 
     def _execute(sql, params=None, transaction_id=None):
-        if "SELECT 1 AS ok FROM playlists" in sql:
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
             return [{"ok": 1}]
         if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
             return [{"cnt": 1}]
@@ -311,7 +311,7 @@ def test_append_tracks_rejects_when_over_limit() -> None:
     api.transaction.return_value.__exit__.return_value = False
 
     def _execute(sql, params=None, transaction_id=None):
-        if "SELECT 1 AS ok FROM playlists" in sql:
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
             return [{"ok": 1}]
         if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
             return [{"cnt": 999}]
@@ -607,7 +607,7 @@ def test_append_tracks_uses_parametric_in_list_for_dedup_check() -> None:
     def _execute(sql, params=None, transaction_id=None):
         seen_sqls.append(sql)
         seen_params.append(params or {})
-        if "SELECT 1 AS ok FROM playlists" in sql:
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
             return [{"ok": 1}]
         if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
             return [{"cnt": 0}]
@@ -1141,3 +1141,79 @@ def test_import_tracks_batch_empty_returns_empty() -> None:
     api = MagicMock()
     repo = PlaylistsRepository(api)
     assert repo.import_tracks_batch(user_id="u-1", tracks=[], now=_utc()) == []
+
+
+def _append_api(*, is_master: bool, current: int) -> MagicMock:
+    api = MagicMock()
+    api.transaction.return_value.__enter__.return_value = "tx"
+    api.transaction.return_value.__exit__.return_value = False
+
+    def _execute(sql, params=None, transaction_id=None):
+        if "SELECT 1 AS ok, is_master FROM playlists" in sql:
+            return [{"ok": 1, "is_master": is_master}]
+        if "SELECT COUNT(*) AS cnt FROM playlist_tracks" in sql:
+            return [{"cnt": current}]
+        if "SELECT COALESCE(MAX(position), -1)" in sql:
+            return [{"max_pos": current - 1}]
+        return []
+
+    api.execute.side_effect = _execute
+    return api
+
+
+def test_append_tracks_master_cap_is_5000() -> None:
+    ids = [f"t{i}" for i in range(10)]
+    kw = dict(user_id="u-1", playlist_id="p-1", track_ids=ids, now=_utc())
+    result = PlaylistsRepository(_append_api(is_master=True, current=1500)).append_tracks(**kw)
+    assert len(result.added_track_ids) == 10
+    with pytest.raises(PlaylistTrackLimitError):
+        PlaylistsRepository(_append_api(is_master=False, current=995)).append_tracks(**kw)
+
+
+def test_create_passes_is_master_and_returns_it() -> None:
+    row = {
+        "id": "p-1", "user_id": "u-1", "name": "M", "normalized_name": "m",
+        "description": None, "is_public": False, "needs_republish": False,
+        "is_master": True, "track_count": 0,
+        "created_at": _utc().isoformat(), "updated_at": _utc().isoformat(),
+    }  # fmt: skip
+    api = _make_data_api(
+        {"SELECT COUNT(*) AS cnt FROM playlists": [{"cnt": 0}], "INSERT INTO playlists": [row]}
+    )
+    out = _make_repo(api).create(
+        user_id="u-1", playlist_id="p-1", name="M", normalized_name="m",
+        description=None, is_public=False, now=_utc(), is_master=True,
+    )  # fmt: skip
+    assert out.is_master is True
+    insert = next(c for c in api.execute.call_args_list if "INSERT INTO playlists" in c.args[0])
+    assert insert.args[1]["is_master"] is True
+
+
+def test_patch_sets_is_master() -> None:
+    row = {
+        "id": "p-1", "user_id": "u-1", "name": "M", "normalized_name": "m",
+        "description": None, "is_public": False, "needs_republish": False,
+        "is_master": True, "track_count": 0,
+        "created_at": _utc().isoformat(), "updated_at": _utc().isoformat(),
+    }  # fmt: skip
+    api = _make_data_api({"UPDATE playlists SET": [{"id": "p-1"}], "FROM playlists p": [row]})
+    out = _make_repo(api).patch(
+        user_id="u-1", playlist_id="p-1", name=None, normalized_name=None,
+        description=None, is_public=None, status=None, now=_utc(), is_master=True,
+    )  # fmt: skip
+    assert out.is_master is True
+    upd = next(c for c in api.execute.call_args_list if "UPDATE playlists SET" in c.args[0])
+    assert "is_master = COALESCE(:is_master::boolean, is_master)" in upd.args[0]
+    assert upd.args[1]["is_master"] is True
+
+
+def test_patch_unmark_master_over_regular_cap_raises() -> None:
+    from collector.curation import PlaylistTrackLimitError
+
+    api = _make_data_api({"SELECT COUNT(*) AS cnt FROM playlist_tracks": [{"cnt": 1001}]})
+    with pytest.raises(PlaylistTrackLimitError):
+        _make_repo(api).patch(
+            user_id="u-1", playlist_id="p-1", name=None, normalized_name=None,
+            description=None, is_public=None, status=None, now=_utc(), is_master=False,
+        )  # fmt: skip
+    assert not any("UPDATE playlists SET" in c.args[0] for c in api.execute.call_args_list)

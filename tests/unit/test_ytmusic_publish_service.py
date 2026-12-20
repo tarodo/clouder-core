@@ -94,8 +94,9 @@ class FakeClient:
             return list(self._existing_seq.pop(0))
         return list(self._existing)
 
-    def add_items(self, playlist_id, video_ids):
+    def add_items(self, playlist_id, video_ids, positions=None):
         self.added.append((playlist_id, list(video_ids)))
+        self.positions = positions
 
     def remove_items(self, playlist_id, items):
         self.removed.append((playlist_id, items))
@@ -127,6 +128,16 @@ def test_playlist_not_found():
     svc = YtmusicPublishService(repo=repo, ytmusic_client=FakeClient(), now=_now)
     with pytest.raises(PlaylistNotFoundError):
         svc.publish(user_id="u", playlist_id="p", confirm_overwrite=False)
+
+
+def test_first_publish_dedupes_shared_video():
+    pl = FakePlaylist(id="p", name="N", description="D", is_public=True)
+    rows = [FakeTrackRow("t1", "T1"), FakeTrackRow("t2", "T2")]
+    repo = FakeRepo(pl, rows, {"t1": _matched("v1"), "t2": _matched("v1")})
+    client = FakeClient()
+    svc = YtmusicPublishService(repo=repo, ytmusic_client=client, now=_now)
+    svc.publish(user_id="u", playlist_id="p", confirm_overwrite=False)
+    assert client.added[0][1] == ["v1"]
 
 
 def test_first_publish_creates_and_adds():
@@ -333,10 +344,10 @@ def test_pure_reorder_emits_moves():
     )
     svc = YtmusicPublishService(repo=FakeRepo(pl, rows, statuses), ytmusic_client=client, now=_now)
     svc.publish(user_id="u", playlist_id="p", confirm_overwrite=True)
-    # Same membership -> no add/remove; one move puts v1 at index 0.
+    # Same membership -> no add/remove; exactly one move fixes the order.
     assert client.removed == []
     assert client.added == []
-    assert client.moves == [("PLold", "i1", "v1", 0)]
+    assert client.moves == [("PLold", "i2", "v2", 1)]
 
 
 def test_correct_order_emits_no_moves():
@@ -368,5 +379,39 @@ def test_membership_change_then_reorder_refetches_and_moves():
     svc.publish(user_id="u", playlist_id="p", confirm_overwrite=True)
     assert client.removed == [("PLold", ["i2"])]
     assert client.added == [("PLold", ["v3"])]
-    # v3 must move to index 0; v1 then falls into place at index 1.
-    assert client.moves == [("PLold", "i3", "v3", 0)]
+    # [v1, v3] -> [v3, v1]: one move.
+    assert client.moves == [("PLold", "i1", "v1", 1)]
+
+
+def _publish(desired, existing):
+    pl = FakePlaylist(
+        id="p", name="N", description=None, is_public=True, ytmusic_playlist_id="PLold"
+    )
+    rows = [FakeTrackRow(f"t{v}", v) for v in desired]
+    statuses = {f"t{v}": _matched(v) for v in desired}
+    client = FakeClient(existing=[{"videoId": v, "itemId": f"i{v}"} for v in existing])
+    svc = YtmusicPublishService(repo=FakeRepo(pl, rows, statuses), ytmusic_client=client, now=_now)
+    svc.publish(user_id="u", playlist_id="p", confirm_overwrite=True)
+    return client
+
+
+def test_incremental_prepend_makes_no_moves():
+    client = _publish(["a", "b", "c", "d"], ["c", "d"])
+    assert client.added == [("PLold", ["a", "b"])]
+    assert client.positions == [0, 1]
+    assert client.moves == []
+
+
+def test_insert_position_clamped_to_current_length():
+    client = _publish(["x", "y", "a", "b"], ["a"])  # existing a; new x,y,b
+    assert client.positions == [0, 1, 3]
+
+
+def test_reorder_one_down_is_one_move():
+    client = _publish(["b", "c", "d", "a"], ["a", "b", "c", "d"])
+    assert client.moves == [("PLold", "ia", "a", 3)]
+
+
+def test_duplicate_items_removed_keep_first():
+    client = _publish(["a", "b"], ["a", "b", "a"])
+    assert client.removed == [("PLold", ["ia"])]  # itemId of the extra copy (fake ids by video)

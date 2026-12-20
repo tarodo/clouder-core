@@ -30,7 +30,6 @@ import {
   useNavigate,
   useParams,
 } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../api/error';
 import { EmptyState } from '../../../components/EmptyState';
@@ -43,7 +42,7 @@ import { usePlaylistTracks } from '../hooks/usePlaylistTracks';
 import { usePatchPlaylist } from '../hooks/usePatchPlaylist';
 import { useDeletePlaylist } from '../hooks/useDeletePlaylist';
 import { useRemoveTrackFromPlaylist } from '../hooks/useRemoveTrackFromPlaylist';
-import { useReorderPlaylistTracks } from '../hooks/useReorderPlaylistTracks';
+import { useMovePlaylistTrack } from '../hooks/useMovePlaylistTrack';
 import { usePlaylistPlayerQueue } from '../hooks/usePlaylistPlayerQueue';
 import { PlaylistMetaPanel } from '../components/PlaylistMetaPanel';
 import { PlaylistTracksList } from '../components/PlaylistTracksList';
@@ -52,10 +51,11 @@ import { PublishButton } from '../components/PublishButton';
 import { PublishYtMusicButton } from '../components/PublishYtMusicButton';
 import { CopyPlaylistButton } from '../components/CopyPlaylistButton';
 import { DriftBadge } from '../components/DriftBadge';
+import { MasterBadge } from '../components/MasterBadge';
+import { MergeIntoMasterButton } from '../components/MergeIntoMasterButton';
 import { AddTracksModal } from '../components/AddTracksModal';
 import { ImportSpotifyModal } from '../components/ImportSpotifyModal';
-import { playlistTracksKey } from '../lib/queryKeys';
-import type { PaginatedPlaylistTracks, PlaylistTrack } from '../lib/playlistTypes';
+import type { PlaylistTrack } from '../lib/playlistTypes';
 import classes from './PlaylistDetailPage.module.css';
 
 export function toPlaybackTrack(t: PlaylistTrack): PlaybackTrack {
@@ -83,14 +83,13 @@ export function PlaylistDetailPage() {
 function PlaylistDetailPageInner({ id }: { id: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const qc = useQueryClient();
 
   const detailQ = usePlaylistDetail(id);
   const tracksQ = usePlaylistTracks(id);
   const patchMut = usePatchPlaylist(id);
   const deleteMut = useDeletePlaylist();
   const removeTrackMut = useRemoveTrackFromPlaylist();
-  const reorder = useReorderPlaylistTracks(id);
+  const { move } = useMovePlaylistTrack(id);
   const playback = usePlayback();
   const theme = useMantineTheme();
   const isDesktop = useMediaQuery(`(min-width: ${theme.breakpoints.md})`);
@@ -151,20 +150,6 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
       }
       throw err;
     }
-  }
-
-  function handleReorder(orderedIds: string[]) {
-    const cur = qc.getQueryData<PaginatedPlaylistTracks>(playlistTracksKey(id));
-    if (!cur) return;
-    const byId = new Map(cur.items.map((tr) => [tr.track_id, tr]));
-    qc.setQueryData<PaginatedPlaylistTracks>(playlistTracksKey(id), {
-      ...cur,
-      items: orderedIds.map((tid, idx) => ({
-        ...(byId.get(tid) as PlaylistTrack),
-        position: idx,
-      })),
-    });
-    reorder.queueOrder(orderedIds);
   }
 
   async function handleRemoveTrack(track: PlaylistTrack) {
@@ -259,7 +244,8 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
         ) : (
           <PlaylistTracksList
             tracks={filtered}
-            onReorder={search.trim() === '' ? handleReorder : () => {}}
+            // the list index is absolute only while no filter hides rows
+            onMove={search.trim() === '' ? move : () => {}}
             onRemove={handleRemoveTrack}
             reorderDisabled={search.trim() !== ''}
             onPlayTrack={onPlay}
@@ -269,6 +255,19 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
             playlistId={id}
           />
         )}
+        {tracksQ.hasMore ? (
+          <Button
+            variant="default"
+            mt="md"
+            fullWidth
+            loading={tracksQ.isLoadingMore}
+            onClick={tracksQ.loadMore}
+          >
+            {t('playlists.detail.load_more', {
+              count: (tracksQ.data?.total ?? 0) - tracks.length,
+            })}
+          </Button>
+        ) : null}
       </div>
     </Stack>
   );
@@ -289,6 +288,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
         onPatch={handlePatch}
         titleSlot={
           <>
+            {playlist.is_master ? <MasterBadge /> : null}
             {playlist.needs_republish ? <DriftBadge /> : null}
             {playlist.ytmusic_needs_republish ? <DriftBadge target="ytmusic" /> : null}
           </>
@@ -297,6 +297,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
           <Group gap="sm" align="center">
             <PublishButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
             <PublishYtMusicButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
+            <MergeIntoMasterButton playlist={playlist} />
             <CopyPlaylistButton playlistId={playlist.id} trackCount={tracks.length} />
             {playlist.spotify_playlist_id ? (
               <Tooltip label={t('playlists.detail.open_spotify')} withinPortal>

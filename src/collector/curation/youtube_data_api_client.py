@@ -122,15 +122,19 @@ class YoutubeDataApiClient:
         for item_id in items:
             self._request("DELETE", f"{_BASE}/playlistItems", params={"id": item_id})
 
-    def add_items(self, playlist_id: str, video_ids: list[str]) -> None:
+    def add_items(
+        self, playlist_id: str, video_ids: list[str], positions: list[int] | None = None
+    ) -> None:
         # Data API v3 has no bulk insert: one playlistItems.insert per video.
-        for video_id in video_ids:
-            body = {
-                "snippet": {
-                    "playlistId": playlist_id,
-                    "resourceId": {"kind": "youtube#video", "videoId": video_id},
-                }
+        # positions[i] (optional) is the insert index for video_ids[i].
+        for i, video_id in enumerate(video_ids):
+            snippet: dict[str, Any] = {
+                "playlistId": playlist_id,
+                "resourceId": {"kind": "youtube#video", "videoId": video_id},
             }
+            if positions is not None:
+                snippet["position"] = positions[i]
+            body = {"snippet": snippet}
             self._request(
                 "POST",
                 f"{_BASE}/playlistItems",

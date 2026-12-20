@@ -104,6 +104,7 @@ class CreatePlaylistIn(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     description: str | None = Field(default=None, max_length=300)
     is_public: bool = True  # new playlists are public by default (toggle to change)
+    is_master: bool = False
 
 
 class PatchPlaylistIn(BaseModel):
@@ -112,6 +113,7 @@ class PatchPlaylistIn(BaseModel):
     description: str | None = Field(default=None, max_length=300)
     is_public: bool | None = None
     status: Literal["active", "completed"] | None = None
+    is_master: bool | None = None
 
     @model_validator(mode="after")
     def _at_least_one_field(self) -> PatchPlaylistIn:
@@ -120,8 +122,11 @@ class PatchPlaylistIn(BaseModel):
             and self.description is None
             and self.is_public is None
             and self.status is None
+            and self.is_master is None
         ):
-            raise ValueError("At least one of name/description/is_public/status must be set")
+            raise ValueError(
+                "At least one of name/description/is_public/status/is_master must be set"
+            )
         return self
 
 
@@ -133,6 +138,17 @@ class AddTracksIn(BaseModel):
 class ReorderPlaylistTracksIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     track_ids: list[str]
+
+
+class MergeIntoMasterIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    master_playlist_id: str = Field(..., min_length=1)
+
+
+class MoveTrackIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    track_id: str = Field(..., min_length=1)
+    position: int = Field(..., ge=0)
 
 
 class ImportSpotifyTracksIn(BaseModel):

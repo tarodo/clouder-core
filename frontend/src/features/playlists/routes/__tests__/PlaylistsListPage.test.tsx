@@ -46,6 +46,11 @@ const seed = [
   },
 ];
 
+const masterSeed = [
+  ...seed,
+  { ...seed[0], id: 'm1', name: 'Deep master', is_master: true, track_count: 1234 },
+];
+
 beforeEach(() => {
   tokenStore.set('TOK');
   server.use(
@@ -116,5 +121,45 @@ describe('PlaylistsListPage', () => {
     await waitFor(() => expect(screen.getByText('Saturday techno')).toBeInTheDocument());
     // the lock icon lived in a "Public" column that is now removed entirely
     expect(screen.queryByRole('columnheader', { name: /public/i })).toBeNull();
+  });
+});
+
+describe('PlaylistsListPage masters', () => {
+  it('renders masters in their own section above the rest', async () => {
+    server.use(
+      http.get('http://localhost/playlists', () =>
+        HttpResponse.json({ items: masterSeed, total: 2, limit: 200, offset: 0 }),
+      ),
+    );
+    render(
+      <Wrapper>
+        <PlaylistsListPage />
+      </Wrapper>,
+    );
+    const heading = await screen.findByRole('heading', { name: 'Masters' });
+    const tables = screen.getAllByRole('table');
+    expect(tables).toHaveLength(2);
+    const [masters, rest] = tables as [HTMLElement, HTMLElement];
+    // section heading precedes the masters table, which precedes the rest
+    expect(heading.compareDocumentPosition(masters) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(masters.compareDocumentPosition(rest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(masters).getByText('Deep master')).toBeInTheDocument();
+    expect(within(masters).getByText('Master')).toBeInTheDocument();
+    expect(within(masters).getByText('1234 / 5000')).toBeInTheDocument();
+    expect(within(masters).queryByText('Saturday techno')).toBeNull();
+    expect(within(rest).getByText('Saturday techno')).toBeInTheDocument();
+    expect(within(rest).getByText('12')).toBeInTheDocument();
+    expect(within(rest).queryByText('Master')).toBeNull();
+  });
+
+  it('renders a single table without a Masters section when there are no masters', async () => {
+    render(
+      <Wrapper>
+        <PlaylistsListPage />
+      </Wrapper>,
+    );
+    await waitFor(() => expect(screen.getByText('Saturday techno')).toBeInTheDocument());
+    expect(screen.queryByRole('heading', { name: 'Masters' })).toBeNull();
+    expect(screen.getAllByRole('table')).toHaveLength(1);
   });
 });

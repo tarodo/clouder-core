@@ -41,6 +41,8 @@ from .schemas import (
     CreatePlaylistIn,
     ImportSpotifyPlaylistIn,
     ImportSpotifyTracksIn,
+    MergeIntoMasterIn,
+    MoveTrackIn,
     PatchPlaylistIn,
     PublishPlaylistIn,
     ReorderPlaylistTracksIn,
@@ -66,6 +68,7 @@ def _playlist_response(row, storage=None) -> dict[str, Any]:
         "ytmusic_needs_republish": row.ytmusic_needs_republish,
         "track_count": row.track_count,
         "status": row.status,
+        "is_master": row.is_master,
         "created_at": row.created_at,
         "updated_at": row.updated_at,
     }
@@ -239,6 +242,7 @@ def _handle_create_playlist(event, repo: PlaylistsRepository, user_id, correlati
         normalized_name=normalized,
         description=body.description,
         is_public=body.is_public,
+        is_master=body.is_master,
         now=utc_now(),
     )
     log_event(
@@ -311,6 +315,7 @@ def _handle_patch_playlist(event, repo: PlaylistsRepository, user_id, correlatio
         description=body.description,
         is_public=body.is_public,
         status=body.status,
+        is_master=body.is_master,
         now=utc_now(),
     )
     log_event(
@@ -466,6 +471,70 @@ def _handle_reorder_playlist_tracks(event, repo, user_id, correlation_id):
         size=len(body.track_ids),
     )
     return _json_response(200, {"correlation_id": correlation_id}, correlation_id)
+
+
+def _handle_merge_into_master(event, repo, user_id, correlation_id):
+    pid = (event.get("pathParameters") or {}).get("id")
+    if not pid:
+        raise ValidationError("id is required in path")
+    body = MergeIntoMasterIn.model_validate(_parse_body(event))
+    result = repo.merge_into_master(
+        user_id=user_id,
+        source_id=pid,
+        master_id=body.master_playlist_id,
+        now=utc_now(),
+    )
+    master = repo.get(user_id=user_id, playlist_id=body.master_playlist_id)
+    if master is None:
+        raise PlaylistNotFoundError()
+    log_event(
+        "INFO",
+        "playlist_merged",
+        correlation_id=correlation_id,
+        user_id=user_id,
+        playlist_id=pid,
+        added=len(result.added_track_ids),
+        skipped=len(result.skipped_track_ids),
+    )
+    storage = deps._build_s3_storage() if master.cover_s3_key else None
+    return _json_response(
+        200,
+        {
+            "added": len(result.added_track_ids),
+            "skipped_duplicates": len(result.skipped_track_ids),
+            "master": _playlist_response(master, storage),
+            "correlation_id": correlation_id,
+        },
+        correlation_id,
+    )
+
+
+def _handle_move_playlist_track(event, repo, user_id, correlation_id):
+    pid = (event.get("pathParameters") or {}).get("id")
+    if not pid:
+        raise ValidationError("id is required in path")
+    body = MoveTrackIn.model_validate(_parse_body(event))
+    repo.move_track(
+        user_id=user_id,
+        playlist_id=pid,
+        track_id=body.track_id,
+        position=body.position,
+        now=utc_now(),
+    )
+    log_event(
+        "INFO",
+        "playlist_track_moved",
+        correlation_id=correlation_id,
+        user_id=user_id,
+        playlist_id=pid,
+        track_id=body.track_id,
+        position=body.position,
+    )
+    return {
+        "statusCode": 204,
+        "headers": {"x-correlation-id": correlation_id},
+        "body": "",
+    }
 
 
 def _handle_cover_upload_url(event, repo, user_id, correlation_id):

@@ -588,6 +588,7 @@ class Playlist(Base):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_public: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'active'"))
+    is_master: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     cover_s3_key: Mapped[str | None] = mapped_column(Text, nullable=True)
     cover_uploaded_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True

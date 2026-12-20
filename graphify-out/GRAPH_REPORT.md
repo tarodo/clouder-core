@@ -1,16 +1,16 @@
-# Graph Report - clouder-core-graph  (2026-10-23)
+# Graph Report - unplaylist  (2026-12-20)
 
 ## Corpus Check
-- 1652 files · ~1,239,860 words
+- 1796 files · ~1,374,805 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 13101 nodes · 26838 edges · 710 communities (640 shown, 70 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1459 edges (avg confidence: 0.71)
+- 14589 nodes · 30388 edges · 776 communities (704 shown, 72 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1597 edges (avg confidence: 0.7)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c53bae85`
+- Built from commit: `a775e54d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -610,7 +610,6 @@
 - [[_COMMUNITY_Community 666|Community 666]]
 - [[_COMMUNITY_Community 667|Community 667]]
 - [[_COMMUNITY_Community 668|Community 668]]
-- [[_COMMUNITY_Community 669|Community 669]]
 - [[_COMMUNITY_Community 670|Community 670]]
 - [[_COMMUNITY_Community 671|Community 671]]
 - [[_COMMUNITY_Community 672|Community 672]]
@@ -621,10 +620,12 @@
 - [[_COMMUNITY_Community 677|Community 677]]
 - [[_COMMUNITY_Community 678|Community 678]]
 - [[_COMMUNITY_Community 679|Community 679]]
+- [[_COMMUNITY_Community 680|Community 680]]
 - [[_COMMUNITY_Community 681|Community 681]]
 - [[_COMMUNITY_Community 682|Community 682]]
 - [[_COMMUNITY_Community 683|Community 683]]
 - [[_COMMUNITY_Community 684|Community 684]]
+- [[_COMMUNITY_Community 685|Community 685]]
 - [[_COMMUNITY_Community 687|Community 687]]
 - [[_COMMUNITY_Community 688|Community 688]]
 - [[_COMMUNITY_Community 689|Community 689]]
@@ -632,6 +633,8 @@
 - [[_COMMUNITY_Community 691|Community 691]]
 - [[_COMMUNITY_Community 693|Community 693]]
 - [[_COMMUNITY_Community 694|Community 694]]
+- [[_COMMUNITY_Community 695|Community 695]]
+- [[_COMMUNITY_Community 696|Community 696]]
 - [[_COMMUNITY_Community 697|Community 697]]
 - [[_COMMUNITY_Community 698|Community 698]]
 - [[_COMMUNITY_Community 699|Community 699]]
@@ -642,65 +645,120 @@
 - [[_COMMUNITY_Community 704|Community 704]]
 - [[_COMMUNITY_Community 705|Community 705]]
 - [[_COMMUNITY_Community 706|Community 706]]
+- [[_COMMUNITY_Community 707|Community 707]]
+- [[_COMMUNITY_Community 708|Community 708]]
+- [[_COMMUNITY_Community 709|Community 709]]
 - [[_COMMUNITY_Community 710|Community 710]]
+- [[_COMMUNITY_Community 714|Community 714]]
+- [[_COMMUNITY_Community 715|Community 715]]
+- [[_COMMUNITY_Community 716|Community 716]]
 - [[_COMMUNITY_Community 717|Community 717]]
+- [[_COMMUNITY_Community 718|Community 718]]
+- [[_COMMUNITY_Community 719|Community 719]]
+- [[_COMMUNITY_Community 720|Community 720]]
+- [[_COMMUNITY_Community 721|Community 721]]
+- [[_COMMUNITY_Community 722|Community 722]]
+- [[_COMMUNITY_Community 723|Community 723]]
+- [[_COMMUNITY_Community 724|Community 724]]
+- [[_COMMUNITY_Community 725|Community 725]]
+- [[_COMMUNITY_Community 726|Community 726]]
+- [[_COMMUNITY_Community 727|Community 727]]
+- [[_COMMUNITY_Community 728|Community 728]]
+- [[_COMMUNITY_Community 729|Community 729]]
+- [[_COMMUNITY_Community 730|Community 730]]
+- [[_COMMUNITY_Community 731|Community 731]]
+- [[_COMMUNITY_Community 732|Community 732]]
+- [[_COMMUNITY_Community 733|Community 733]]
+- [[_COMMUNITY_Community 734|Community 734]]
+- [[_COMMUNITY_Community 735|Community 735]]
+- [[_COMMUNITY_Community 736|Community 736]]
+- [[_COMMUNITY_Community 737|Community 737]]
+- [[_COMMUNITY_Community 738|Community 738]]
+- [[_COMMUNITY_Community 739|Community 739]]
+- [[_COMMUNITY_Community 740|Community 740]]
+- [[_COMMUNITY_Community 742|Community 742]]
+- [[_COMMUNITY_Community 743|Community 743]]
+- [[_COMMUNITY_Community 744|Community 744]]
+- [[_COMMUNITY_Community 745|Community 745]]
+- [[_COMMUNITY_Community 746|Community 746]]
+- [[_COMMUNITY_Community 747|Community 747]]
+- [[_COMMUNITY_Community 748|Community 748]]
+- [[_COMMUNITY_Community 749|Community 749]]
+- [[_COMMUNITY_Community 750|Community 750]]
+- [[_COMMUNITY_Community 751|Community 751]]
+- [[_COMMUNITY_Community 752|Community 752]]
+- [[_COMMUNITY_Community 753|Community 753]]
+- [[_COMMUNITY_Community 754|Community 754]]
+- [[_COMMUNITY_Community 755|Community 755]]
+- [[_COMMUNITY_Community 756|Community 756]]
+- [[_COMMUNITY_Community 757|Community 757]]
+- [[_COMMUNITY_Community 758|Community 758]]
+- [[_COMMUNITY_Community 759|Community 759]]
+- [[_COMMUNITY_Community 760|Community 760]]
+- [[_COMMUNITY_Community 761|Community 761]]
+- [[_COMMUNITY_Community 762|Community 762]]
+- [[_COMMUNITY_Community 763|Community 763]]
+- [[_COMMUNITY_Community 772|Community 772]]
+- [[_COMMUNITY_Community 773|Community 773]]
+- [[_COMMUNITY_Community 774|Community 774]]
+- [[_COMMUNITY_Community 775|Community 775]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `log_event()` - 163 edges
-2. `lambda_handler()` - 130 edges
-3. `api()` - 108 edges
-4. `server` - 108 edges
-5. `ValidationError` - 93 edges
-6. `tokenStore` - 91 edges
-7. `ValidationError` - 88 edges
-8. `ClouderRepository` - 85 edges
-9. `PlaylistsRepository` - 84 edges
-10. `DataAPIClient` - 84 edges
+1. `log_event()` - 178 edges
+2. `lambda_handler()` - 140 edges
+3. `server` - 116 edges
+4. `api()` - 112 edges
+5. `ClouderRepository` - 107 edges
+6. `DataAPIClient` - 97 edges
+7. `ValidationError` - 96 edges
+8. `ValidationError` - 95 edges
+9. `tokenStore` - 93 edges
+10. `PlaylistsRepository` - 90 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `test_legacy_direct_invoke_still_collects()` --calls--> `lambda_handler()`  [INFERRED]
-  tests/unit/test_collector_api_routes.py → src/collector/comments_collect_handler.py
-- `test_unknown_route_is_404()` --calls--> `lambda_handler()`  [INFERRED]
-  tests/unit/test_collector_api_routes.py → src/collector/comments_collect_handler.py
-- `test_playlist_not_found_uses_subclass_pattern()` --calls--> `PlaylistNotFoundError`  [INFERRED]
+- `test_library_artists()` --calls--> `ArtistEnrichmentRepository`  [INFERRED]
+  tests/db/test_ai_reputation_rows_pg.py → src/collector/artist_enrichment/repository.py
+- `test_artist_stats_count_a_track_once_across_roles()` --calls--> `ArtistEnrichmentRepository`  [INFERRED]
+  tests/db/test_entity_stats_pg.py → src/collector/artist_enrichment/repository.py
+- `test_track_ids_to_collect()` --calls--> `CommentsRepository`  [INFERRED]
+  tests/db/test_comments_to_collect_pg.py → src/collector/comments/repository.py
+- `test_track_not_in_user_scope_carries_ids()` --calls--> `TrackNotInUserScopeError`  [INFERRED]
   tests/unit/test_playlists_errors.py → src/collector/curation/__init__.py
 - `test_category_row_dataclass_shape()` --calls--> `CategoryRow`  [INFERRED]
-  tests/unit/test_categories_repository.py → src/collector/curation/categories_repository.py
-- `test_track_in_category_row_dataclass_shape()` --calls--> `TrackInCategoryRow`  [INFERRED]
   tests/unit/test_categories_repository.py → src/collector/curation/categories_repository.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (710 total, 70 thin omitted)
+## Communities (776 total, 72 thin omitted)
 
 ### Community 0 - "Playlists UI"
-Cohesion: 0.02
-Nodes (86): BucketBadge(), BucketBadgeProps, BucketCard(), BucketCardMode, BucketCardProps, BucketDistributeButtons(), BucketDistributeButtonsProps, BucketGrid() (+78 more)
+Cohesion: 0.03
+Nodes (90): BucketBadge(), BucketBadgeProps, BucketCard(), BucketCardProps, BucketDistributeButtons(), BucketDistributeButtonsProps, BucketPlayerPanelProps, BucketTrackRowProps (+82 more)
 
 ### Community 1 - "Curation API Handler"
-Cohesion: 0.08
-Nodes (95): _safe(), try_dispatch_artists_for_track(), Lambda handler for the user-curation surface (spec-C/D/E).  `_ROUTE_TABLE` is th, log_event(), _safe(), try_dispatch_comment_collection(), _build_sqs_client(), enqueue_block_auto_enrich() (+87 more)
+Cohesion: 0.05
+Nodes (133): BaseModel, Lambda handler for the user-curation surface (spec-C/D/E).  `_ROUTE_TABLE` is th, log_event(), _safe(), try_dispatch_comment_collection(), _build_sqs_client(), enqueue_block_auto_enrich(), _queue_url() (+125 more)
 
 ### Community 2 - "API Route Handlers (admin/enrich)"
-Cohesion: 0.04
-Nodes (52): EnrichBody, EnrichmentOptions, LabelDetail, LabelHistoryCell, LabelHistoryResponse, LabelSummary, RunCell, RunDetail (+44 more)
+Cohesion: 0.06
+Nodes (33): AutoEnrichConfigBody, AutoEnrichConfigResponse, AutoEnrichConfigBody, AutoEnrichConfigResponse, EnrichBody, EnrichmentOptions, LabelHistoryCell, LabelHistoryResponse (+25 more)
 
 ### Community 3 - "Admin Coverage/Enrich UI"
-Cohesion: 0.08
-Nodes (21): AnthropicClaudeAdapter, Anthropic Claude adapter., Best-effort serialization for the `raw` field. SDK objects vary in shape., _to_dict(), _extract_json(), GeminiFlashAdapter, _lat(), _parse_retry_delay() (+13 more)
+Cohesion: 0.27
+Nodes (8): _extract_json(), GeminiFlashAdapter, _lat(), _parse_retry_delay(), Google Gemini 2.5 Flash adapter via the google-genai SDK., Strip markdown fences and return the first balanced JSON object substring., _schema_hint(), _zero_usage()
 
 ### Community 4 - "Auto-Enrich Config (FE API)"
 Cohesion: 0.11
-Nodes (14): DemoBanner(), demoHandlers(), AudioLike, demoSpotifyApi(), Listener, setDemoSpotifyApi(), DEMO_STRINGS, installPlayer() (+6 more)
+Nodes (13): DemoBanner(), demoHandlers(), AudioLike, demoSpotifyApi(), Listener, DEMO_STRINGS, installPlayer(), startDemo() (+5 more)
 
 ### Community 5 - "KMS Envelope & Auth Crypto"
 Cohesion: 0.04
-Nodes (54): PlayerPanelTagCloud(), PlayerPanelTagCloudProps, SortableTh(), SortableThProps, TagPill(), TagPillProps, TagsFilterBar(), TagsFilterBarProps (+46 more)
+Nodes (56): PlayerPanelTagCloud(), PlayerPanelTagCloudProps, SortableTh(), SortableThProps, TagPill(), TagPillProps, TagsFilterBar(), TagsFilterBarProps (+48 more)
 
 ### Community 6 - "Library Artist/Label UI"
-Cohesion: 0.21
-Nodes (12): AnalysisResultItem, AnalysisResultsRequest, POST /v1/analysis/results: results under one lease., _item(), Request schemas of the analysis API: field limits and the AI analyzers' result s, _results(), test_ai_ok_result_needs_flag_and_score(), test_other_analyzers_results_are_opaque() (+4 more)
+Cohesion: 0.35
+Nodes (9): _item(), Request schemas of the analysis API: field limits and the AI analyzers' result s, _results(), test_ai_ok_result_needs_flag_and_score(), test_other_analyzers_results_are_opaque(), test_result_over_32_kb_is_rejected(), test_results_accept_a_valid_batch(), test_results_batch_limits_and_duplicates() (+1 more)
 
 ### Community 7 - "Artist Enrichment Repository"
 Cohesion: 0.08
@@ -711,12 +769,12 @@ Cohesion: 0.22
 Nodes (13): _clear_all_caches(), _event(), FakeLookup, FakeRepo, _install_fake_spotify(), End-to-end vendor_match_worker flow — fake providers + fake repository.  Covers, _ref(), test_scenario_fuzzy_match_writes_cache() (+5 more)
 
 ### Community 9 - "Bucket Player UI"
-Cohesion: 0.12
-Nodes (16): AbstractContextManager, _chunks(), _identity_cmd(), _log_phase(), _payload_hash(), Canonicalization workflow for Beatport entities.  Identities are resolved set-ba, Map external ids to clouder ids in two Data API calls, race-safe.          Claim, Dry-run view: the reads a run needs pass through, every other call is     droppe (+8 more)
+Cohesion: 0.18
+Nodes (10): _identity_cmd(), UpsertIdentityCmd, UpsertSourceEntityCmd, UpsertSourceRelationCmd, _identity_params(), LineageMixin, Raw lineage: source entities and relations, identity map., external_id -> clouder_id for every id that has an identity.          The Data A (+2 more)
 
 ### Community 10 - "Curation Error Types"
-Cohesion: 0.10
-Nodes (29): BaseException, YoutubeSearchMessage, get_youtube_search_worker_settings(), YoutubeSearchWorkerSettings, _blocked_until_waking_db(), _correlation_id(), _default_client(), _ErrorStreak (+21 more)
+Cohesion: 0.05
+Nodes (49): ArtistDetail, LabelDetail, ArtistChannelLinks(), ArtistDetailHeader(), Props, ArtistOverviewTab(), ArtistPreferenceButtons(), Props (+41 more)
 
 ### Community 11 - "Playlist/Bucket Track Rows"
 Cohesion: 0.67
@@ -724,35 +782,35 @@ Nodes (5): _patch_all(), _sqs_event(), test_worker_processes_each_record(), test
 
 ### Community 12 - "Spotify Backend Client"
 Cohesion: 0.02
-Nodes (125): AddToPlaylistSubmenu(), AddToPlaylistSubmenuProps, CommentsPanel(), Props, CopyPlaylistButton(), CopyPlaylistButtonProps, CoverPicker(), CoverPickerProps (+117 more)
+Nodes (148): api(), ApiInit, notifyAuthFailure(), RefreshResponse, CommentsPanel(), Props, CopyPlaylistButton(), CopyPlaylistButtonProps (+140 more)
 
 ### Community 13 - "Admin Artist API Types"
-Cohesion: 0.19
-Nodes (16): Check, check_by_name(), expected_week_end(), _passes(), Nightly data-quality checks (docs/data/data-quality.md).  Each check is one read, End (Friday) of the latest Saturday-week that should already be ingested., run_checks(), test_empty_database_passes_with_nothing_to_measure() (+8 more)
+Cohesion: 0.18
+Nodes (17): Check, check_by_name(), CheckResult, expected_week_end(), _passes(), Nightly data-quality checks (docs/data/data-quality.md).  Each check is one read, End (Friday) of the latest Saturday-week that should already be ingested., run_checks() (+9 more)
 
 ### Community 14 - "Enrichment Data Models"
-Cohesion: 0.10
-Nodes (19): VendorMatchMessage, lambda_handler(), _process_one(), SQS-triggered worker that matches a canonical track to a vendor., _try_isrc(), _try_metadata(), LookupProvider, Batch ISRC search. Returns provider-specific result objects. (+11 more)
+Cohesion: 0.14
+Nodes (16): VendorMatchMessage, get_vendor_match_settings(), lambda_handler(), _process_one(), SQS-triggered worker that matches a canonical track to a vendor., _try_isrc(), _try_metadata(), LookupProvider (+8 more)
 
 ### Community 15 - "Categories/Triage Repository"
-Cohesion: 0.10
-Nodes (15): PlaylistNotFoundError, AppendTracksResult, PlaylistRow, PlaylistTrackRow, Aurora Data API repository for playlists (spec 2026-05-11).  Tenancy: every meth, Per-track YT Music status. matched > needs_review > not_found > pending., Partial update. None values mean "leave as is".          If the row is already p, _row() (+7 more)
+Cohesion: 0.08
+Nodes (43): _artifact(), _blob(), exceptions, FakeRepo, FakeS3, FakeSQS, _features(), _label() (+35 more)
 
 ### Community 16 - "Frontend Auth Provider"
-Cohesion: 0.07
-Nodes (19): loadSpotifySdk(), __resetSdkLoaderForTests(), waitForReady(), createFakeSpotifyPlayer(), FakeSpotifyPlayer, installSpotifySdkMock(), Listener, uninstallSpotifySdkMock() (+11 more)
+Cohesion: 0.05
+Nodes (31): AiRep, CategoryPlayerPanelProps, TrackRowProps, { removeAsync }, TRACK, TrackRowActions(), TrackRowActionsProps, AddTrackTagInput (+23 more)
 
 ### Community 17 - "Frontend API Errors & Types"
 Cohesion: 0.01
-Nodes (103): tokenStore, { removeAsync }, TRACK, AddTrackTagInput, MutationContext, bucketTracksKey(), CategoryTagRef, categoryTracksKey() (+95 more)
+Nodes (92): tokenStore, BLOCK, TRACK, ArtistDetailPage(), BucketDetailPage(), BLOCK, TRACK, ANALYTICS_DEFAULTS (+84 more)
 
 ### Community 18 - "Vendor Stubs (Apple/Deezer)"
-Cohesion: 0.08
-Nodes (55): evaluate(), export_gold(), Read-only Spotify matching gold set and its evaluation (offline).  The worker st, Labels: True = a correct match, or truly absent from Spotify; False = wrong, or, render_report(), Spotify gold-set export on real Postgres: stratified by how the match was made,, test_export_samples_each_match_tier_and_the_misses(), _track() (+47 more)
+Cohesion: 0.13
+Nodes (42): main(), _item(), Offline evaluation of the YT Music fuzzy matcher., _raw(), _ref(), test_auto_samples_stand_for_their_population(), test_best_threshold_can_be_capped(), test_best_threshold_takes_lowest_cost_then_higher_threshold() (+34 more)
 
 ### Community 19 - "Backend Error Hierarchy"
 Cohesion: 0.07
-Nodes (26): ArtistEnrichmentRepository, Resolve {artist_id: name} for many ids in chunked set-based queries., Return decoded merged ArtistInfo for a user-facing detail page.          When `c, Admin runs list, sorted by created_at DESC., Per-cell breakdown for a run. Joined with clouder_artists for artist_name., Per-artist enrichment history., Admin artist list with optional status filter.          `status` accepts: `none`, FakeDataAPI (+18 more)
+Nodes (25): ArtistEnrichmentRepository, Resolve {artist_id: name} for many ids in chunked set-based queries., Admin runs list, sorted by created_at DESC., Per-cell breakdown for a run. Joined with clouder_artists for artist_name., Per-artist enrichment history., Admin artist list with optional status filter.          `status` accepts: `none`, FakeDataAPI, _info() (+17 more)
 
 ### Community 20 - "Admin Label API Types"
 Cohesion: 0.25
@@ -760,55 +818,55 @@ Nodes (22): lambda_handler(), _admin_event(), Tests that collector handler dispa
 
 ### Community 21 - "Label Auto-Dispatch Worker"
 Cohesion: 0.06
-Nodes (16): LabelEnrichmentRepository, _normalize_label(), Atomically bump counters and flip to 'completed' once cells_total is reached., Resolve {label_id: name} for many ids in chunked set-based queries., Most common style per label, in one chunked query. Absent => no tracks., User-facing label list with page-based pagination.          Includes a LEFT JOIN, Admin label list with optional status filter.          `status` accepts: `none`,, Admin runs list, sorted by created_at DESC. (+8 more)
+Nodes (14): LabelEnrichmentRepository, _normalize_label(), Atomically bump counters and flip to 'completed' once cells_total is reached., Resolve {label_id: name} for many ids in chunked set-based queries., Most common style per label, in one chunked query. Absent => no tracks., Admin label list with optional status filter.          `status` accepts: `none`,, Admin runs list, sorted by created_at DESC., Per-cell breakdown for a run. Joined with clouder_labels for label_name. (+6 more)
 
 ### Community 22 - "Auth Handler & Settings"
-Cohesion: 0.11
-Nodes (19): FakeDataApi, FakeTxDataApi, UserStylesRepository: per-user style selection reads., FakeDataApi plus a transaction() context manager., Minimal stub: records (sql, params) per call, returns scripted rows., test_count_selection_counts_pref_rows_only(), test_count_selection_ignores_hidden_styles(), test_list_all_keeps_created_at_desc_order() (+11 more)
+Cohesion: 0.12
+Nodes (18): FakeDataApi, FakeTxDataApi, UserStylesRepository: per-user style selection reads., FakeDataApi plus a transaction() context manager., Minimal stub: records (sql, params) per call, returns scripted rows., test_count_selection_counts_pref_rows_only(), test_count_selection_ignores_hidden_styles(), test_list_all_keeps_created_at_desc_order() (+10 more)
 
 ### Community 23 - "Storage & Ingest Schemas"
-Cohesion: 0.10
-Nodes (21): Spotify OAuth client (authorization-code + PKCE, /me, refresh-grant)., Raised when Spotify returns invalid_grant on refresh — user must re-OAuth., SpotifyOAuthClient, SpotifyOAuthError, SpotifyProfile, SpotifyTokenRevokedError, SpotifyTokenSet, FakeOAuth (+13 more)
+Cohesion: 0.08
+Nodes (28): Spotify OAuth client (authorization-code + PKCE, /me, refresh-grant)., Raised when Spotify returns invalid_grant on refresh — user must re-OAuth., SpotifyOAuthClient, SpotifyOAuthError, SpotifyProfile, SpotifyTokenRevokedError, SpotifyTokenSet, _ctx() (+20 more)
 
 ### Community 24 - "Playlists Repository"
 Cohesion: 0.04
-Nodes (65): _auto_ingest_repository(), create_default_sqs_client(), _invoke_auto_ingest(), Collaborators of the collector-API routes.  Route modules call these through the, Asynchronous: replan after a save, or a manual run., _build_auto_repository(), AutoEnrichRepository, auth_check() (+57 more)
+Nodes (60): _auto_ingest_repository(), AutoEnrichConfigIn, PUT body schema for auto-enrichment config., PUT /admin/auto-enrich/artists body.      When `enabled` is False the model/prom, _build_repository(), _default_config(), _extract_user_id(), handle_get_auto_config() (+52 more)
 
 ### Community 25 - "Artist Auto-Dispatch Worker"
-Cohesion: 0.11
-Nodes (4): LabelsListResponse, DemoDb, DemoPlaylist, DemoTrack
+Cohesion: 0.10
+Nodes (7): DemoDb, found(), newId(), NOW(), DemoBlock, DemoPlaylist, Tag
 
 ### Community 26 - "Admin Backlog UI"
-Cohesion: 0.10
-Nodes (31): _function_arn(), plan(), _date(), _iso(), lambda_handler(), plan(), Task Lambda behind the backfill state machine (docs/ops/backfill.md).  Replays s, replay() (+23 more)
+Cohesion: 0.07
+Nodes (41): _function_arn(), plan(), _date(), _iso(), lambda_handler(), plan(), Task Lambda behind the backfill state machine (docs/ops/backfill.md).  Replays s, replay() (+33 more)
 
 ### Community 27 - "Enrichment Aggregator"
-Cohesion: 0.09
-Nodes (11): classify_bucket_type(), Pure helpers for spec-D triage. No DB access here., Pure mirror of the SQL CASE in create_block.      Ordering (first match wins):, validate_block_input(), validate_track_ids(), Pure-Python helpers for spec-D triage (no DB)., Mirrors the SQL CASE; used by repository tests as a fixture., TestBucketConstants (+3 more)
+Cohesion: 0.12
+Nodes (9): Pure helpers for spec-D triage. No DB access here., validate_block_input(), validate_target_for_transfer(), validate_track_ids(), Pure-Python helpers for spec-D triage (no DB)., TestBucketConstants, TestValidateBlockInput, TestValidateTargetForTransfer (+1 more)
 
 ### Community 28 - "Home Dashboard UI"
 Cohesion: 0.25
 Nodes (8): 2026-09-20 — API code shipped before its migration, Detection gap, Fix, Follow-ups, Impact, Root cause, Summary, Timeline (UTC+4)
 
 ### Community 29 - "Provider Protocols"
-Cohesion: 0.10
-Nodes (35): _cell_payload(), enrich_artist_for_run(), End-to-end: derive context, flip status, run vendors, persist cells + merged + c, Shape mirrors the aggregator input so merge_cells works unchanged., _response_from_cell(), run_vendors_parallel(), build_adapters_from_run_config(), _cell_payload() (+27 more)
+Cohesion: 0.11
+Nodes (24): PerplexitySonarAdapter, Perplexity sonar adapter via httpx., _err(), _make_adapter(), _ok(), Helper that mirrors test_enrich_label_for_run_writes_cells_upserts_info_and_incr, _run_enrich_label_for_run_with(), test_build_adapters_forwards_openai_knobs() (+16 more)
 
 ### Community 31 - "Enrichment Orchestrator"
-Cohesion: 0.10
-Nodes (48): UpsertVendorTokenCmd, get_auth_settings(), resolve_oauth_client_credentials(), resolve_ytmusic_oauth_credentials(), issue_refresh_token(), _authorizer_context(), _build_auth_repository(), _build_kms_envelope() (+40 more)
+Cohesion: 0.11
+Nodes (44): UpsertVendorTokenCmd, AuthSettings, get_auth_settings(), _parse_csv(), Auth Lambda settings + secret resolution., resolve_jwt_signing_key(), resolve_oauth_client_credentials(), resolve_ytmusic_oauth_credentials() (+36 more)
 
 ### Community 32 - "Community 32"
 Cohesion: 0.12
 Nodes (16): API, Backend, Data model, Decisions, Edge cases, Frontend, `GET /styles` — now personal, `GET /styles?scope=all` — the catalog (+8 more)
 
 ### Community 34 - "Community 34"
-Cohesion: 0.09
-Nodes (50): CollectRequest, compute_iso_week_date_range(), EntityType, normalize_text(), NormalizedAlbum, NormalizedArtist, NormalizedLabel, NormalizedStyle (+42 more)
+Cohesion: 0.04
+Nodes (81): Canonicalizer, _chunks(), _comparable(), _log_phase(), _payload_hash(), Canonicalization workflow for Beatport entities.  Identities are resolved set-ba, Map external ids to clouder ids in two Data API calls, race-safe.          Claim, Values to write (None keeps the column) and the fields that change.      A fresh (+73 more)
 
 ### Community 35 - "Community 35"
-Cohesion: 0.10
-Nodes (16): _build_artist_repository(), _build_auto_repository(), _build_data_api(), _build_sqs_client(), _dispatch_artists(), _queue_url(), Best-effort auto-enrichment dispatch for artists from curation actions.  Mirror, AutoEnrichRepository (+8 more)
+Cohesion: 0.05
+Nodes (36): EntityPlayerPanelProps, EntityTrackList(), EntityTrackListProps, ArtistSimilar(), EntityList(), EntitySource, EntityTracksSection(), TracksSectionProps (+28 more)
 
 ### Community 36 - "Community 36"
 Cohesion: 0.13
@@ -823,16 +881,16 @@ Cohesion: 0.19
 Nodes (17): test_empty_query_returns_false(), test_negative_different_track_same_artist(), test_negative_unrelated(), test_noise_in_title_still_matches(), test_original_mix_track_matches_clean_video(), test_original_mix_track_rejects_remix_video(), test_positive_clean_title(), test_positive_second_artist_format() (+9 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.12
-Nodes (25): _buckets(), _finish_all(), _ok(), Audio analysis state on real PostgreSQL: claims with leases, results, status, re, u1 with category cat; an open block ob (NEW, DISCARD, STAGING of cat) and a fina, repo(), _seed_triage(), _status() (+17 more)
+Cohesion: 0.10
+Nodes (37): _buckets(), _finish_all(), _InTransaction, _leased(), _ok(), Audio analysis state on real PostgreSQL: claims with leases, results, status, re, A Data API client whose statements stay uncommitted in one transaction., The gateway gave up on the first claim (a cold Aurora) while it still ran: the r (+29 more)
 
 ### Community 40 - "Community 40"
-Cohesion: 0.11
-Nodes (30): _database_url(), run_migrations_offline(), run_migrations_online(), Base, ClouderAlbum, ClouderArtist, ClouderLabel, ClouderStyle (+22 more)
+Cohesion: 0.10
+Nodes (35): _database_url(), run_migrations_offline(), run_migrations_online(), AudioFeature, AudioWaveform, Base, ClouderAlbum, ClouderArtist (+27 more)
 
 ### Community 41 - "Community 41"
-Cohesion: 0.29
-Nodes (9): FakeDataAPI, test_artist_ids_for_track_returns_all_roles(), test_artist_ids_for_triage_block_all_roles(), test_attach_run_single_update_for_many_ids(), test_claim_artists_empty_returns_empty_no_query(), test_claim_artists_skips_when_info_exists(), test_claim_artists_uses_two_statements_regardless_of_count(), test_get_config_uses_auto_enrich_config_table() (+1 more)
+Cohesion: 0.12
+Nodes (13): AutoEnrichRepository, Atomically claim artists eligible for an auto-search.          Two set-based sta, Stamp last_run_id on the given state rows.          Intended to be called with t, Worker touch: flip a queued auto-state row to completed/failed.          No-op f, FakeDataAPI, test_artist_ids_for_track_returns_all_roles(), test_artist_ids_for_triage_block_all_roles(), test_attach_run_single_update_for_many_ids() (+5 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.11
@@ -844,23 +902,23 @@ Nodes (27): clipOf(), ArtistProfile, buildArtistProfile(), COUNTRIES, LABEL_PROF
 
 ### Community 44 - "Community 44"
 Cohesion: 0.09
-Nodes (45): Return [{videoId, itemId}] in playlist order. videoId is used to         diff ag, Set/replace a custom playlist cover. Tries playlistImages.insert         (POST);, Build the multipart/related body and send it with the given HTTP         method, Transient failures worth a retry. A 409 with a transient (or absent)         rea, Pull (human message, machine reason) from a Google API error body.         ``rea, Mirrors the YtmusicPublishService client contract using Data API v3.      ``get_, YoutubeDataApiClient, _client() (+37 more)
+Nodes (46): Return [{videoId, itemId}] in playlist order. videoId is used to         diff ag, Set/replace a custom playlist cover. Tries playlistImages.insert         (POST);, Build the multipart/related body and send it with the given HTTP         method, Transient failures worth a retry. A 409 with a transient (or absent)         rea, Pull (human message, machine reason) from a Google API error body.         ``rea, Mirrors the YtmusicPublishService client contract using Data API v3.      ``get_, YoutubeDataApiClient, _client() (+38 more)
 
 ### Community 45 - "Community 45"
 Cohesion: 0.05
 Nodes (43): [0.1.0] — 2026-03-14, [1.0.0] — 2026-05-31, [1.1.0] — 2026-07-02, [2.0.0] — 2026-10-08, [2.1.0] — 2026-10-11, [2.2.0] — 2026-10-11, [2.3.0] — 2026-10-11, Build and CI (+35 more)
 
 ### Community 46 - "Community 46"
-Cohesion: 0.19
-Nodes (12): create_default_categories_repository(), _categories_factory(), _comments_factory(), _playlists_factory(), Repository and vendor-client factories for the curation routes.  Route modules c, _tags_factory(), _triage_factory(), create_default_playlists_repository() (+4 more)
+Cohesion: 0.11
+Nodes (20): create_default_categories_repository(), _categories_factory(), _playlists_factory(), Repository and vendor-client factories for the curation routes.  Route modules c, _tags_factory(), _triage_factory(), create_default_playlists_repository(), create_default_tags_repository() (+12 more)
 
 ### Community 47 - "Community 47"
 Cohesion: 0.09
-Nodes (39): ReviewRow, YtmusicStatus, Move only out-of-place items so YouTube order matches desired_vids.         Sele, YtmusicPublishService, Unit tests for curation_handler helpers (enqueue wiring etc.)., test_add_playlist_tracks_enqueues_ytmusic(), _candidate(), _event() (+31 more)
+Nodes (44): ReviewRow, YtmusicStatus, YtmusicPublishService, Unit tests for curation_handler helpers (enqueue wiring etc.)., test_add_playlist_tracks_enqueues_ytmusic(), _candidate(), _event(), Repo (+36 more)
 
 ### Community 48 - "Community 48"
 Cohesion: 0.15
-Nodes (5): found(), newId(), NOW(), DemoBlock, DemoCategory
+Nodes (7): CategoriesList(), CategoriesListProps, CategoryRow(), CategoryRowProps, DemoCategory, Category, cat
 
 ### Community 49 - "Community 49"
 Cohesion: 0.09
@@ -872,7 +930,7 @@ Nodes (55): _make(), _now(), Same track_id twice with different source_triage_bl
 
 ### Community 51 - "Community 51"
 Cohesion: 0.04
-Nodes (54): ActiveBlocksList(), ActiveBlocksListProps, CountersGrid(), CountersGridProps, CurateSetupPage(), CurateSetupPageProps, CurateSkeleton(), HomeSkeleton() (+46 more)
+Nodes (43): RunsListResponse, RunSummary, ActiveBlocksList(), ActiveBlocksListProps, CountersGrid(), CountersGridProps, GHOST_STATS, Ghost() (+35 more)
 
 ### Community 52 - "Community 52"
 Cohesion: 0.13
@@ -880,15 +938,15 @@ Nodes (14): Deployment (manual, after review), File Structure, Global Constraint
 
 ### Community 53 - "Community 53"
 Cohesion: 0.12
-Nodes (18): export_catalog(), _ndjson(), Daily Aurora catalog snapshot to the analytics lake (bronze/catalog_export/).  R, _sql(), FakeS3, _fill(), The keyset export SQL on real PostgreSQL: every row once, composite keys include, test_every_row_exported_once_with_small_pages() (+10 more)
+Nodes (17): export_catalog(), _ndjson(), _sql(), FakeS3, _fill(), The keyset export SQL on real PostgreSQL: every row once, composite keys include, test_every_row_exported_once_with_small_pages(), _empty_tables() (+9 more)
 
 ### Community 54 - "Community 54"
-Cohesion: 0.06
-Nodes (39): test_batch_conservative_update_keeps_existing_values_on_null(), AnalysisMixin, Audio analysis state: leases for the external analyzer, its results, status, req, What the collector API reads (lists, coverage, funnel, users) and the admin styl, as_utc_datetime(), Shared base and time helpers of the repository mixins., Every mixin talks to Aurora only through this client., A timestamp from the Data API ('YYYY-MM-DD HH:MM:SS[.fff]', UTC) or the     driv (+31 more)
+Cohesion: 0.04
+Nodes (49): test_batch_conservative_update_keeps_existing_values_on_null(), What the collector API reads (lists, coverage, funnel, users) and the admin styl, AudioFeaturesMixin, _mark_ok(), Per-video audio artifacts: which videos have a light-1 profile in S3 or a wavefo, {duration_ms, data} of the track's current video, or None: no waveform yet, or, Marks every track whose matched video is one of :items' videos `<analyzer> ok`., video_id -> (version, audio_sha256) of the stored profiles among *video_ids*. (+41 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.05
-Nodes (57): Any, _handle_analytics_funnel(), Personal: own data for any signed-in user; admins may pass ?user_id., _parse_json_col(), AnalyticsError, _check_dates(), _client(), _correlation_id() (+49 more)
+Cohesion: 0.03
+Nodes (88): Any, create_default_sqs_client(), _handle_analytics_funnel(), Personal: own data for any signed-in user; admins may pass ?user_id., _parse_json_col(), AnalyticsError, _check_dates(), _client() (+80 more)
 
 ### Community 56 - "Community 56"
 Cohesion: 0.32
@@ -896,7 +954,7 @@ Nodes (11): _ctx(), _event(), FakeRepo, Integration tests for GET /v1/analytics/
 
 ### Community 57 - "Community 57"
 Cohesion: 0.11
-Nodes (12): PlanningState, Ctx, FakeRepo, _resuming_once(), test_a_rejected_token_stops_the_run_without_blaming_the_pairs(), test_failed_period_is_recorded_and_the_run_continues(), test_handler_waits_for_a_paused_aurora(), test_login_failure_is_reported_and_releases_the_lease() (+4 more)
+Nodes (11): PlanningState, Ctx, FakeRepo, test_a_rejected_token_stops_the_run_without_blaming_the_pairs(), test_a_resume_mid_run_is_waited_out(), test_failed_period_is_recorded_and_the_run_continues(), test_login_failure_is_reported_and_releases_the_lease(), test_plan_writes_planned_runs_and_schedules() (+3 more)
 
 ### Community 58 - "Community 58"
 Cohesion: 0.24
@@ -904,67 +962,67 @@ Nodes (13): GET /styles — personal list, catalog scope, fallbacks., test_get_s
 
 ### Community 59 - "Community 59"
 Cohesion: 0.10
-Nodes (38): CommentsRepository, Track ids promoted into the user's categories by finalizing this block., Insert/refresh a pending collection. Returns the collection id, or         None, _coll_row(), _comment_row(), FakeDataAPI, Returns canned rows by SQL substring; records calls; fakes a transaction., DELETE, batch INSERT, and UPDATE must all run under the same transaction. (+30 more)
+Nodes (38): CommentsRepository, Track ids promoted into the user's categories by finalizing this block, plus the, Insert/refresh a pending collection. Returns the collection id, or         None, _coll_row(), _comment_row(), FakeDataAPI, Returns canned rows by SQL substring; records calls; fakes a transaction., DELETE, batch INSERT, and UPDATE must all run under the same transaction. (+30 more)
 
 ### Community 60 - "Community 60"
-Cohesion: 0.08
-Nodes (16): try_dispatch_artists_for_triage_block(), lambda_handler(), SQS worker: run triage-block auto-enrichment fan-out off the request path.  Each, Structured logging helpers with sensitive data redaction., redact_sensitive_data(), _sanitize_event(), _sanitize_fields(), Best-effort fan-out of comment-collection jobs for a finalized triage block.  Ru (+8 more)
+Cohesion: 0.05
+Nodes (42): _build_artist_repository(), _build_auto_repository(), _build_data_api(), _build_sqs_client(), _dispatch_artists(), _queue_url(), Best-effort auto-enrichment dispatch for artists from curation actions.  Mirror, _safe() (+34 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.05
-Nodes (55): FinalizeResult, MoveResult, Aurora Data API repository for spec-D triage., TransferResult, TriageBlockRow, TriageBlockSummaryRow, TriageBucketRow, TriageRepository (+47 more)
+Cohesion: 0.09
+Nodes (49): TriageRepository, _api_with_responses(), _block(), _create_block_responses(), _list(), Unit tests for TriageRepository (mocked Data API)., Spot-check the classify INSERT-FROM-SELECT statement., Spot-check the disliked-label branch and old_offset_weeks calculation. (+41 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.13
-Nodes (9): buffer, chunkEvents(), flush(), seen, SESSION_ID, shownAt, TelemetryEnvelope, TelemetryProps (+1 more)
+Cohesion: 0.05
+Nodes (37): mutateAsync, track, CurateSkeleton(), BUCKETS, setup(), useCurateHotkeys(), clearLastCurateLocation(), CurateLocation (+29 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.27
 Nodes (15): _ctx(), _event(), FakeRepo, FakeSqs, _install(), Integration tests for POST /admin/spotify/retry-not-found., reset_caches(), test_retry_db_not_configured_503() (+7 more)
 
 ### Community 64 - "Community 64"
-Cohesion: 0.07
-Nodes (38): choose_periods(), due_week(), Which (style, Saturday-week) pairs an auto-ingest run takes (docs/data/auto-inge, The latest Saturday-week whose Friday is at least GRACE_DAYS before today., The due week, then older weeks while they start on or after the floor., weeks_back(), first_saturday(), _last_saturday_on_or_before() (+30 more)
+Cohesion: 0.05
+Nodes (46): choose_periods(), due_week(), Which (style, Saturday-week) pairs an auto-ingest run takes (docs/data/auto-inge, The latest Saturday-week whose Friday is at least GRACE_DAYS before today., The due week, then older weeks while they start on or after the floor., weeks_back(), first_saturday(), _last_saturday_on_or_before() (+38 more)
 
 ### Community 65 - "Community 65"
 Cohesion: 0.03
-Nodes (96): AddTracksModal(), AddTracksModalProps, mutateAsync, ArtistOverviewTab(), ArtistStylesTab(), BucketPlayerPanel(), BucketTracksList(), CategoryPlayerPanel() (+88 more)
+Nodes (100): AddToPlaylistSubmenu(), AddToPlaylistSubmenuProps, AnalysisMeta(), DOT, Tone, ArtistsPanel(), PanelArtist, Props (+92 more)
 
 ### Community 66 - "Community 66"
 Cohesion: 0.14
 Nodes (45): _event(), spec-D will reuse add_tracks_bulk inside its triage finalize TX., _read(), test_add_track_200_already_present(), test_add_track_201(), test_add_track_404_track_missing(), test_create_category_201(), test_create_category_404_style() (+37 more)
 
 ### Community 67 - "Community 67"
-Cohesion: 0.15
-Nodes (13): CoverageMatrix(), Props, Props, StyleVisibilityPopover(), CoveragePayload, SpotifyWeekStats, useCoverage(), YoutubeWeekStats (+5 more)
+Cohesion: 0.05
+Nodes (46): CellDetailDrawer(), Props, CoverageMatrix(), Props, Row(), COLORS, CoverageMatrixCell, Props (+38 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.21
-Nodes (13): _call(), FakeRepo, _item(), /v1/analysis/* (service token) and /admin/analysis/* (admin) through the collect, reset_caches(), test_admin_requeue(), test_admin_routes_need_an_admin(), test_admin_status() (+5 more)
+Cohesion: 0.17
+Nodes (18): _call(), FakeRepo, _item(), /v1/analysis/* (service token) and /admin/analysis/* (admin) through the collect, The client's id survives its retries: the repository makes a retried claim idemp, reset_caches(), test_admin_requeue(), test_admin_routes_need_an_admin() (+10 more)
 
 ### Community 69 - "Community 69"
-Cohesion: 0.08
-Nodes (31): _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic(), _merge_narrative(), _rank_list_round_robin(), Multi-vendor consensus aggregator for ArtistInfo cells.  The single public entry (+23 more)
+Cohesion: 0.07
+Nodes (37): _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic(), _merge_narrative(), _rank_list_round_robin(), Multi-vendor consensus aggregator for ArtistInfo cells.  The single public entry (+29 more)
 
 ### Community 70 - "Community 70"
 Cohesion: 0.11
-Nodes (15): delete_covers(), purge_lake(), Delete one user and everything they own, in one Aurora transaction.  The owned t, Delete every version (and delete marker) of the user's playlist covers., Tombstone the user, then delete their rows from the Iceberg tables., Undoing a category removal on real PostgreSQL puts the row back in place., test_restore_puts_the_row_back_in_place(), FakeAthena (+7 more)
+Nodes (22): delete_covers(), delete_models(), _delete_versions(), purge_lake(), Delete one user and everything they own, in one Aurora transaction.  The owned t, Delete every version (and delete marker) of the user's playlist covers., Delete every version (and delete marker) of the user's triage models (the featur, Tombstone the user, then delete their rows from the Iceberg tables. (+14 more)
 
 ### Community 71 - "Community 71"
-Cohesion: 0.17
-Nodes (21): AccessClaims, _decode(), InvalidTokenError, issue_access_token(), HS256 JWT issue / verify helpers for spec-A access and refresh tokens., RefreshClaims, verify_access_token(), verify_refresh_token() (+13 more)
+Cohesion: 0.10
+Nodes (34): Hex SHA-256 of the analyzer's service token, or None when not configured.      T, resolve_analysis_token_sha256(), AccessClaims, _decode(), InvalidTokenError, issue_access_token(), issue_refresh_token(), HS256 JWT issue / verify helpers for spec-A access and refresh tokens. (+26 more)
 
 ### Community 72 - "Community 72"
 Cohesion: 0.11
-Nodes (31): _ok_vendor_response(), Regression: Data API returns JSONB columns as JSON-encoded strings.     The repo, Regression: Data API returns merged/provenance as JSON-encoded strings     and a, User-facing endpoint must decode the merged JSONB and strip admin fields., _repo_with_fake(), test_create_run_accepts_source_auto(), test_create_run_defaults_source_manual(), test_create_run_inserts_with_correct_cells_total() (+23 more)
+Nodes (32): _ok_vendor_response(), Regression: Data API returns JSONB columns as JSON-encoded strings.     The repo, Regression: Data API returns merged/provenance as JSON-encoded strings     and a, User-facing endpoint must decode the merged JSONB and strip admin fields., _repo_with_fake(), test_create_run_accepts_source_auto(), test_create_run_defaults_source_manual(), test_create_run_inserts_with_correct_cells_total() (+24 more)
 
 ### Community 73 - "Community 73"
-Cohesion: 0.05
-Nodes (65): _first_query_artist(), _isrc_neighbours(), _match_tier(), _normalize_title_for_match(), Pick the first artist for Spotify's `artist:` search operator.      Spotify's ar, Lowercase + strip common suffixes (Radio Edit / Extended Mix / feat. X /     Rem, Classify a candidate against per-component fuzzy gates.      Returns:         's, _make_client() (+57 more)
+Cohesion: 0.09
+Nodes (41): _normalize_title_for_match(), Lowercase + strip common suffixes (Radio Edit / Extended Mix / feat. X /     Rem, _make_client(), Tests for Spotify metadata-fallback scoring + accept gate., Query string must use first artist with country tag stripped, not full list., Same track / different master: title 1.0 + artist 1.0, duration 75s out → relaxe, If both strict and relaxed candidates exist, strict wins., Spotify's 'Fealty - Radio Edit' should match BP's 'Fealty' after normalization. (+33 more)
 
 ### Community 74 - "Community 74"
-Cohesion: 0.08
-Nodes (22): LibraryQuery, API_PREFIXES, Ctx, DemoRoute, demoRoutes(), Method, COVERAGE_STYLES, REVIEW_TRACKS (+14 more)
+Cohesion: 0.13
+Nodes (17): API_PREFIXES, Ctx, DemoRoute, demoRoutes(), Method, COVERAGE_STYLES, NO_MODEL, REVIEW_TRACKS (+9 more)
 
 ### Community 75 - "Community 75"
 Cohesion: 0.17
@@ -979,28 +1037,28 @@ Cohesion: 0.11
 Nodes (30): Stratified sample of the open YT Music review queue, by the top candidate's scor, _review(), test_band_sample_buckets_open_reviews_by_top_score(), test_band_sample_caps_each_band(), _track(), Gold-set extraction against a real Postgres., The export must rebuild exactly the input the vendor-match worker scored., _seed() (+22 more)
 
 ### Community 78 - "Community 78"
-Cohesion: 0.02
-Nodes (99): ArtistsListResponse, BacklogLabel, BacklogResponse, RunsListResponse, getAuthSnapshot(), bootstrapPromise(), completeBootstrap(), promise (+91 more)
+Cohesion: 0.07
+Nodes (35): BacklogResponse, BacklogLabel, BacklogResponse, MyStylesSection(), PageHeader(), PageHeaderProps, SelectedStyleRow(), SelectedStyleRowProps (+27 more)
 
 ### Community 79 - "Community 79"
 Cohesion: 0.20
 Nodes (9): Analytics v2 — Rollup Runner + Serving Implementation Plan (Plan 3 of 4), File Structure, Key mechanics, Self-Review, Task 1: Extend `sessions_sql` with `ts_start` / `ts_end` + ordered column lists, Task 2: The scheduled rollup runner, Task 3: Rewrite the serving handler for the per-user daily dashboard, Task 4: Route registration (openapi) + infra (routes, rollup Lambda, schedule) (+1 more)
 
 ### Community 80 - "Community 80"
-Cohesion: 0.08
-Nodes (34): repo(), _identity(), Set-based repository SQL against a real Postgres., test_claim_keeps_the_existing_winner(), test_claims_are_invisible_outside_their_transaction_until_commit(), test_find_identities_resolves_more_than_one_chunk(), Decimal, UpsertVendorMatchCmd (+26 more)
+Cohesion: 0.17
+Nodes (17): repo(), _base_message(), _clear_cache(), _event(), FakeLookup, FakeRepo, vendor_match_handler unit tests (Plan 4 Task 7)., _spotify_ref() (+9 more)
 
 ### Community 81 - "Community 81"
 Cohesion: 0.05
 Nodes (44): 10. Acceptance Criteria, 11. References, 1. Context and Goal, 2. Scope, 3. Architectural Decisions, 4.1 `categories`, 4.2 `category_tracks`, 4.3 Rationale notes (+36 more)
 
 ### Community 82 - "Community 82"
-Cohesion: 0.16
-Nodes (13): AutoEnrichConfigBody, AutoEnrichConfigResponse, AutoEnrichConfigBody, AutoEnrichConfigResponse, useArtistAutoEnrichConfig(), useAutoEnrichConfig(), useSaveArtistAutoEnrichConfig(), useSaveAutoEnrichConfig() (+5 more)
+Cohesion: 0.07
+Nodes (31): ArtistSummary, LabelSummary, AiRepBadge(), ArtistsTable(), Props, EmptyState(), EmptyStateProps, EntityTabs() (+23 more)
 
 ### Community 83 - "Community 83"
-Cohesion: 0.07
-Nodes (48): _repo(), test_attach_run_updates_last_run_id(), test_claim_empty_input_is_noop(), test_claim_inserts_brand_new_label(), test_claim_reclaims_stale_queued_via_update(), test_claim_retries_failed_label_via_update(), test_claim_skips_when_neither_update_nor_insert_match(), test_get_config_parses_jsonb_strings() (+40 more)
+Cohesion: 0.11
+Nodes (34): context(), _event(), _fake_block_row(), _fake_bucket_track_row(), _fake_summary_row(), Unit tests for `collector.curation_handler` (spec-D triage routes).  The spec-C, Pad a short tag to a 36-char UUID-shaped string for schema validation., _read() (+26 more)
 
 ### Community 84 - "Community 84"
 Cohesion: 0.05
@@ -1008,19 +1066,19 @@ Nodes (42): After this lands, `apiClient` (`src/api/client.ts`), `ApiError` (`sr
 
 ### Community 85 - "Community 85"
 Cohesion: 0.07
-Nodes (56): test_fold(), test_other_scripts_stay_as_they_are(), _candidate(), _clear_cache(), Fuzzy scorer tests (Plan 4 Task 4)., _s(), test_a_candidate_names_the_track_only_with_our_artist_and_a_like_title(), test_a_candidate_without_credits_cannot_be_judged() (+48 more)
+Nodes (59): test_fold(), test_other_scripts_stay_as_they_are(), _candidate(), _clear_cache(), Fuzzy scorer tests (Plan 4 Task 4)., _s(), test_a_candidate_names_the_track_only_with_our_artist_and_a_like_title(), test_a_candidate_without_credits_cannot_be_judged() (+51 more)
 
 ### Community 86 - "Community 86"
 Cohesion: 0.19
 Nodes (18): aggregate_costs(), aggregate_usage(), _bucket_month(), default_since(), fetch_costs(), fetch_usage(), _get(), main() (+10 more)
 
 ### Community 87 - "Community 87"
-Cohesion: 0.22
-Nodes (12): MatchInput, Metadata for tracks not yet matched to `vendor`, ready to enqueue., FakeSqs, _inp(), test_enqueue_no_queue_url_is_noop(), test_enqueue_sends_one_message_per_input(), test_enqueue_skips_invalid_input(), test_enqueue_swallows_sqs_errors() (+4 more)
+Cohesion: 0.16
+Nodes (16): MatchInput, Metadata for tracks not yet matched to `vendor`, ready to enqueue., _find_artistless(), main(), One-off: backfill artists for Spotify-imported tracks missing them, then re-enqu, _upsert_artist(), FakeSqs, _inp() (+8 more)
 
 ### Community 88 - "Community 88"
 Cohesion: 0.02
-Nodes (90): call(), CallOptions, ensureOk(), PlayArgs, SeekArgs, spotifyApi, TransferArgs, Action (+82 more)
+Nodes (129): refreshSession(), call(), CallOptions, ensureOk(), PlayArgs, SeekArgs, spotifyApi, TransferArgs (+121 more)
 
 ### Community 89 - "Community 89"
 Cohesion: 0.05
@@ -1031,8 +1089,8 @@ Cohesion: 0.05
 Nodes (39): 10. i18n Keys, 11.1 Unit (Vitest + Testing Library), 11.2 Integration (Vitest + MSW), 11.3 No E2E, 11.4 Coverage, 11. Testing, 12. Delivery, 13.1 Edge cases worth a comment (+31 more)
 
 ### Community 91 - "Community 91"
-Cohesion: 0.22
-Nodes (11): _call(), _ctx(), _event(), FakeRepo, FakeSqs, GET /admin/youtube/search-status: is the YouTube search running, what it found., reset_caches(), test_admin_only() (+3 more)
+Cohesion: 0.05
+Nodes (23): HomePage(), PlaylistDetailPage(), SimilarLink(), ClouderTheme, magenta, MantineThemeOther, neutral, { apiMock } (+15 more)
 
 ### Community 92 - "Community 92"
 Cohesion: 0.05
@@ -1051,8 +1109,8 @@ Cohesion: 0.09
 Nodes (22): Also, Analytics v2 — per-user daily dashboard, raw envelope redesign, beatport→clouder rename, Build order (increments), Event → activity stream, `fact_session` — one row per session (drill-down + percentile source), Genuine-Beatport code (keep `beatport`, do NOT rename), Handler changes (`telemetry_handler.py` / `telemetry_schemas.py`), Instrumentation add — `removed_from_category` (+14 more)
 
 ### Community 96 - "Community 96"
-Cohesion: 0.18
-Nodes (12): MyStylesSection(), SelectedStyleRow(), SelectedStyleRowProps, SelectedStyleRowView(), ViewProps, allStylesKey, CatalogStyle, PaginatedCatalogStyles (+4 more)
+Cohesion: 0.09
+Nodes (33): Reads the user's Spotify identity from the users table.      Used by PlaylistsPu, _UserRepoLike, UserSpotifyIdReader, apply_ops(), InsertOp, _is_free(), _move(), MoveOp (+25 more)
 
 ### Community 97 - "Community 97"
 Cohesion: 0.24
@@ -1079,8 +1137,8 @@ Cohesion: 0.67
 Nodes (3): PromptConfig, Prompt configuration and rendering helpers., render_user()
 
 ### Community 106 - "Community 106"
-Cohesion: 0.15
-Nodes (16): Retry decorator for RDS Data API client methods.      Retries only on transient, Retry decorator for RDS Data API calls where the operation must     not be re-ex, _retry(), retry_data_api(), retry_data_api_pre_execution(), F, Tests for Data API retry wrapper., commit/rollback should not retry on post-execution codes. (+8 more)
+Cohesion: 0.16
+Nodes (18): Retry wrapper for RDS Data API transient errors.  Aurora Serverless v2 with min_, Retry decorator for RDS Data API client methods.      Retries only on transient, Retry decorator for RDS Data API calls where the operation must     not be re-ex, _retry(), retry_data_api(), retry_data_api_pre_execution(), F, Op (+10 more)
 
 ### Community 124 - "Community 124"
 Cohesion: 0.40
@@ -1115,16 +1173,16 @@ Cohesion: 0.18
 Nodes (16): _call(), _event(), FakeCommentsRepo, FakePlaylistsRepo, Unit tests for GET /playlists/{id}/comments handler., Missing 'id' path parameter must raise ValidationError (→ 422 via the router)., If _comments_factory() returns None, respond 503 db_not_configured., For platform != 'youtube', video_url should be None even when collected. (+8 more)
 
 ### Community 133 - "Community 133"
-Cohesion: 0.06
-Nodes (14): MatchFailedError, Worker-internal non-fatal: trigger review queue routing. Not an AppError., ServiceRequiredError, UserTokenMissingError, VendorAuthError, VendorQuotaError, VendorUnavailableError, Vendor error class tests (Plan 4 Task 2). (+6 more)
+Cohesion: 0.07
+Nodes (11): CsrfStateMismatchError, PremiumRequiredError, RefreshReplayDetectedError, test_admin_required_is_403(), test_cannot_revoke_current_is_400(), test_csrf_state_mismatch_is_400(), test_oauth_exchange_failed_is_502(), test_premium_required_error_shape() (+3 more)
 
 ### Community 134 - "Community 134"
 Cohesion: 0.06
 Nodes (34): 10. Implementation Order, 11. Open Questions / Follow-ups, 1. Context and Goal, 2. Scope, 3. Architecture Overview, 4.1 Protocols, 4.2 Registry, 4.3 Directory layout (+26 more)
 
 ### Community 135 - "Community 135"
-Cohesion: 0.05
-Nodes (40): Adding a route, Demo on sample data, How it works, Playback, Publishing, Admin gating, Feature-folder convention, Frontend Features Reference (+32 more)
+Cohesion: 0.04
+Nodes (44): Adding a route, Demo on sample data, How it works, Playback, Publishing, Admin gating, Feature-folder convention, Frontend Features Reference (+36 more)
 
 ### Community 136 - "Community 136"
 Cohesion: 0.06
@@ -1151,16 +1209,16 @@ Cohesion: 0.06
 Nodes (31): Acceptance Criteria, ADR Set, Audience Map, CLAUDE.md Design, Distribution principle, Documentation Overhaul Design, Files preserved without change, Files removed (+23 more)
 
 ### Community 142 - "Community 142"
-Cohesion: 0.12
-Nodes (48): _require_admin(), _build_repository(), _build_sqs_client(), _extract_user_id(), handle_get_artist(), handle_get_artist_history(), handle_get_artist_user(), handle_get_artists_list() (+40 more)
+Cohesion: 0.08
+Nodes (62): _extract_correlation_id(), _extract_route_key(), _require_admin(), _handle_get_styles(), _handle_list(), _handle_put_my_styles(), Catalog reads: track and album lists, styles, the curation funnel., RunSpec (+54 more)
 
 ### Community 143 - "Community 143"
 Cohesion: 0.07
-Nodes (30): Admin gate, Alembic invocation, API Lambda (`collector.handler`), Auth Handler, Auth modes, Canonicalization Worker (`collector.worker_handler`), Deadline-aware execution, Error response shape (+22 more)
+Nodes (30): Admin gate, Alembic invocation, API Lambda (`collector.handler`), Auth Handler, Canonicalization Worker (`collector.worker_handler`), Deadline-aware execution, Error response shape, `GET /runs/{run_id}` (+22 more)
 
 ### Community 144 - "Community 144"
-Cohesion: 0.07
-Nodes (41): One run at a time (the account's Lambda quota rules out reserved concurrency)., Auto-ingest settings, lease, attempts and planning state on a real Postgres., _run(), _style(), test_a_completed_run_clears_a_stuck_pair(), test_an_ingest_still_pending_is_not_a_failure(), test_an_ingest_whose_canonicalization_failed_counts_as_a_failed_attempt(), test_lease_is_exclusive_until_it_expires() (+33 more)
+Cohesion: 0.08
+Nodes (39): One run at a time (the account's Lambda quota rules out reserved concurrency)., Auto-ingest settings, lease, attempts and planning state on a real Postgres., _run(), _style(), test_a_completed_run_clears_a_stuck_pair(), test_an_ingest_still_pending_is_not_a_failure(), test_an_ingest_whose_canonicalization_failed_counts_as_a_failed_attempt(), test_lease_is_exclusive_until_it_expires() (+31 more)
 
 ### Community 145 - "Community 145"
 Cohesion: 0.06
@@ -1187,12 +1245,12 @@ Cohesion: 0.18
 Nodes (16): _connect(), _one(), The agent's read-only role: reads the catalog, never secrets, never writes., test_migration_asks_for_the_script_where_roles_cannot_be_created(), test_no_sensitive_column_is_readable(), test_reads_the_catalog(), test_script_makes_the_login_read_only(), test_script_works_without_superuser() (+8 more)
 
 ### Community 151 - "Community 151"
-Cohesion: 0.09
-Nodes (26): _album_release_sort_key(), Extract a sortable release date string from a Spotify track.      Spotify releas, Generate sibling ISRCs by varying the last digit ±1, ±2.      Beatport sometimes, _auth_response(), _empty_search_response(), FakeResponse, _make_client(), Tests for SpotifyClient: auth, search, retry, rate limiting. (+18 more)
+Cohesion: 0.10
+Nodes (22): _auth_response(), _empty_search_response(), FakeResponse, _make_client(), Tests for SpotifyClient: auth, search, retry, rate limiting., Second call should reuse the cached token, not re-authenticate., When multiple tracks match the same ISRC, return the earliest by release date., Tracks with year-only dates should still sort correctly. (+14 more)
 
 ### Community 152 - "Community 152"
-Cohesion: 0.21
-Nodes (14): _checked(), _export(), export_aurora(), export_events(), list_covers(), Everything CLOUDER holds about one user, for an access or portability request., Names for the catalog ids the user's rows point at, so the export is readable., The user's rows in clouder_silver.events, oldest first. (+6 more)
+Cohesion: 0.19
+Nodes (15): _checked(), The id as stored: auth mints `uuid4().hex`, and covers, models and telemetry car, _export(), export_aurora(), export_events(), list_covers(), Everything CLOUDER holds about one user, for an access or portability request., Names for the catalog ids the user's rows point at, so the export is readable. (+7 more)
 
 ### Community 153 - "Community 153"
 Cohesion: 0.15
@@ -1223,28 +1281,28 @@ Cohesion: 0.17
 Nodes (20): CommentPlatformDisabledError, _event(), FakeProvider, FakeRepo, _MetaRepo, _msg(), _patch(), No-seed provider: resolve_alternate_videos returns ids; collect scripted by id. (+12 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.08
-Nodes (26): SpotifySearchResult, EnrichResult, SpotifyEnricher, SpotifyLookup — LookupProvider adapter over SpotifyClient., Thin adapter — delegates batch ISRC search to SpotifyClient.      The underlying, SpotifyLookup, _track_to_ref(), test_enrich_result_required_fields() (+18 more)
+Cohesion: 0.07
+Nodes (27): SpotifySearchResult, EnrichResult, SpotifyEnricher — wraps SpotifyLookup to expose release_type as EnrichResult.  C, SpotifyEnricher, SpotifyLookup — LookupProvider adapter over SpotifyClient., Thin adapter — delegates batch ISRC search to SpotifyClient.      The underlying, SpotifyLookup, _track_to_ref() (+19 more)
 
 ### Community 161 - "Community 161"
 Cohesion: 0.08
-Nodes (29): InvalidSpotifyRefError, normalize_playlist_name(), parse_spotify_playlist_ref(), parse_spotify_ref(), Pure helpers for playlists (spec 2026-05-11): validation, normalization, Spotify, Lowercase + trim + collapse internal whitespace., Return the 22-char Spotify track ID or raise InvalidSpotifyRefError.      Accept, Return the 22-char Spotify playlist ID or raise InvalidSpotifyRefError.      Acc (+21 more)
+Nodes (27): normalize_playlist_name(), parse_spotify_playlist_ref(), parse_spotify_ref(), Lowercase + trim + collapse internal whitespace., Return the 22-char Spotify track ID or raise InvalidSpotifyRefError.      Accept, Return the 22-char Spotify playlist ID or raise InvalidSpotifyRefError.      Acc, validate_description(), test_normalize_lowercases_trims_collapses() (+19 more)
 
 ### Community 162 - "Community 162"
 Cohesion: 0.07
 Nodes (27): API Surface, Approach, Authorization & multi-tenancy, Changes to existing repositories, Data Model, Dataclasses, Error contract summary, Files touched (+19 more)
 
 ### Community 163 - "Community 163"
-Cohesion: 0.12
-Nodes (23): lambda_handler(), _fake_search_results(), FakeRepoWithRemaining, FakeS3Client, Tests for Spotify search SQS worker lambda., Build fake search function returning given (isrc, track_id, spotify_id) tuples., Even if incoming batch_size is 2000, follow-up SQS msg uses 200 cap to fit     L, Worker passes title/artists/duration_ms + thresholds into the client. (+15 more)
+Cohesion: 0.11
+Nodes (24): _extract_message_attribute(), lambda_handler(), _fake_search_results(), FakeRepoWithRemaining, FakeS3Client, Tests for Spotify search SQS worker lambda., Build fake search function returning given (isrc, track_id, spotify_id) tuples., Even if incoming batch_size is 2000, follow-up SQS msg uses 200 cap to fit     L (+16 more)
 
 ### Community 164 - "Community 164"
-Cohesion: 0.07
-Nodes (33): fmtCount(), fmtMinutes(), fmtSec(), FunnelCard(), ListeningCard(), Period, PERIODS, STAGES (+25 more)
+Cohesion: 0.06
+Nodes (39): fmtCount(), fmtMinutes(), fmtSec(), FUNNEL_GHOST, FunnelCard(), GHOST_CELL, GHOST_TOTAL, LISTENING_GHOST (+31 more)
 
 ### Community 165 - "Community 165"
-Cohesion: 0.19
-Nodes (12): AuthSettings, _parse_csv(), Auth Lambda settings + secret resolution., Hex SHA-256 of the analyzer's service token, or None when not configured.      T, resolve_analysis_token_sha256(), resolve_jwt_signing_key(), _authorize_service(), _is_analysis_route() (+4 more)
+Cohesion: 0.08
+Nodes (14): not_tier_terms(), SQL fragments of the triage classify CASE (create_block), `t` = clouder_tracks., The OR-ed conditions that send a track to NOT ahead of the date branches; binds, FinalizeResult, TriageBlockRow, TriageBlockSummaryRow, TriageBucketRow, date_type (+6 more)
 
 ### Community 166 - "Community 166"
 Cohesion: 0.07
@@ -1252,19 +1310,19 @@ Nodes (26): 1. `infra/frontend.tf` (new file), 2. `infra/outputs.tf` (additions)
 
 ### Community 167 - "Community 167"
 Cohesion: 0.18
-Nodes (13): ClientError, CheckResult, _client_error(), FakeCloudWatch, Publishing data-quality results and the Lambda entry point., _results(), _resuming(), test_handler_runs_checks_publishes_and_reports() (+5 more)
+Nodes (12): ClientError, _client_error(), FakeCloudWatch, Publishing data-quality results and the Lambda entry point., _results(), _resuming(), test_handler_runs_checks_publishes_and_reports(), test_publish_skips_checks_without_value() (+4 more)
 
 ### Community 168 - "Community 168"
 Cohesion: 0.14
 Nodes (13): After merge, Global Constraints, P1 engineering maturity (CI gates, AWS hygiene, docs) Implementation Plan, Review Focus, Task 1: ruff + mypy gate, Task 2: Coverage gate, Task 3: Locked dependencies, audits, Dependabot, Task 4: Route consistency test (+5 more)
 
 ### Community 169 - "Community 169"
-Cohesion: 0.21
-Nodes (25): _create_block(), _event(), Integration tests for spec-D triage handler.  Adapted from the original real-Pos, Handler must forward all five populate options (old_offset_weeks +     the four, Spec-D D7 hand-off: POST /styles/{id}/categories must invoke     `TriageReposito, Spec-D D8 hand-off: DELETE /categories/{id} must invoke     `TriageRepository.ma, _read(), test_create_block_forwards_and_echoes_populate_options() (+17 more)
+Cohesion: 0.20
+Nodes (27): _create_block(), _event(), Integration tests for spec-D triage handler.  Adapted from the original real-Pos, Spec-D D8 hand-off: DELETE /categories/{id} must invoke     `TriageRepository.ma, Handler must forward all five populate options (old_offset_weeks +     the four, Spec-D D7 hand-off: POST /styles/{id}/categories must invoke     `TriageReposito, _read(), test_block_detail_model_serialized() (+19 more)
 
 ### Community 170 - "Community 170"
-Cohesion: 0.06
-Nodes (33): 10. i18n Keys, 11.1 Unit (Vitest + Testing Library), 11.2 Integration (Vitest + MSW) — `FinalizeFlow.integration.test.tsx`, 11.3 Test infra (mirror F3a/F3b), 11.4 Smoke (manual pre-merge), 11.5 Coverage target, 11. Testing, 12. Delivery (+25 more)
+Cohesion: 0.05
+Nodes (44): 10. i18n Keys, 11.1 Unit (Vitest + Testing Library), 11.2 Integration (Vitest + MSW) — `FinalizeFlow.integration.test.tsx`, 11.3 Test infra (mirror F3a/F3b), 11.4 Smoke (manual pre-merge), 11.5 Coverage target, 11. Testing, 12. Delivery (+36 more)
 
 ### Community 171 - "Community 171"
 Cohesion: 0.11
@@ -1283,8 +1341,8 @@ Cohesion: 0.06
 Nodes (32): 10.1 Edge cases worth a code comment, 10.2 Carryover to F7, 10.3 Carryover to F10 / F11, 10.4 Future flags (umbrella spec), 10. Open Items, Edge Cases, Future Flags, 11. References, 1. Context and Goal, 2. Scope (+24 more)
 
 ### Community 175 - "Community 175"
-Cohesion: 0.23
-Nodes (22): _event(), _patch_factory(), Handler-level smoke tests for /playlists routes. Repository is a stub., Build a fake PlaylistTrackRow with all enriched fields., The response must include artists, label, bpm, mix_name, etc. and tags., _row(), test_add_tracks_resolves_scope_then_appends(), test_add_tracks_returns_404_for_out_of_scope() (+14 more)
+Cohesion: 0.17
+Nodes (33): _event(), _merge_event(), _move_event(), _patch_factory(), Handler-level smoke tests for /playlists routes. Repository is a stub., Build a fake PlaylistTrackRow with all enriched fields., The response must include artists, label, bpm, mix_name, etc. and tags., _row() (+25 more)
 
 ### Community 176 - "Community 176"
 Cohesion: 0.15
@@ -1307,8 +1365,8 @@ Cohesion: 0.09
 Nodes (22): AI-flag projection, API surface (full parity), Architecture, `artist_auto_enrich_state`, Artist Enrichment — Backend + Auto-Dispatch (Design Spec), Auto-dispatch (requirement 2), `auto_enrich_config` (existing table — no schema change), `clouder_artist_enrichment_cells` (+14 more)
 
 ### Community 181 - "Community 181"
-Cohesion: 0.10
-Nodes (16): AuthRepository, _b64d(), _b64d_optional(), _b64e(), Aurora Data API repository for users / sessions / vendor tokens.  Bytea columns, SessionRow, _to_session_row(), _to_user_row() (+8 more)
+Cohesion: 0.06
+Nodes (30): AuthRepository, _b64d(), _b64d_optional(), _b64e(), Aurora Data API repository for users / sessions / vendor tokens.  Bytea columns, SessionRow, _to_session_row(), _to_user_row() (+22 more)
 
 ### Community 182 - "Community 182"
 Cohesion: 0.09
@@ -1331,28 +1389,28 @@ Cohesion: 0.10
 Nodes (20): API contract, Architecture, Backend, Backend implementation, Background, Categories tracks table improvements — design, `CategoriesRepository.list_tracks`, Formatter (+12 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.08
-Nodes (32): Spotify asked us to wait longer than a Lambda can (429 + long Retry-After)., SpotifyAuthError, SpotifyRateLimitedError, SpotifyUnavailableError, Spotify Web API client with Client Credentials auth and retry semantics., Map each Spotify track id to its ordered artist names (batched)., Spotify text search fallback when ISRC lookup returned no items.          Builds, Try ISRCs that differ from the query by ±1, ±2 in the last digit.          Sibli (+24 more)
+Cohesion: 0.13
+Nodes (17): Spotify asked us to wait longer than a Lambda can (429 + long Retry-After)., SpotifyAuthError, SpotifyRateLimitedError, SpotifyUnavailableError, Spotify Web API client with Client Credentials auth and retry semantics., Map each Spotify track id to its ordered artist names (batched)., Spotify text search fallback when ISRC lookup returned no items.          Builds, Try ISRCs that differ from the query by ±1, ±2 in the last digit.          Sibli (+9 more)
 
 ### Community 188 - "Community 188"
 Cohesion: 0.10
-Nodes (20): `batch_execute(sql, parameter_sets, transaction_id=None) -> None`, `begin_transaction() -> str`, `commit_transaction(transaction_id) -> None`, Correlated `EXISTS` after `GROUP BY`, Data API Client Reference, `DataAPIClient` Interface, `execute(sql, params=None, transaction_id=None) -> list[dict]`, Factory (+12 more)
+Nodes (21): `batch_execute(sql, parameter_sets, transaction_id=None) -> None`, `begin_transaction() -> str`, `commit_transaction(transaction_id) -> None`, Correlated `EXISTS` after `GROUP BY`, `DataAPIClient` Interface, Database Client Reference, `execute(sql, params=None, transaction_id=None) -> list[dict]`, Factory (+13 more)
 
 ### Community 189 - "Community 189"
 Cohesion: 0.12
 Nodes (24): _extract_album_type(), _extract_release_date(), Pull `album.album_type` from a Spotify track payload (values:     album | single, Pull `album.release_date` + `album.release_date_precision` and parse     accordi, Unit tests for Spotify release_type extraction and propagation., test_extract_album_type_album(), test_extract_album_type_compilation(), test_extract_album_type_missing_album_returns_none() (+16 more)
 
 ### Community 190 - "Community 190"
-Cohesion: 0.13
-Nodes (16): AnalysisStatus(), Status, CellDetailDrawer(), Props, COLORS, CoverageMatrixCell, Props, Props (+8 more)
+Cohesion: 0.12
+Nodes (30): _embed(), _labels(), _live_version(), _metrics(), _model(), _profiles(), SQS worker (ml-jobs queue): retrain a user's model of a style and score tracks (, Predict the profiled videos once, then store a row per track on them. (+22 more)
 
 ### Community 191 - "Community 191"
 Cohesion: 0.18
 Nodes (15): reset_auth_settings_cache(), _env(), _call(), FakeSsm, _jwt(), The analysis service token: accepted only on /v1/analysis/*, never logged., ssm(), test_hash_is_cached_within_the_ttl() (+7 more)
 
 ### Community 192 - "Community 192"
-Cohesion: 0.18
-Nodes (5): make_fixture(), StubVendor, make_fixture(), StubVendor, Fixture
+Cohesion: 0.13
+Nodes (25): _build_repository(), caller_id(), data_api_client(), _date(), EntityTracksRepository, _handle(), handle_artist_tracks(), handle_label_tracks() (+17 more)
 
 ### Community 193 - "Community 193"
 Cohesion: 0.10
@@ -1371,16 +1429,16 @@ Cohesion: 0.27
 Nodes (19): _cell(), _mock_deepseek_response(), _parsed(), Tests for artlab.aggregate., test_filter_parseable_drops_errored_and_none(), test_merge_cells_all_failed_returns_placeholder(), test_merge_cells_handles_malformed_deepseek_json(), test_merge_cells_narrative_fallback_on_error() (+11 more)
 
 ### Community 197 - "Community 197"
-Cohesion: 0.03
-Nodes (64): ArtistDetail, ArtistHistoryCell, ArtistHistoryResponse, ArtistSummary, BacklogArtist, BacklogResponse, EnrichBody, EnrichmentOptions (+56 more)
+Cohesion: 0.06
+Nodes (36): ArtistHistoryCell, ArtistHistoryResponse, BacklogArtist, EnrichBody, EnrichmentOptions, RunCell, RunDetail, RunsListResponse (+28 more)
 
 ### Community 198 - "Community 198"
-Cohesion: 0.15
-Nodes (16): editDescriptionSchema, FormValues, PlaylistFormDialog(), PlaylistFormDialogProps, PlaylistFormMode, renameSchema, PlaylistMetaPanelProps, PLAYLIST_FIELD_ERROR_KEYS (+8 more)
+Cohesion: 0.19
+Nodes (31): at(), _block(), _cat(), _labels(), _pred(), _profile(), _put(), ML repository on real PostgreSQL: labels (spec §4), models, predictions, retrain (+23 more)
 
 ### Community 199 - "Community 199"
 Cohesion: 0.09
-Nodes (22): API Gateway 29-second hard timeout, Aurora IAM auth flag may not stick via Terraform, AWS resource prefix is `clouder-prod-*`, with a few `beatport-prod-*` survivors, Behavioural Surprises, `bp_token` must never be logged or stored, Concurrency and SQS, Data API at runtime, psycopg only for migrations, Empty artist silently skips vendor match (+14 more)
+Nodes (23): API Gateway 29-second hard timeout, Aurora IAM auth flag may not stick via Terraform, Aurora master secret (`rds!cluster-...`) stays while the Data API path does, AWS resource prefix is `clouder-prod-*`, with a few `beatport-prod-*` survivors, Behavioural Surprises, `bp_token` must never be logged or stored, Concurrency and SQS, Empty artist silently skips vendor match (+15 more)
 
 ### Community 200 - "Community 200"
 Cohesion: 0.11
@@ -1403,8 +1461,8 @@ Cohesion: 0.18
 Nodes (8): ACTION, ASSIGN, HotkeyOverlay(), HotkeyOverlayProps, KeyRow, NAVIGATE, PLAYBACK, SYSTEM
 
 ### Community 205 - "Community 205"
-Cohesion: 0.08
-Nodes (25): Audio analysis tables, Canonical layer, categories, category_tracks, clouder_albums, clouder_artists, clouder_labels, clouder_styles (+17 more)
+Cohesion: 0.07
+Nodes (26): Audio analysis tables, Canonical layer, categories, category_tracks, clouder_albums, clouder_artists, clouder_labels, clouder_styles (+18 more)
 
 ### Community 206 - "Community 206"
 Cohesion: 0.11
@@ -1419,12 +1477,12 @@ Cohesion: 0.25
 Nodes (20): Each data-quality check's SQL against a real Postgres., _run(), _style(), test_bpm_and_length_out_of_range(), test_isrc_coverage_ignores_user_imports(), test_isrc_coverage_pct(), test_orphan_identities_and_artists_without_identity(), test_review_backlog_days() (+12 more)
 
 ### Community 209 - "Community 209"
-Cohesion: 0.09
-Nodes (23): 429 Too Many Requests from the API, Analysis service token, Analytics: checks, API 5xx or Lambda throttles, Auto-ingest run failed, Auto-ingest stuck pairs, Cold-start 503, Contract drift or quarantined records (+15 more)
+Cohesion: 0.08
+Nodes (26): 429 Too Many Requests from the API, Analysis service token, Analytics: checks, Analyzer silent, API 5xx or Lambda throttles, API Gateway 503 timeout, Auto-ingest run failed, Auto-ingest stuck pairs (+18 more)
 
 ### Community 210 - "Community 210"
-Cohesion: 0.15
-Nodes (11): Connection, pg(), Real-Postgres fixtures. Skipped unless TEST_DATABASE_URL points at a migrated DB, _adapt(), _connect(), PgDataAPIClient, Real-Postgres stand-in for collector.data_api.DataAPIClient (tests and benchmark, _to_pyformat() (+3 more)
+Cohesion: 0.06
+Nodes (40): pg(), Real-Postgres fixtures. Skipped unless TEST_DATABASE_URL points at a migrated DB, _adapt(), _connect(), count_rows(), PgDataAPIClient, Real-Postgres stand-in for collector.data_api.DataAPIClient (tests and benchmark, Minimal ingest_runs row: source_entities/source_relations.last_run_id are FKs (+32 more)
 
 ### Community 212 - "Community 212"
 Cohesion: 0.11
@@ -1443,12 +1501,12 @@ Cohesion: 0.12
 Nodes (15): After merge, Global Constraints, P2 senior-level differentiators Implementation Plan, Review Focus, Task 10: Local demo without AWS, Task 11: Spotify matching quality tooling, Task 1: Auto-ingest waits for a paused Aurora, Task 2: Transient storage errors are retried (+7 more)
 
 ### Community 216 - "Community 216"
-Cohesion: 0.12
-Nodes (15): BeatportClient, is_retryable_status(), Beatport API client with pagination and retry semantics., _url_hash(), UpstreamAuthError, UpstreamUnavailableError, BeatportProvider, BeatportProvider — IngestProvider adapter over BeatportClient. (+7 more)
+Cohesion: 0.19
+Nodes (10): BeatportClient, is_retryable_status(), Beatport API client with pagination and retry semantics., _url_hash(), UpstreamAuthError, UpstreamUnavailableError, BeatportProvider — IngestProvider adapter over BeatportClient., test_fetch_weekly_releases_rejects_malformed_next_link() (+2 more)
 
 ### Community 217 - "Community 217"
 Cohesion: 0.15
-Nodes (22): _authorizer_context(), _correlation_id(), create_default_firehose_client(), lambda_handler(), Standalone telemetry ingest Lambda (spec §5.1/§5.2).  Validates a batch of behav, _response(), EnvelopeContext, Server-side validation for the telemetry envelope (spec §3.1/§3.2).  Schema-on-r (+14 more)
+Nodes (23): _authorizer_context(), _correlation_id(), create_default_firehose_client(), lambda_handler(), Standalone telemetry ingest Lambda (spec §5.1/§5.2).  Validates a batch of behav, _response(), EnvelopeContext, Server-side validation for the telemetry envelope (spec §3.1/§3.2).  Schema-on-r (+15 more)
 
 ### Community 218 - "Community 218"
 Cohesion: 0.19
@@ -1484,11 +1542,11 @@ Nodes (15): Accessor functions, Adding a New Vendor, Beatport (`ingest`), Lazy b
 
 ### Community 226 - "Community 226"
 Cohesion: 0.02
-Nodes (104): api(), ApiInit, notifyAuthFailure(), RefreshResponse, refreshSession(), ApiError, Me, CategoriesList() (+96 more)
+Nodes (105): ApiError, BucketCardMode, BucketGrid(), BucketGridProps, CurateSetupPage(), CurateSetupPageProps, EndOfQueueProps, FinalizeBlockerRow() (+97 more)
 
 ### Community 227 - "Community 227"
-Cohesion: 0.11
-Nodes (33): PlaylistsRepository, Batch-import Spotify tracks; return one clouder_tracks.id per input.          On, _batch_data_api(), Unit tests for PlaylistsRepository.  DataAPIClient is stubbed with a MagicMock t, Data API fake that records execute/batch_execute calls., Regression for C1: a Spotify playlist can legitimately contain the     same trac, Regression: same Data API constraint as scope-check — the dedup SELECT     insid, Status flip is organizational, not Spotify-visible — must not mark drift. (+25 more)
+Cohesion: 0.10
+Nodes (31): _append_api(), _batch_data_api(), Unit tests for PlaylistsRepository.  DataAPIClient is stubbed with a MagicMock t, Data API fake that records execute/batch_execute calls., Regression for C1: a Spotify playlist can legitimately contain the     same trac, Regression: same Data API constraint as scope-check — the dedup SELECT     insid, Status flip is organizational, not Spotify-visible — must not mark drift., Regression: Aurora Data API failed status-only patches with     `could not deter (+23 more)
 
 ### Community 228 - "Community 228"
 Cohesion: 0.12
@@ -1515,8 +1573,8 @@ Cohesion: 0.12
 Nodes (15): Cause 1 — cover upload always uses `insert`, Cause 2 — reorder is never reflected on YouTube, Cause 3 (contributing) — reorder does not flag ytmusic republish, Chosen approach, Design, Fix 1 — cover: insert → update fallback, Fix 2 — reorder: minimal-move position sync, Fix 3 — flag ytmusic dirty on reorder (+7 more)
 
 ### Community 234 - "Community 234"
-Cohesion: 0.07
-Nodes (27): BaseModel, AddTrackIn, AddTracksIn, CoverUploadUrlIn, CreateCategoryIn, CreatePlaylistIn, CreateTriageBlockIn, ImportSpotifyPlaylistIn (+19 more)
+Cohesion: 0.11
+Nodes (9): CreateTriageBlockIn, MoveTracksIn, TransferTracksIn, Test Pydantic schemas for spec-D triage requests/responses., TestCreateTriageBlockIn, TestCreateTriageBlockInPopulateOptions, TestExtraFieldsRejected, TestMoveTracksIn (+1 more)
 
 ### Community 235 - "Community 235"
 Cohesion: 0.18
@@ -1527,7 +1585,7 @@ Cohesion: 0.13
 Nodes (14): `alembic-check`, CI Beyond `pytest`, `FakeDataAPI`, `FakeDataAPI` and `FakeRepo`, `FakeRepo`, `FakeRepo` signature mirroring, `frontend` (schema drift check), Integration tests (`tests/integration/`) (+6 more)
 
 ### Community 237 - "Community 237"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (17): Admin, Card, Contract (`/v1/analysis/*`, service token only), Data model (migration 38), Decisions (from the 2026-10-15 grilling), `GET /admin/analysis/status` (admin JWT), Goal, Non-goals (+9 more)
 
 ### Community 238 - "Community 238"
@@ -1535,7 +1593,7 @@ Cohesion: 0.14
 Nodes (13): After merge (loop follow-up), Global Constraints, Lakehouse Layer (Iceberg + dbt) Implementation Plan, Review Focus, Spec, Task 1: dbt project, fixtures, CI job, Task 2: `silver.events` — incremental Iceberg MERGE with dedup, Task 3: `silver.dim_track_history` — SCD2 from catalog snapshots (+5 more)
 
 ### Community 239 - "Community 239"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (14): OPEN QUESTIONS · CLOUDER iter-2a → frontend, Q10 — Mobile thumb-zone vs design intent в Curate, Q11 — Theme switching без FOUC, Q12 — Accent magenta scope, Q13 — Empty states · "Coming soon" pages, Q1 — Dark theme parity (iter-2a), Q2 — Иконки, Q3 — DatePicker мобильный fullscreen vs popover (+6 more)
 
 ### Community 240 - "Community 240"
@@ -1571,20 +1629,20 @@ Cohesion: 0.12
 Nodes (16): 1. Two-pass enrichment (the core change), 2. AI detection off — reversible, 3. Frontend — hide AI surfaces, 4. Instrumentation + honest pricing, 5. Experiment gate (prove it before prod), 6. Analytics scripts, 7. Testing, ADDENDUM 2026-07-16 — production shape after the experiment (this section governs) (+8 more)
 
 ### Community 249 - "Community 249"
-Cohesion: 0.07
-Nodes (29): An S3 failure that can heal on retry: throttling, 5xx, timeouts, network., StorageError, TransientStorageError, CanonicalizationMessage, S3 persistence for weekly snapshots., Records a run could not canonicalize, with the contract's reasons         (docs/, Classify an S3 call failure: retryable ones become TransientStorageError., _s3_failure() (+21 more)
+Cohesion: 0.11
+Nodes (12): An S3 failure that can heal on retry: throttling, 5xx, timeouts, network., StorageError, TransientStorageError, S3 persistence for weekly snapshots., Records a run could not canonicalize, with the contract's reasons         (docs/, Classify an S3 call failure: retryable ones become TransientStorageError., _s3_failure(), S3Storage (+4 more)
 
 ### Community 250 - "Community 250"
-Cohesion: 0.13
-Nodes (29): _artist(), _picked(), Re-score the open YT Music review queue with the version rule: no YouTube calls., _review(), _stranger_review(), test_accept_links_the_track_and_closes_its_review(), test_decide_follows_the_version_rule(), test_decide_reaches_past_a_higher_scored_original() (+21 more)
+Cohesion: 0.14
+Nodes (26): _artist(), _picked(), Re-score the open YT Music review queue with the version rule: no YouTube calls., _review(), _stranger_review(), test_accept_links_the_track_and_closes_its_review(), test_decide_follows_the_version_rule(), test_decide_reaches_past_a_higher_scored_original() (+18 more)
 
 ### Community 251 - "Community 251"
-Cohesion: 0.11
-Nodes (19): Exception, _clock(), DBClusterNotFoundFault, DBInstanceNotFoundFault, exceptions, FakeRDS, _load(), scripts/restore_drill.py: PITR into a new cluster, timed, never touching product (+11 more)
+Cohesion: 0.20
+Nodes (12): _clock(), DBClusterNotFoundFault, DBInstanceNotFoundFault, exceptions, FakeRDS, _load(), scripts/restore_drill.py: PITR into a new cluster, timed, never touching product, _restore() (+4 more)
 
 ### Community 252 - "Community 252"
 Cohesion: 0.05
-Nodes (32): date, test_settings_default_and_round_trip(), The run behind each raw object — the latest one written to its key.          Re-, Read-only peek used to decide whether a follow-up batch is needed.          Must, Stamp `spotify_searched_at` on the next *limit* candidates and return         th, Clear spotify_searched_at for not-found tracks in the publish-date         range, Tracks waiting for the Spotify search, searched without a match, and         cla, Record a ban; a shorter one never cuts an existing ban short. (+24 more)
+Nodes (38): date, _create(), A triage block can't end after the style's last ingested day; GET /styles shows, test_block_ending_after_the_last_day_is_rejected(), test_block_may_end_on_the_last_day(), test_never_ingested_style_has_no_bound(), test_styles_carry_the_last_completed_day(), world() (+30 more)
 
 ### Community 253 - "Community 253"
 Cohesion: 0.25
@@ -1616,11 +1674,11 @@ Nodes (13): _call(), _ctx(), _event(), FakeRepo, FakeSqs, GET /admin/spotify/sea
 
 ### Community 260 - "Community 260"
 Cohesion: 0.04
-Nodes (59): ConfirmOverwriteRequiredError, CoverMissingError, CoverTooLargeError, CurationError, InactiveBucketError, InactiveStagingFinalizeError, InvalidStateError, NameConflictError (+51 more)
+Nodes (71): Pure helpers for spec-C categories: normalization, validation, reorder checks., ConfirmOverwriteRequiredError, CoverMissingError, CoverTooLargeError, CurationError, InactiveBucketError, InactiveStagingFinalizeError, InvalidSpotifyRefError (+63 more)
 
 ### Community 261 - "Community 261"
-Cohesion: 0.09
-Nodes (26): CategoriesRepository, CategoryRow, Aurora Data API repository for spec-C categories.  Tenancy: every method takes `, Insert (track, source_triage_block_id) pairs idempotently.          Used by both, Add one track to a category. Idempotent on (category_id, track_id).          Ret, TrackInCategoryRow, Pure helpers for spec-C categories: normalization, validation, reorder checks., Ensure the requested id list equals the actual alive set, no dups.      Used by (+18 more)
+Cohesion: 0.06
+Nodes (34): CategoriesRepository, CategoryRow, Aurora Data API repository for spec-C categories.  Tenancy: every method takes `, Insert (track, source_triage_block_id) pairs idempotently.          Used by both, Add one track to a category. Idempotent on (category_id, track_id).          Ret, TrackInCategoryRow, Ensure the requested id list equals the actual alive set, no dups.      Used by, validate_reorder_set() (+26 more)
 
 ### Community 262 - "Community 262"
 Cohesion: 0.25
@@ -1635,8 +1693,8 @@ Cohesion: 0.13
 Nodes (14): 1. `NODE_OPTIONS=--no-experimental-webstorage`, 2. `notifyManager.setScheduler(queueMicrotask)`, 3. `import '../i18n'`, 4. `ResizeObserver` + `Element.prototype.scrollIntoView` stubs, 5. `Element.prototype.getBoundingClientRect` stub + non-zero `window.innerWidth/Height`, Additional shims in setup.ts (not in CLAUDE.md checklist), Frontend Testing Guide, Mantine in tests (+6 more)
 
 ### Community 265 - "Community 265"
-Cohesion: 0.20
-Nodes (14): AutoIngestSettingsBody, AutoIngestState, AutoIngestPanel(), autoIngestPollInterval(), Form, intIn(), parseTimes(), timesValid() (+6 more)
+Cohesion: 0.09
+Nodes (26): AutoIngestSettingsBody, AutoIngestState, AutoIngestPanel(), autoIngestPollInterval(), fmt(), Form, formFrom(), ghostState() (+18 more)
 
 ### Community 266 - "Community 266"
 Cohesion: 0.13
@@ -1651,8 +1709,8 @@ Cohesion: 0.15
 Nodes (12): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+4 more)
 
 ### Community 269 - "Community 269"
-Cohesion: 0.14
-Nodes (20): _event(), End-to-end Playlists flow with in-memory repository.  Mirrors the pattern from t, Regression for I1: a bad/inaccessible Spotify playlist must surface     the rout, Regression for I2: if anything after repo.create() fails, the     just-created p, When cover upload fails during publish, the playlist stays     needs_republish=T, GET /playlists/{id}/export returns the full copy payload in one call., test_cover_upload_lifecycle(), test_export_playlist_404_for_other_users_playlist() (+12 more)
+Cohesion: 0.13
+Nodes (21): _event(), fake_repo(), End-to-end Playlists flow with in-memory repository.  Mirrors the pattern from t, Regression for I1: a bad/inaccessible Spotify playlist must surface     the rout, Regression for I2: if anything after repo.create() fails, the     just-created p, When cover upload fails during publish, the playlist stays     needs_republish=T, GET /playlists/{id}/export returns the full copy payload in one call., test_cover_upload_lifecycle() (+13 more)
 
 ### Community 270 - "Community 270"
 Cohesion: 0.15
@@ -1763,20 +1821,20 @@ Cohesion: 0.20
 Nodes (9): Activity model (the contract the SQL implements), Analytics v2 — Sessionization Marts Implementation Plan (Plan 2 of 4), File Structure, Self-Review, Task 1: Add DuckDB + the dialect shim and test harness, Task 2: Assert the full `fact_session` grain, Task 3: `mart_user_daily` aggregation (averages, duration + time-per-track percentiles), Task 4: Glue tables for the marts (+1 more)
 
 ### Community 298 - "Community 298"
-Cohesion: 0.12
-Nodes (28): _known_official_urls(), Facts pass: Tavily search -> regex profiles -> extract known pages -> validated, _results_text(), run_facts_pass(), LabelFacts, extract_instagram(), extract_profiles(), handle_of() (+20 more)
+Cohesion: 0.07
+Nodes (37): _known_official_urls(), Facts pass: Tavily search -> regex profiles -> extract known pages -> validated, _results_text(), run_facts_pass(), ArtistFacts, LabelFacts, Request schemas for the two passes. Narrative = fuzzy/descriptive only; Facts =, extract_instagram() (+29 more)
 
 ### Community 299 - "Community 299"
 Cohesion: 0.17
 Nodes (11): Global Constraints, Review Focus, Set-Based Canonicalization Implementation Plan, Spec, Task 0: Branch, Task 1: Real-Postgres harness and characterization tests, Task 2: Benchmark harness and the "before" baseline, Task 3: Set-based repository methods (+3 more)
 
 ### Community 300 - "Community 300"
-Cohesion: 0.15
-Nodes (30): get_vendor_match_settings(), reset_settings_cache(), lambda_handler(), _clear_cache(), VendorMatchSettings tests (Plan 4 Task 0b)., test_defaults(), test_env_override(), test_threshold_bounds_rejected() (+22 more)
+Cohesion: 0.27
+Nodes (23): reset_settings_cache(), lambda_handler(), _happy_event(), _happy_s3_data(), Tests for SQS worker lambda: message parsing, error classification, happy path., StorageError (permanent) should NOT re-raise → SQS deletes the message., RuntimeError (transient) should re-raise → SQS retries the message., A throttled or unavailable S3 read must be retried, not fail the run for good. (+15 more)
 
 ### Community 301 - "Community 301"
-Cohesion: 0.21
-Nodes (11): AutoEnrichConfigIn, PUT body schema for auto-enrichment config., PUT /admin/auto-enrich/artists body.      When `enabled` is False the model/prom, _build_repository(), _default_config(), _extract_user_id(), handle_get_auto_config(), handle_put_auto_config() (+3 more)
+Cohesion: 0.13
+Nodes (23): Waveforms on real PostgreSQL: recording them, the player's read, a re-match., _rematch(), repo(), _row(), test_record_marks_every_track_on_the_video(), test_record_overrides_a_lease(), test_record_same_sha_keeps_the_stored_waveform(), test_rematch_moves_the_waveform_with_the_video() (+15 more)
 
 ### Community 302 - "Community 302"
 Cohesion: 0.18
@@ -1787,16 +1845,16 @@ Cohesion: 0.18
 Nodes (10): Conventions for every task, File Structure, Notes / decisions baked in, Task 1: Add `resolve_alternate_videos` to the `CommentProvider` protocol, Task 2: Implement `YouTubeCommentProvider.resolve_alternate_videos`, Task 3: Repository `fetch_track_meta`, Task 4: `store_comments` accepts `external_video_id`, Task 5: Worker primary→fallback flow (+2 more)
 
 ### Community 304 - "Community 304"
-Cohesion: 0.33
-Nodes (6): _flag(), The category, bucket and playlist track lists carry the AI level as ai_verdict., test_bucket_tracks(), test_category_tracks(), test_playlist_tracks(), world()
+Cohesion: 0.07
+Nodes (24): delete_user(), Return rows deleted per table and audit cells cleared per `table.column`., Bucket track rows say whether the AI pair checked a track and whether it has a l, test_bucket_rows_flag_the_ai_check_and_the_profile(), world(), Undoing a category removal on real PostgreSQL puts the row back in place., test_restore_puts_the_row_back_in_place(), A finalized block's comment fan-out: the block's promoted tracks plus every othe (+16 more)
 
 ### Community 305 - "Community 305"
 Cohesion: 0.20
-Nodes (10): Aurora, Canonicalization — measured, Data API limits, Ingest, Lakehouse, Lambda versions, Matching, Scalability notes (+2 more)
+Nodes (10): Canonicalization — measured, Ingest, Lakehouse, Lambda versions, Matching, PostgreSQL, Scalability notes, Statement size (+2 more)
 
 ### Community 306 - "Community 306"
-Cohesion: 0.12
-Nodes (24): test_build_report_no_aggregated_section_when_merged_dir_absent(), test_build_report_renders_aggregated_section(), test_build_report_renders_sections(), _write_cell(), _write_manifest(), _write_merged(), Path, main() (+16 more)
+Cohesion: 0.07
+Nodes (38): test_build_report_no_aggregated_section_when_merged_dir_absent(), test_build_report_renders_aggregated_section(), test_build_report_renders_sections(), _write_cell(), _write_manifest(), _write_merged(), Path, main() (+30 more)
 
 ### Community 307 - "Community 307"
 Cohesion: 0.14
@@ -1843,20 +1901,20 @@ Cohesion: 0.40
 Nodes (3): _load_migration_module(), Test that the user style prefs migration creates the expected schema., test_revision_metadata()
 
 ### Community 319 - "Community 319"
-Cohesion: 0.13
-Nodes (22): SpotifyArtistRef, SpotifyPlaylistRef, SpotifyTrackPayload, SpotifyUserClient, _track_payload(), _client(), HTTP-shaped unit tests for the user-OAuth Spotify Web API client.  `requests` is, _Resp (+14 more)
+Cohesion: 0.10
+Nodes (28): Every item in order; `None` where Spotify returns a null track., SpotifyArtistRef, SpotifyPlaylistRef, SpotifyTrackPayload, SpotifyUserClient, _track_payload(), _client(), HTTP-shaped unit tests for the user-OAuth Spotify Web API client.  `requests` is (+20 more)
 
 ### Community 320 - "Community 320"
 Cohesion: 0.20
 Nodes (9): Breaking changes that touch this handoff, Button focus override, DatePicker — `onChange` returns string, Decision: do NOT use `v8CssVariablesResolver`, Form validation — `schemaResolver` instead of `zodResolver`, Mantine 7 → 9 Migration Notes · CLOUDER iter-2a, Migration checklist (frontend), Spec snippet patches (+1 more)
 
 ### Community 321 - "Community 321"
-Cohesion: 0.09
-Nodes (25): EnvelopePayload, KmsEnvelope, KMS envelope encryption with AES-GCM and a 5-min in-memory data-key cache., Wraps KMS GenerateDataKey/Decrypt with AES-GCM and a small TTL cache., _b64d(), _b64e(), _OAuthClientLike, _parse_expires_at() (+17 more)
+Cohesion: 0.22
+Nodes (11): EnvelopePayload, YtmusicTokenResolver, test_payload_serialize_round_trip(), _enc(), FakeDataApi, FakeEnvelope, FakeOAuth, test_expired_token_refreshes_and_persists() (+3 more)
 
 ### Community 322 - "Community 322"
-Cohesion: 0.23
-Nodes (12): _build_merge_client(), lambda_handler(), Regression: production Data API returns JSONB columns as JSON-encoded     string, Regression: _build_repository was called with no args and TypeError'd., _run_row(), _sqs_event(), test_worker_build_repository_passes_kwargs_from_settings(), test_worker_dispatches_orchestrator() (+4 more)
+Cohesion: 0.12
+Nodes (28): LogisticRegressionCV, _best_score(), block_weights(), collapse(), evaluate_previous(), first_button(), fit_pipeline(), _folds() (+20 more)
 
 ### Community 323 - "Community 323"
 Cohesion: 0.20
@@ -1899,8 +1957,8 @@ Cohesion: 0.25
 Nodes (8): 2026-10-07 — Backfill never converged on tracks merged by ISRC, Detection gap, Fix, Follow-ups, Impact, Root cause, Summary, Timeline (UTC+4)
 
 ### Community 333 - "Community 333"
-Cohesion: 0.10
-Nodes (20): ArtistContext, Disambiguation context from the artist's tracks: dominant style,         up to 3, SocialsResult, FakeMergeClient, FakeRepo, StubAdapter, test_enrich_artist_for_run_persists_and_projects(), _ArtistStubAdapter (+12 more)
+Cohesion: 0.09
+Nodes (22): ArtistContext, Disambiguation context from the artist's tracks: dominant style,         up to 3, ArtistInfo, SocialsResult, artist_v1 — facts-discipline + disambiguation + AI detection., FakeMergeClient, FakeRepo, StubAdapter (+14 more)
 
 ### Community 334 - "Community 334"
 Cohesion: 0.17
@@ -1911,8 +1969,8 @@ Cohesion: 0.13
 Nodes (15): Architecture, AWS services, By the numbers, CLOUDER, Data pipeline, How this was built, Known limitations & next steps, License (+7 more)
 
 ### Community 336 - "Community 336"
-Cohesion: 0.17
-Nodes (13): ImportSpotifyModal(), ImportSpotifyModalProps, RefValidation, validateRefs(), ImportSpotifyPlaylistModal(), ImportSpotifyPlaylistModalProps, ImportSpotifyPlaylistInput, useImportSpotifyPlaylist() (+5 more)
+Cohesion: 0.20
+Nodes (11): ImportSpotifyModal(), ImportSpotifyModalProps, RefValidation, validateRefs(), ImportSpotifyPlaylistModal(), ImportSpotifyPlaylistModalProps, useImportSpotifyPlaylist(), useImportSpotifyTracks() (+3 more)
 
 ### Community 338 - "Community 338"
 Cohesion: 0.13
@@ -1923,24 +1981,24 @@ Cohesion: 0.17
 Nodes (11): Global Constraints, Spotify Coverage Stats + Not-Found Retry Implementation Plan, Task 1: Repository — `spotify_stats_for_year`, Task 2: Coverage handler merges `spotify_weeks`, Task 3: Repository — retry reset, pending count, date filters on not-found list, Task 4: `GET /tracks/spotify-not-found` — publish-date query params, Task 5: `POST /admin/spotify/retry-not-found` endpoint, Task 6: Route registration — Terraform + OpenAPI + generated types (+3 more)
 
 ### Community 340 - "Community 340"
-Cohesion: 0.05
-Nodes (38): ADR-0016: Label enrichment subsystem (multi-vendor consensus, async), Consequences, Context, Decision, ADR-0017: Artist enrichment mirrors label enrichment (parallel package, not shared engine), Consequences, Context, Decision (+30 more)
+Cohesion: 0.10
+Nodes (17): Artist AI Sandbox, Run, Setup, Tests, Enrichment Split Lab, Setup, Tests (all mocked, no live calls), Use (+9 more)
 
 ### Community 341 - "Community 341"
 Cohesion: 0.18
-Nodes (10): API Gateway access logs, API Lambda (`clouder-prod-collector-api`), Aurora PostgreSQL logs, Canonicalization worker (`clouder-prod-canonicalization-worker`), Logs, Migration Lambda (`clouder-prod-db-migration`), Overview dashboard, Spotify search worker (`clouder-prod-spotify-search-worker`) (+2 more)
+Nodes (10): API Gateway access logs, API Lambda (`clouder-prod-collector-api`), Canonicalization worker (`clouder-prod-canonicalization-worker`), Logs, Migration Lambda (`clouder-prod-db-migration`), Overview dashboard, PostgreSQL logs, Spotify search worker (`clouder-prod-spotify-search-worker`) (+2 more)
 
 ### Community 342 - "Community 342"
 Cohesion: 0.22
 Nodes (8): Done when, File structure, Phase 1 · Increment 3 — Catalog + Ops Export Lambdas — Implementation Plan, Task 0: Branch off origin/main, Task 1: `catalog_export` handler (Data API → NDJSON), Task 2: `ops_log_export` handler (CloudWatch Logs → NDJSON), Task 3: Terraform — Glue tables, IAM roles, Lambda functions, log groups, Tasks
 
 ### Community 343 - "Community 343"
-Cohesion: 0.23
-Nodes (12): count_rows(), Minimal ingest_runs row: source_entities/source_relations.last_run_id are FKs, seed_run(), Race safety and rollback of canonicalization on a real Postgres., Another run holds an uncommitted claim on one artist; this run must wait,     th, test_concurrent_run_reuses_identity_claimed_first(), test_failed_chunk_rolls_back_its_identity_claims(), Canonical output on a real Postgres. Must pass unchanged before and after the se (+4 more)
+Cohesion: 0.07
+Nodes (29): 1. The light profile, version `light-1`, 2. clouder-analyzer (private repo, Windows PC), 3. clouder-core: the feature store, 4. Labels, 5. Models (ML worker), 6. API and UI, Admin: an "Audio profile" card next to "AI analysis", Analyzer and image (+21 more)
 
 ### Community 345 - "Community 345"
-Cohesion: 0.17
-Nodes (15): _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic(), _merge_narrative(), _rank_list_round_robin(), Multi-vendor consensus aggregator for LabelInfo cells.  The single public entry (+7 more)
+Cohesion: 0.06
+Nodes (48): _build_merge_client(), lambda_handler(), SQS-driven Lambda that enriches a single label per invocation., _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic() (+40 more)
 
 ### Community 346 - "Community 346"
 Cohesion: 0.25
@@ -1951,7 +2009,7 @@ Cohesion: 0.39
 Nodes (7): _patch_clients(), test_dispatch_claims_creates_run_and_enqueues(), test_dispatch_disabled_does_nothing(), test_dispatch_no_claims_skips_run(), test_dispatch_no_config_does_nothing(), test_try_dispatch_for_track_resolves_label(), test_try_dispatch_for_track_skips_when_no_label()
 
 ### Community 349 - "Community 349"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (3): FakeAutoRepo, FakeRepo, test_handler_enriches_one_artist()
 
 ### Community 350 - "Community 350"
@@ -1979,8 +2037,8 @@ Cohesion: 0.25
 Nodes (7): Adding RU later, Catalog file, Domain terms — never translated, i18n Setup · CLOUDER iter-2a, Init, Library, Usage
 
 ### Community 357 - "Community 357"
-Cohesion: 0.17
-Nodes (8): cache, demoCover(), dots(), f(), MOTIFS, Palette, PALETTES, coverOf()
+Cohesion: 0.20
+Nodes (6): cache, dots(), f(), MOTIFS, Palette, PALETTES
 
 ### Community 358 - "Community 358"
 Cohesion: 0.13
@@ -2000,15 +2058,15 @@ Nodes (10): engines, node, pnpm, name, js-yaml@>=4.0.0 <4.3.2, pnpm, overrides, 
 
 ### Community 362 - "Community 362"
 Cohesion: 0.16
-Nodes (22): _ctx(), _event(), Integration tests for GET /admin/coverage., reset_caches(), test_coverage_db_not_configured_503(), test_coverage_keeps_hidden_styles_flagged(), test_coverage_merges_spotify_weeks(), test_coverage_merges_youtube_weeks() (+14 more)
+Nodes (23): _ctx(), _event(), Integration tests for GET /admin/coverage., reset_caches(), test_coverage_db_not_configured_503(), test_coverage_keeps_hidden_styles_flagged(), test_coverage_merges_analysis_weeks(), test_coverage_merges_spotify_weeks() (+15 more)
 
 ### Community 363 - "Community 363"
-Cohesion: 0.15
-Nodes (19): _beatport_track_row(), _make_data_api(), _make_repo(), list_tracks with tags_repo attaches artists, label, bpm, mix_name,     spotify_r, When tags_repo is omitted, tags field defaults to empty tuple., test_create_inserts_row_and_returns_playlist(), test_create_raises_limit_reached_at_200(), test_create_translates_unique_violation_to_name_conflict() (+11 more)
+Cohesion: 0.18
+Nodes (18): _beatport_track_row(), _make_data_api(), _make_repo(), test_create_inserts_row_and_returns_playlist(), test_create_passes_is_master_and_returns_it(), test_create_raises_limit_reached_at_200(), test_create_translates_unique_violation_to_name_conflict(), test_get_filters_soft_deleted() (+10 more)
 
 ### Community 364 - "Community 364"
-Cohesion: 0.31
-Nodes (17): _build(), _playlist(), Publish/import service orchestration. Repository + Spotify client are MagicMock, When set_cover raises, set_publish_state is called with     mark_dirty=True, and, test_publish_404_when_not_found(), test_publish_cover_failure_marks_dirty(), test_publish_empty_playlist_raises(), test_publish_first_time_creates_then_replaces_then_persists() (+9 more)
+Cohesion: 0.29
+Nodes (19): _build(), _playlist(), Publish/import service orchestration. Repository + Spotify client are MagicMock, When set_cover raises, set_publish_state is called with     mark_dirty=True, and, test_publish_404_when_not_found(), test_publish_cover_failure_marks_dirty(), test_publish_dedupes_shared_spotify_ids(), test_publish_empty_playlist_raises() (+11 more)
 
 ### Community 365 - "Community 365"
 Cohesion: 0.25
@@ -2023,12 +2081,12 @@ Cohesion: 0.20
 Nodes (9): Global Constraints, Phase 3 — Safe deploy: reproducible package, API aliases, smoke-gated rollback Implementation Plan, Review Focus, Task 1: Byte-reproducible Lambda zip, Task 2: `live` aliases for the six API functions, Task 3: Smoke test, Task 4: Snapshot, smoke, roll back in `deploy.yml`, Task 5: Docs (+1 more)
 
 ### Community 368 - "Community 368"
-Cohesion: 0.12
-Nodes (9): UpsertUserCmd, _ctx(), FakeKms, FakeRepo, End-to-end auth flow with in-memory fakes for KMS, OAuth, repo., In-memory KMS envelope: identity-encrypts. Sufficient to verify wiring., test_full_login_to_logout_flow(), test_non_premium_blocks_at_callback() (+1 more)
+Cohesion: 0.11
+Nodes (16): ArtistsListResponse, LabelsListResponse, demoCover(), aiChecked(), aiRep(), aiVerdict(), CategoryTrackQuery, commentCount() (+8 more)
 
 ### Community 369 - "Community 369"
-Cohesion: 0.09
-Nodes (30): Aurora Data API persistence for auto-enrichment config + artist claim state., _utc_now(), _utc_now(), datetime, _pg_date(), _pg_text_array(), Aurora Data API persistence for label enrichment., Vendor date ('2025-12-14', '2025-12', '2025') -> ISO date for CAST(... AS date). (+22 more)
+Cohesion: 0.07
+Nodes (23): Aurora Data API persistence for auto-enrichment config + artist claim state., _utc_now(), ImportTrackInput, Batch-import Spotify tracks; return one clouder_tracks.id per input.          On, _b64d(), _b64e(), _parse_expires_at(), Read + KMS-decrypt + refresh the user's Spotify OAuth access token.  Storage sha (+15 more)
 
 ### Community 370 - "Community 370"
 Cohesion: 0.25
@@ -2039,12 +2097,12 @@ Cohesion: 0.25
 Nodes (8): Import resolution, Orphan `spotify_playlist_id` (user deleted Spotify playlist manually), Partial-publish failure, Retry + errors, Scope, `spotify_user_client.py`, Spotify Web API Integration, Token lifecycle
 
 ### Community 373 - "Community 373"
-Cohesion: 0.23
-Nodes (14): _make_grounding_chunk(), _mock_response(), Tests for GeminiFlashAdapter using injected fake clients., 503 UNAVAILABLE errors are retried with exponential backoff., Quota errors are retried; success on the third attempt counts as ok., When grounding_metadata has no URLs, copy parsed.sources into citations., test_run_bad_json(), test_run_exception_path() (+6 more)
+Cohesion: 0.25
+Nodes (13): _make_grounding_chunk(), _mock_response(), Tests for GeminiFlashAdapter using injected fake clients., 503 UNAVAILABLE errors are retried with exponential backoff., Quota errors are retried; success on the third attempt counts as ok., When grounding_metadata has no URLs, copy parsed.sources into citations., test_run_bad_json(), test_run_falls_back_to_parsed_sources_for_citations() (+5 more)
 
 ### Community 374 - "Community 374"
-Cohesion: 0.12
-Nodes (26): _make_adapter(), _make_llm_client(), Tests for TavilyDeepSeekAdapter using httpx.MockTransport and MagicMock LLM., Second Tavily call fails — first-pass results still flow through., Handler that distinguishes general vs social pass by include_domains key., _tavily_error_transport(), _tavily_ok_transport(), test_bad_json_from_deepseek() (+18 more)
+Cohesion: 0.19
+Nodes (16): _make_adapter(), _make_llm_client(), Tests for TavilyDeepSeekAdapter using httpx.MockTransport and MagicMock LLM., Second Tavily call fails — first-pass results still flow through., Handler that distinguishes general vs social pass by include_domains key., _tavily_error_transport(), _tavily_ok_transport(), test_bad_json_from_deepseek() (+8 more)
 
 ### Community 375 - "Community 375"
 Cohesion: 0.25
@@ -2059,20 +2117,20 @@ Cohesion: 0.22
 Nodes (14): _block(), Terraform and deploy-workflow contracts for auto-ingest., Text of the top-level block that starts with `header` (up to the next top-level, _statement(), test_api_lambda_can_start_auto_ingest(), test_api_lambda_logs_in_to_beatport_like_auto_ingest(), test_auto_ingest_crashes_and_timeouts_raise_the_errors_alarm(), test_auto_ingest_lambda_env_matches_the_api_ingest() (+6 more)
 
 ### Community 378 - "Community 378"
-Cohesion: 0.10
-Nodes (20): YTMusicLookup is implemented (not a stub): no ISRC search on YT Music., test_ytmusic_lookup_by_isrc_returns_none_not_stub(), FakeYT, test_isrc_lookup_always_none(), test_metadata_falls_back_to_videos_when_songs_empty(), test_metadata_skips_results_without_video_id(), test_metadata_uses_songs_pass_first(), test_build_query_joins_and_collapses_whitespace() (+12 more)
+Cohesion: 0.09
+Nodes (22): YTMusicLookup is implemented (not a stub): no ISRC search on YT Music., test_ytmusic_lookup_by_isrc_returns_none_not_stub(), FakeYT, test_isrc_lookup_always_none(), test_metadata_falls_back_to_videos_when_songs_empty(), test_metadata_skips_results_without_video_id(), test_metadata_uses_songs_pass_first(), test_build_query_joins_and_collapses_whitespace() (+14 more)
 
 ### Community 379 - "Community 379"
 Cohesion: 0.36
 Nodes (7): FakeS3Client, _meta(), Spotify raw results must not overwrite each other across follow-up batches.  `_e, _storage(), test_key_falls_back_to_timestamp_when_batch_id_missing(), test_key_keeps_date_and_correlation_partitions(), test_two_batches_of_one_chain_do_not_collide()
 
 ### Community 380 - "Community 380"
-Cohesion: 0.22
-Nodes (7): _default_post(), Thin Tavily REST wrapper (stdlib only) with deterministic credit counting.  Pric, TavilyClient, make_client(), test_extract_counts_credits_per_five_urls(), test_extract_empty_is_free_noop(), test_search_counts_one_credit_and_sends_params()
+Cohesion: 0.10
+Nodes (23): AI_ANALYZERS, AiSummary(), Analysis, ANALYSIS_GHOST, Bucket, cssColor(), fmt(), lastResult() (+15 more)
 
 ### Community 381 - "Community 381"
-Cohesion: 0.29
-Nodes (12): _make(), test_create_session_inserts_row(), test_delete_vendor_token(), test_get_active_session_filters_by_revoked_and_expiry(), test_get_user_by_spotify_id_returns_user_row(), test_get_vendor_token_decodes_bytes(), test_list_user_sessions_returns_active_only(), test_revoke_all_sessions_for_user() (+4 more)
+Cohesion: 0.20
+Nodes (19): MoveResult, TransferResult, _call(), FakeDataApi, FakeTriage, _finalize(), ml(), _move() (+11 more)
 
 ### Community 382 - "Community 382"
 Cohesion: 0.20
@@ -2083,8 +2141,8 @@ Cohesion: 0.19
 Nodes (11): Mirror merged.ai_content into clouder_artists.is_ai_suspected when confidence >=, ArtistInfo, _mock_response(), test_run_returns_error_when_no_parse(), test_run_returns_parsed(), _valid_parsed(), _mock_response(), Tests for OpenAIGPTAdapter using injected fake clients. (+3 more)
 
 ### Community 384 - "Community 384"
-Cohesion: 0.15
-Nodes (17): beatport_track_url(), build_playlist_export(), _decode_merged(), fetch_entity_info(), _fetch_info(), Assemble the full playlist export payload (tracks + comments + enrichment).  The, Build the export payload. Pure — all reads happen before this call., Decode a `merged` JSONB blob and drop admin-only fields. (+9 more)
+Cohesion: 0.08
+Nodes (28): Return decoded merged ArtistInfo for a user-facing detail page.          When `c, artist_stats_sql(), label_stats_sql(), parse_stats(), A label's / an artist's catalog tracks, and how many of them the user put in cat, beatport_track_url(), _decode_merged(), fetch_entity_info() (+20 more)
 
 ### Community 385 - "Community 385"
 Cohesion: 0.29
@@ -2104,11 +2162,11 @@ Nodes (6): Increment 1 — Telemetry SDK, Increment 2 — Ingest landing, Increm
 
 ### Community 389 - "Community 389"
 Cohesion: 0.05
-Nodes (47): DataAPIClient, _from_field(), Thin wrapper over AWS RDS Data API., Consecutive groups whose JSON size stays within `budget`; an item larger     tha, Send parameter sets in requests that stay under the Data API's body         limi, _size_chunks(), _to_field(), _to_parameter() (+39 more)
+Nodes (46): Daily Aurora catalog snapshot to the analytics lake (bronze/catalog_export/).  R, DataAPIClient, _from_field(), _pg_client(), Thin wrapper over AWS RDS Data API., One per container: it holds the connections (ADR-0032)., _to_field(), _to_parameter() (+38 more)
 
 ### Community 390 - "Community 390"
-Cohesion: 0.09
-Nodes (23): CaptureFixture, _enable_all_stubs(), Contract tests — every stub vendor satisfies LookupProvider/ExportProvider Proto, MonkeyPatch, Unit tests for provider registry and VENDORS_ENABLED gating., Disabled vendor must not instantiate its provider — important so     that unrela, Regression guard: every enricher built from `_BUILDERS` must expose     a unique, test_disabled_vendor_does_not_build_bundle() (+15 more)
+Cohesion: 0.17
+Nodes (13): MonkeyPatch, test_factory_defaults_to_the_data_api(), test_factory_returns_one_pg_client_for_postgres(), Unit tests for provider registry and VENDORS_ENABLED gating., Disabled vendor must not instantiate its provider — important so     that unrela, Regression guard: every enricher built from `_BUILDERS` must expose     a unique, test_disabled_vendor_does_not_build_bundle(), test_enabled_vendors_empty() (+5 more)
 
 ### Community 391 - "Community 391"
 Cohesion: 0.14
@@ -2117,6 +2175,10 @@ Nodes (13): After merge, Auto-ingest Phase B (planner, scheduler, runner, admin)
 ### Community 392 - "Community 392"
 Cohesion: 0.38
 Nodes (3): FakeRepo, test_get_auto_config_returns_defaults(), test_put_auto_config_persists_with_artists_kind()
+
+### Community 393 - "Community 393"
+Cohesion: 0.27
+Nodes (5): _add_track(), FakeRepo, test_add_track_collects_comments_of_a_new_track(), test_add_track_skips_comments_when_already_present(), test_dispatches_for_each_track_to_collect()
 
 ### Community 394 - "Community 394"
 Cohesion: 0.33
@@ -2127,28 +2189,28 @@ Cohesion: 0.29
 Nodes (10): _ctx(), _event(), FakeRepo, _install(), Integration tests for GET /tracks/spotify-not-found date filters., reset_caches(), test_not_found_bad_date_400(), test_not_found_from_after_to_400() (+2 more)
 
 ### Community 397 - "Community 397"
-Cohesion: 0.27
-Nodes (4): CountingClient, main(), Counts each Data API call the repository makes (begin/commit are calls too)., run_once()
+Cohesion: 0.12
+Nodes (19): _ids(), _planar(), Similar tracks on real PostgreSQL + pgvector: the embeddings table, its writes,, A unit vector at cosine *c* from the seed axis [1, 0, …]: distance 1 - c., A text vector: *head* then zeros., repo(), similar(), test_artist_centroid_excludes_artists_tracks_and_ai() (+11 more)
 
 ### Community 398 - "Community 398"
-Cohesion: 0.18
-Nodes (11): 4.10 Step 2 progress UI in bulk mode, 4.1 `TriageBlockHeader` finalize CTA (replaces placeholder), 4.2 `TriageDetailPage` wiring, 4.3 `FinalizeModal` — confirm variant, 4.4 `ConfirmVariant`, 4.5 `FinalizeSummaryRow`, 4.6 `BlockerVariant`, 4.7 `FinalizeBlockerRow` (+3 more)
+Cohesion: 0.19
+Nodes (17): _call(), FakeRepo, FakeS3, FakeSQS, _item(), POST /v1/analysis/features: the analyzer uploads light-1 profiles (service token, reset_caches(), test_features_accepts_valid_vector() (+9 more)
 
 ### Community 399 - "Community 399"
 Cohesion: 0.40
 Nodes (4): ADR-0010: Tap-to-assign curation UX, Consequences, Context, Decision
 
 ### Community 400 - "Community 400"
-Cohesion: 0.17
-Nodes (5): Only one SSM env set → SSM branch is skipped, SM JSON path runs., Spotify creds stored as JSON {client_id, client_secret} in Secrets Manager., test_api_settings_require_raw_bucket(), test_spotify_credentials_resolved_from_secret_arn(), test_spotify_partial_ssm_falls_through_to_secrets_manager()
+Cohesion: 0.14
+Nodes (7): Only one SSM env set → SSM branch is skipped, SM JSON path runs., Spotify creds stored as JSON {client_id, client_secret} in Secrets Manager., Aurora is gone (ADR-0032): DB call sites gate on is_configured, so RDS must pass, test_api_settings_require_raw_bucket(), test_db_gate_needs_no_aurora_arns_on_rds(), test_spotify_credentials_resolved_from_secret_arn(), test_spotify_partial_ssm_falls_through_to_secrets_manager()
 
 ### Community 401 - "Community 401"
 Cohesion: 0.27
 Nodes (8): CollectionRow, CommentRow, Return ALL comments (up to limit_per_track) for many tracks at once.          Re, _event(), FakeCommentsRepo, test_limit_defaults_and_caps(), test_no_collection_returns_pending_envelope(), test_returns_collected_comments()
 
 ### Community 402 - "Community 402"
-Cohesion: 0.20
-Nodes (14): delete_user(), Return rows deleted per table and audit cells cleared per `table.column`., users(), _cleanup(), _count(), _holding(), delete_user against real Postgres: nothing of the user survives, nobody else is, _seed_singleton_audit() (+6 more)
+Cohesion: 0.29
+Nodes (10): _cleanup(), _count(), _holding(), delete_user against real Postgres: nothing of the user survives, nobody else is, _seed_singleton_audit(), _seed_user(), test_delete_user_leaves_nothing(), _user_columns() (+2 more)
 
 ### Community 403 - "Community 403"
 Cohesion: 0.25
@@ -2203,8 +2265,8 @@ Cohesion: 0.18
 Nodes (11): Delivery metrics, Dependencies, Deploy, Deploy pipeline, Frontend deploy, GitHub Secrets, How a change reaches production, Manual operations (+3 more)
 
 ### Community 420 - "Community 420"
-Cohesion: 0.33
-Nodes (9): build_openapi(), _build_server(), _collect_pydantic_schemas(), _error(), main(), _make_response(), _operation(), Pull JSON Schemas from pydantic models, rewriting refs into the OpenAPI namespac (+1 more)
+Cohesion: 0.30
+Nodes (11): build_openapi(), _build_server(), _collect_pydantic_schemas(), _entity_tracks_route(), _error(), main(), _make_response(), _operation() (+3 more)
 
 ### Community 421 - "Community 421"
 Cohesion: 0.22
@@ -2223,44 +2285,44 @@ Cohesion: 0.22
 Nodes (8): Global Constraints, Phase 7 — SPA demo on sample data (GitHub Pages) Implementation Plan, Review Focus, Task 1: Sample catalog + in-memory store, Task 2: MSW handlers + worker start, Task 3: Wire the demo mode into the app, Task 4: One Pages site — landing, `/lineage/`, `/demo/`, Task 5: PR, review, merge, deploy, verify
 
 ### Community 425 - "Community 425"
-Cohesion: 0.24
-Nodes (14): _extract_route_key(), _parse_pagination_params(), _handle_get_styles(), _handle_list(), _handle_put_my_styles(), Catalog reads: track and album lists, styles, the curation funnel., Aurora Data API persistence for per-user style selection., _build_repository() (+6 more)
+Cohesion: 0.12
+Nodes (20): _assert_same_head(), _awkward(), _category_data(), _head(), _keep_data(), Over MAX_TRAIN_ROWS rows (oldest first), the keep head fits the newest ones, kee, A keep whose category is not alive (deleted, or None) has no button to match: ou, n=10 < D: the PCA is a projection onto the train rows, not a full rotation (the (+12 more)
 
 ### Community 427 - "Community 427"
 Cohesion: 0.24
 Nodes (12): _block(), _caps(), _quota(), Background workers cannot take the API's Lambda capacity (postmortem 2026-10-11), Event source mapping name → the variable that holds its maximum_concurrency., prod.tfvars wins over the default, as in every plan and apply., test_account_concurrency_alarm_warns_before_the_quota(), test_api_5xx_alarm() (+4 more)
 
 ### Community 428 - "Community 428"
-Cohesion: 0.13
-Nodes (5): Data, Lineage, Aurora side, Engineering highlights, Operations, Postmortems
+Cohesion: 0.12
+Nodes (5): Data, Lineage, PostgreSQL side, Engineering highlights, Operations, Postmortems
 
 ### Community 429 - "Community 429"
 Cohesion: 0.25
 Nodes (8): Alternatives considered, Architecture, Design: the CLOUDER data platform, Evolution, Failure modes, Goals, Non-goals, SLOs
 
 ### Community 430 - "Community 430"
-Cohesion: 0.07
-Nodes (28): get_prompt(), load_builtin_prompts(), Import the built-in prompt modules so they self-register., register(), _make_prompt(), test_registry_register_and_get(), test_registry_rejects_duplicate(), get_prompt() (+20 more)
+Cohesion: 0.25
+Nodes (9): get_prompt(), load_builtin_prompts(), Import the built-in prompt modules so they self-register., register(), get_prompt(), load_builtin_prompts(), Import the built-in prompt modules so they self-register.      Safe to call mult, register() (+1 more)
 
 ### Community 431 - "Community 431"
 Cohesion: 0.14
 Nodes (13): Global Constraints, Phase 1 — CI access to AWS, a truthful Terraform plan, Dependabot Implementation Plan, Review Focus, Task 0: Pre-flight (out-of-band, no commit), Task 1: Read-only plan role in Terraform, Task 2: One `prod.tfvars`, a committed provider lock, a sensitive budget, Task 3: Workflows read the same inputs; no secrets in shell; package before credentials; one deploy at a time, Task 4: PR A — open, verify the plan, merge, deploy, wire the plan role (+5 more)
 
 ### Community 432 - "Community 432"
-Cohesion: 0.19
-Nodes (15): _b64d(), _b64e(), _OAuthClientLike, _parse_expires_at(), Read + KMS-decrypt + refresh the user's Spotify OAuth access token.  Storage sha, ResolvedSpotifyToken, SpotifyTokenResolver, _b64() (+7 more)
+Cohesion: 0.14
+Nodes (18): KmsEnvelope, KMS envelope encryption with AES-GCM and a 5-min in-memory data-key cache., Wraps KMS GenerateDataKey/Decrypt with AES-GCM and a small TTL cache., _OAuthClientLike, SpotifyTokenResolver, _make_kms_client(), test_decrypt_caches_unwrapped_data_key(), test_encrypt_caches_data_key_within_ttl() (+10 more)
 
 ### Community 433 - "Community 433"
 Cohesion: 0.40
 Nodes (4): ClouderTheme, magenta, MantineThemeOther, neutral
 
 ### Community 434 - "Community 434"
-Cohesion: 0.31
-Nodes (11): Deterministic Beatport-shaped raw tracks for canonicalization tests and benchmar, synthetic_week(), _merge_snapshot(), _process(), Replays of stored runs on a real Postgres: event time decides, not processing or, test_out_of_order_replays_converge(), test_replaying_an_older_run_keeps_newer_values(), test_replaying_the_same_run_changes_nothing_and_keeps_updated_at() (+3 more)
+Cohesion: 0.12
+Nodes (14): ResolveVars, ReviewCell, reviewKey(), useResolveYoutubeReview(), useYoutubeReview(), YoutubeReview, YoutubeReviewTrack, AdminYoutubeReviewPage() (+6 more)
 
 ### Community 435 - "Community 435"
 Cohesion: 0.06
-Nodes (43): _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic(), _merge_narrative(), _rank_list_round_robin(), Multi-vendor consensus aggregator for ArtistInfo cells.  The single public entry (+35 more)
+Nodes (34): aggregate(), build_deepseek_client(), build_vendors(), list_fixtures(), list_vendors(), _parse_csv(), Merge per-vendor cells in a run into consensus ArtistInfo per fixture., Run the prompts × vendors × fixtures matrix. (+26 more)
 
 ### Community 436 - "Community 436"
 Cohesion: 0.50
@@ -2279,12 +2341,12 @@ Cohesion: 0.28
 Nodes (6): Clip, CLIPS, DemoError, CLIP_MS, first(), firstOpenBlock()
 
 ### Community 440 - "Community 440"
-Cohesion: 0.20
-Nodes (4): created, Props, server, TODAY
+Cohesion: 0.15
+Nodes (15): _client(), _event(), PausableRepo, Spotify rate limits: pace requests, and treat a long ban as a pause, not an erro, _Response, _run(), _setup(), test_a_long_ban_pauses_the_search_instead_of_failing() (+7 more)
 
 ### Community 441 - "Community 441"
-Cohesion: 0.14
-Nodes (14): Canonicalizer, FakeRepo, Two artists with the same name but different beatport_ids must create     two se, _raw_track(), test_canonicalizer_auto_creates_entities_when_no_matches(), test_canonicalizer_reuses_existing_identity_and_updates_track(), test_canonicalizer_threads_key_into_create_track_cmd(), test_dry_run_reports_creations_and_writes_nothing() (+6 more)
+Cohesion: 0.11
+Nodes (7): FakeInvoke, FakeLambda, FakeSfn, _Paginator, rds_cutover.py freeze/unfreeze restores exactly what it found; invoke never hide, test_clone_fails_on_any_error_or_mismatch(), test_freeze_then_unfreeze_round_trip()
 
 ### Community 442 - "Community 442"
 Cohesion: 0.70
@@ -2315,8 +2377,8 @@ Cohesion: 0.60
 Nodes (4): _load_migration(), _read_source(), test_revision_metadata(), test_upgrade_creates_user_vendor_tokens_table()
 
 ### Community 450 - "Community 450"
-Cohesion: 0.60
-Nodes (4): _load_migration(), Sanity check that migration 19 has a clean revision chain., test_migration_19_chain(), test_migration_19_upgrade_downgrade_callable()
+Cohesion: 0.53
+Nodes (5): _load_migration(), Sanity check that migration 19 has a clean revision chain., test_migration_19_chain(), test_migration_19_upgrade_downgrade_callable(), test_migration_53_chain()
 
 ### Community 451 - "Community 451"
 Cohesion: 0.23
@@ -2335,12 +2397,12 @@ Cohesion: 0.14
 Nodes (13): Global constraints, Review focus, Task 10: Docs and guards, Task 1: Migration 38 and models, Task 2: `AnalysisMixin` (repository), Task 3: Request schemas, Task 4: Routes, Task 5: Authorizer service branch (+5 more)
 
 ### Community 457 - "Community 457"
-Cohesion: 0.31
-Nodes (6): _build_search_query(), _lat(), Tavily + DeepSeek two-stage adapter.  Stage 1: Tavily search retrieves relevant, Build a focused Tavily query from the rendered user prompt.      The current pro, TavilyDeepSeekAdapter, _zero_usage()
+Cohesion: 0.07
+Nodes (19): xAI Grok adapter via the Responses API., Best-effort serialization for the `raw` field.      SDK Response objects use Typ, _to_dict(), XAIGrokAdapter, PerplexitySonarAdapter, Perplexity sonar adapter via httpx., _build_search_query(), _lat() (+11 more)
 
 ### Community 459 - "Community 459"
-Cohesion: 0.27
-Nodes (5): declared(), pinned(), Python deps are declared in .in files and locked in the .txt files CI and packag, test_every_declared_dependency_is_pinned(), test_shared_pins_are_equal()
+Cohesion: 0.18
+Nodes (20): _median(), The imputer's statistic, column by column: ma.median (strategy="median") argsort, Artifact, as_text(), _concat(), embed(), fit(), from_npz() (+12 more)
 
 ### Community 461 - "Community 461"
 Cohesion: 0.18
@@ -2359,8 +2421,8 @@ Cohesion: 0.32
 Nodes (7): _admin_event(), End-to-end: POST /admin/labels/enrich → SQS stub → worker → DB.  Real DB writes, Wire repository + SQS to a shared stub so the API & worker see the same state., repo_and_sqs(), _stub_vendor_response(), test_e2e_post_by_label_id_writes_full_chain(), test_e2e_post_then_worker_writes_full_chain()
 
 ### Community 470 - "Community 470"
-Cohesion: 0.12
-Nodes (6): _first(), _plan_step(), CI hardening around AWS (ADR-0028): same inputs for plan and apply, secrets only, test_frontend_dependencies_install_before_any_aws_credentials(), test_lambda_is_packaged_before_any_aws_credentials(), test_plan_and_apply_get_the_same_inputs()
+Cohesion: 0.11
+Nodes (9): _first(), _plan_step(), CI hardening around AWS (ADR-0028): same inputs for plan and apply, secrets only, _run_frontend_deploy(), test_frontend_build_mode_never_touches_aws(), test_frontend_dependencies_install_before_any_aws_credentials(), test_frontend_publish_mode_installs_nothing(), test_lambda_is_packaged_before_any_aws_credentials() (+1 more)
 
 ### Community 471 - "Community 471"
 Cohesion: 0.50
@@ -2371,8 +2433,8 @@ Cohesion: 0.50
 Nodes (4): Cross-feature invalidations, Data Flow, Mutation patterns, Query keys (`lib/queryKeys.ts`)
 
 ### Community 475 - "Community 475"
-Cohesion: 0.18
-Nodes (21): CreateTriageBlockDialog(), CreateTriageBlockDialogProps, dayOf(), fmtDay(), localToday(), utcDay(), weekStartMs(), Props (+13 more)
+Cohesion: 0.09
+Nodes (30): CreateTriageBlockDialog(), CreateTriageBlockDialogProps, dayOf(), fmtDay(), localToday(), utcDay(), weekStartMs(), Props (+22 more)
 
 ### Community 476 - "Community 476"
 Cohesion: 0.67
@@ -2387,8 +2449,8 @@ Cohesion: 0.83
 Nodes (3): downgrade(), _quote_identifier(), upgrade()
 
 ### Community 516 - "Community 516"
-Cohesion: 0.12
-Nodes (15): fmt(), IngestForm(), Props, RunProgressToast(), RunPayload, TERMINAL, useRunPoller(), IngestInput (+7 more)
+Cohesion: 0.10
+Nodes (20): getAuthSnapshot(), bootstrapPromise(), completeBootstrap(), promise, resetBootstrapForTests(), requireAdmin(), redirectIfAuthenticated(), requireAuth() (+12 more)
 
 ### Community 517 - "Community 517"
 Cohesion: 0.16
@@ -2415,8 +2477,8 @@ Cohesion: 0.15
 Nodes (12): 1. Credentials and token, 2. Which periods to ingest, 3. Scheduling, 4. Running, 5. Admin, 6. Observability, docs, rollout, Auto-ingest — design, Constraints (+4 more)
 
 ### Community 543 - "Community 543"
-Cohesion: 0.15
-Nodes (25): Client, Repo, run(), song(), test_a_normal_run_reconciles_once(), test_an_unrecognised_block_pauses_like_a_ban(), test_bad_result_data_is_skipped_per_track(), test_ban_mid_batch_releases_rest_and_pauses() (+17 more)
+Cohesion: 0.05
+Nodes (66): BaseException, YoutubeSearchMessage, get_youtube_search_worker_settings(), YoutubeSearchWorkerSettings, _blocked_until_waking_db(), _correlation_id(), _default_client(), _ErrorStreak (+58 more)
 
 ### Community 544 - "Community 544"
 Cohesion: 0.25
@@ -2451,8 +2513,8 @@ Cohesion: 0.25
 Nodes (8): After (production, 2026-10-07), Backfill: replaying the raw zone, Before (2026-10-07), How to run, Not done, and why, What changed, What it buys, Why
 
 ### Community 552 - "Community 552"
-Cohesion: 0.43
-Nodes (6): _correlation_id(), lambda_handler(), _event(), test_login_rejects_unknown_redirect_uri(), test_login_returns_302_with_state_and_verifier_cookies(), test_login_unknown_route_returns_404()
+Cohesion: 0.16
+Nodes (16): _repo(), test_attach_run_updates_last_run_id(), test_claim_empty_input_is_noop(), test_claim_inserts_brand_new_label(), test_claim_reclaims_stale_queued_via_update(), test_claim_retries_failed_label_via_update(), test_claim_skips_when_neither_update_nor_insert_match(), test_get_config_parses_jsonb_strings() (+8 more)
 
 ### Community 554 - "Community 554"
 Cohesion: 0.33
@@ -2463,8 +2525,8 @@ Cohesion: 0.50
 Nodes (4): ADR-0024: Replayable canonicalization and a Step Functions backfill, Consequences, Context, Decision
 
 ### Community 556 - "Community 556"
-Cohesion: 0.10
-Nodes (24): _no_content(), BadQueryParamError, InvalidTagColorError, InvalidTagNameError, InvalidTagPayloadError, Invalid query parameter value (HTTP 400)., TagNameConflictError, TagNotFoundError (+16 more)
+Cohesion: 0.22
+Nodes (16): _aurora_dsn(), _build_alembic_database_url(), _db_backend(), _dsn(), _iam_dsn(), lambda_handler(), Lambda handler that executes Alembic migrations and the Aurora → RDS clone (ADR-, The `upgrade` target: RDS once DB_BACKEND=postgres, Aurora until then. (+8 more)
 
 ### Community 557 - "Community 557"
 Cohesion: 0.50
@@ -2496,7 +2558,7 @@ Nodes (9): 10. i18n Keys, 13. Open Items, Edge Cases, Future Flags, 14. Acceptan
 
 ### Community 564 - "Community 564"
 Cohesion: 0.33
-Nodes (5): _block(), Every Lambda runs under its own least-privilege role (matrix derived from env +, role_block(), test_each_role_writes_only_its_own_logs(), test_role_matrix()
+Nodes (8): _block(), q(), Every Lambda runs under its own least-privilege role (matrix derived from env +, role_block(), test_each_role_writes_only_its_own_logs(), test_every_aurora_lambda_can_reach_postgres(), test_ml_worker_reads_profiles_and_owns_models(), test_role_matrix()
 
 ### Community 566 - "Community 566"
 Cohesion: 0.25
@@ -2504,15 +2566,15 @@ Nodes (7): Global Constraints, Review Focus, Task 1: Retention and lake protecti
 
 ### Community 567 - "Community 567"
 Cohesion: 0.05
-Nodes (59): AppleExporter, Apple export stub — raises VendorDisabledError until implemented., AppleLookup, Apple lookup stub — raises VendorDisabledError until implemented., Application-level errors for the collector Lambda., Raised when a registry lookup cannot be served. The .reason attribute     discri, VendorDisabledError, DeezerExporter (+51 more)
+Nodes (56): AppleExporter, Apple export stub — raises VendorDisabledError until implemented., AppleLookup, Apple lookup stub — raises VendorDisabledError until implemented., Raised when a registry lookup cannot be served. The .reason attribute     discri, VendorDisabledError, DeezerExporter, Deezer export stub — raises VendorDisabledError until implemented. (+48 more)
 
 ### Community 570 - "Community 570"
 Cohesion: 0.38
 Nodes (4): Telemetry is kept 400 days in bronze and silver; the lake survives a destroy (pr, _rule(), test_bronze_events_expire_with_the_silver_window(), test_firehose_error_records_expire()
 
 ### Community 571 - "Community 571"
-Cohesion: 0.25
-Nodes (8): Aurora, Cold-start behaviour, Data protection, IAM authentication, Master RDS secret retention, Migrator role IAM grant, Read-only role for an agent, Serverless v2 scaling
+Cohesion: 0.18
+Nodes (13): PgClient, `PgClient()` connects with IAM from DB_HOST/DB_PORT/DB_NAME/DB_USER;     `PgClie, client(), _kill(), _pid(), PgClient against real Postgres: Data API value forms, parameter typing, transact, table(), test_params_bind_like_the_data_api() (+5 more)
 
 ### Community 573 - "Community 573"
 Cohesion: 0.40
@@ -2543,12 +2605,12 @@ Cohesion: 0.25
 Nodes (7): Global Constraints, JWT Signing Key out of Terraform — Implementation Plan, Review Focus, Task 1: Re-read the key every 5 minutes, Task 2: Terraform lets go of the key; the plan role cannot read it, Task 3: A rotation script and the documents, Task 4: Ship and verify
 
 ### Community 581 - "Community 581"
-Cohesion: 0.27
-Nodes (8): BucketTrackRowOut, Row returned by GET /triage/blocks/{id}/buckets/{bucket_id}/tracks., _event(), Triage bucket tracks must expose label_id and artist id/name/role objects., GET /triage/blocks/{}/buckets/{}/tracks rows must include label_id., GET bucket tracks must return artists as {id, name, role} dicts, not plain strin, test_bucket_tracks_response_includes_artist_objects(), test_bucket_tracks_response_includes_label_id()
+Cohesion: 0.11
+Nodes (18): Anti-goals, API, Approaches considered, Big playlists in the SPA (owner chose: page + single-track moves), Constraints (from the codebase), Data, Design, Errors / edge cases (+10 more)
 
 ### Community 582 - "Community 582"
-Cohesion: 0.36
-Nodes (9): _album_of(), _merge(), _process(), Canonical tracks fed by two Beatport tracks (the early ISRC heuristic, 2026-03,, Point a second Beatport id at an existing canonical track (legacy heuristic)., bp 1 on an EP (week 1), bp 9001 = the same recording on a compilation (week 2)., test_merged_track_takes_the_newest_source_whatever_the_order(), test_merged_track_within_one_run_is_stable() (+1 more)
+Cohesion: 0.19
+Nodes (16): copy_table(), _DrainingWriter, finish(), prepare(), _qualified(), Aurora → RDS data clone for the cutover (ADR-0032; spec 2026-12-12 section 5)., Carry the sequences over, VACUUM, and compare exact row counts per table., Sends each COPY chunk before taking the next.      psycopg flushes COPY writes o (+8 more)
 
 ### Community 584 - "Community 584"
 Cohesion: 0.25
@@ -2562,9 +2624,13 @@ Nodes (4): _block(), The Spotify search queue is drained by a bounded number of 
 Cohesion: 0.29
 Nodes (6): After merge (gate), Auto-ingest Phase A (credentials, Beatport login, spike) Implementation Plan, Global Constraints, Review Focus, Task 1: `beatport_auth.fetch_access_token`, Task 2: `auto_ingest_handler` (`auth_check`), Lambda, role, deploy step
 
+### Community 587 - "Community 587"
+Cohesion: 0.16
+Nodes (13): evaluate(), export_gold(), Read-only Spotify matching gold set and its evaluation (offline).  The worker st, Labels: True = a correct match, or truly absent from Spotify; False = wrong, or, render_report(), Spotify gold-set export on real Postgres: stratified by how the match was made,, test_export_samples_each_match_tier_and_the_misses(), _track() (+5 more)
+
 ### Community 588 - "Community 588"
-Cohesion: 0.06
-Nodes (34): AIContentStatus, AISignal, AISignalKind, ArtistInfoRequest, ArtistType, Data models for artist enrichment., Vendor-facing schema: ArtistInfo minus AI-detection fields.      Structured outp, AIContentStatus (+26 more)
+Cohesion: 0.03
+Nodes (64): AIContentStatus, AISignal, AISignalKind, ArtistType, Data models for artist enrichment., AIContentStatus, AISignal, AISignalKind (+56 more)
 
 ### Community 589 - "Community 589"
 Cohesion: 0.29
@@ -2579,8 +2645,8 @@ Cohesion: 0.31
 Nodes (6): _build_search_query(), _lat(), Tavily + DeepSeek two-stage adapter.  Stage 1: Tavily search retrieves relevant, Build a focused Tavily query from the rendered user prompt.      The current pro, TavilyDeepSeekAdapter, _zero_usage()
 
 ### Community 593 - "Community 593"
-Cohesion: 0.29
-Nodes (9): FakeDataAPI, test_fetch_unmatched_excludes_already_attempted_in_sql(), test_fetch_unmatched_maps_multiple_rows(), test_fetch_unmatched_maps_null_fields(), test_fetch_unmatched_match_inputs_empty_returns_empty(), test_fetch_unmatched_match_inputs_filters_and_joins(), test_fetch_ytmusic_status_derives_all_states(), test_fetch_ytmusic_status_empty_returns_empty() (+1 more)
+Cohesion: 0.13
+Nodes (15): PlaylistsRepository, Exposed for collaborators that need read access to other tables         from ins, Persist publish-state.          When ``mark_dirty`` is True we still record the, Record the YouTube Music playlist id + publish timestamp and clear         the y, test_import_tracks_batch_reuses_existing_and_skips_artist_write(), test_remove_track_redenses_positions(), FakeDataAPI, test_fetch_unmatched_excludes_already_attempted_in_sql() (+7 more)
 
 ### Community 595 - "Community 595"
 Cohesion: 0.29
@@ -2591,8 +2657,8 @@ Cohesion: 0.17
 Nodes (11): File Structure, Global Constraints, Review Focus, Task 1: Search state column and repository, Task 2: Per-track search (pure), Task 3: The worker Lambda, Task 4: Trigger after canonicalization, Task 5: Reuse the stored video for comments (+3 more)
 
 ### Community 597 - "Community 597"
-Cohesion: 0.33
-Nodes (6): YtMusicConnectModal(), YtMusicConnectModalProps, DeviceCodeResponse, PollResponse, usePollYtmusic(), useRequestDeviceCode()
+Cohesion: 0.11
+Nodes (17): Global Constraints, PR 1 — clouder-core: feature store (branch `feat/triage-suggestions`), PR 2 — clouder-core: ML worker (branch `feat/ml-worker`, from main after PR 1), PR 3 — clouder-core: API and UI (branch `feat/triage-suggestion-ui`), PR A — clouder-analyzer (branch `feat/light-profile`, repo `clouder-analyzer` (sibling checkout)), Review Focus, Task 10: Lit buttons and the model line, Task 1: Migration 45, ORM models, profile layout module (+9 more)
 
 ### Community 598 - "Community 598"
 Cohesion: 0.40
@@ -2615,16 +2681,16 @@ Cohesion: 0.25
 Nodes (6): _collect_statements(), Every raw SQL statement must parse with the real PostgreSQL grammar.  The rest o, Literal SQL passed straight to execute()/batch_execute().      Being the first a, A parser ahead of the server accepts syntax Aurora would reject., test_parser_matches_the_deployed_engine(), test_statement_is_valid_postgres()
 
 ### Community 607 - "Community 607"
-Cohesion: 0.07
-Nodes (34): CategoryPlayerPanelProps, PlaylistTrackRow(), PlaylistTrackRowProps, PlaylistTrackRowView(), ViewProps, PlaylistTracksList(), PlaylistTracksListProps, joinArtists() (+26 more)
+Cohesion: 0.08
+Nodes (36): InNameLine, LOOK, NameLine(), NamesWithAi(), NameWithAi(), BucketTrackRow(), CurateCard(), CurateStats() (+28 more)
 
 ### Community 608 - "Community 608"
 Cohesion: 0.43
 Nodes (6): load_tavily_key(), main(), provenance_label(), One-off backfill: fill missing instagram_url for already-enriched entities.  Run, --{name}-arn, else AURORA_{NAME}_ARN (the Lambdas' name) or CLOUDER_{NAME}_ARN;, require_arn()
 
 ### Community 609 - "Community 609"
-Cohesion: 0.11
-Nodes (23): main(), splitlab CLI: pull-sample | run | report., load_settings(), _parse_env(), Settings: .env loader (no python-dotenv dep) + fixed experiment constants., Settings, _default_execute(), pull() (+15 more)
+Cohesion: 0.39
+Nodes (6): _default_execute(), pull(), Stratified sample from prod: per kind, N/2 instagram-missing + N/2 random with i, _rows_to_entities(), fake_execute_factory(), test_pull_builds_strata_and_baseline()
 
 ### Community 611 - "Community 611"
 Cohesion: 0.20
@@ -2639,12 +2705,12 @@ Cohesion: 0.48
 Nodes (6): _dashboard(), The overview dashboard shows every signal an alarm watches., test_dashboard_charts_every_data_quality_slo(), test_dashboard_covers_every_alarmed_signal(), test_dashboard_opens_on_a_week_with_each_widget_period(), test_overview_dashboard_is_defined_as_code()
 
 ### Community 614 - "Community 614"
-Cohesion: 0.42
-Nodes (8): _counts(), _fingerprint(), Dry run on a real Postgres: writes nothing, predicts what apply does., _second_week(), _setup(), test_dry_run_after_apply_reports_nothing(), test_dry_run_predicts_what_apply_does(), test_dry_run_writes_nothing()
+Cohesion: 0.17
+Nodes (9): barHeights(), decodeWaveform(), toLoudness(), TrackWaveformResponse, clock(), Waveform(), WaveformProps, LOUD (+1 more)
 
 ### Community 615 - "Community 615"
 Cohesion: 0.05
-Nodes (71): _extract_api_request_id(), _extract_correlation_id(), _iso(), _json_response(), _load_api_settings(), _parse_date_param(), _parse_iso_date_field(), _parse_json_body() (+63 more)
+Nodes (91): _invoke_auto_ingest(), Collaborators of the collector-API routes.  Route modules call these through the, Asynchronous: replan after a save, or a manual run., _extract_api_request_id(), _iso(), _json_response(), _load_api_settings(), _parse_date_param() (+83 more)
 
 ### Community 616 - "Community 616"
 Cohesion: 0.22
@@ -2655,8 +2721,8 @@ Cohesion: 0.57
 Nodes (6): _make_repo(), _params_from_call(), Unit tests for set_run_failed phase prefix and truncation., test_set_run_failed_prepends_phase(), test_set_run_failed_truncates_long_message_keeping_prefix(), test_set_run_failed_without_phase_unchanged()
 
 ### Community 619 - "Community 619"
-Cohesion: 0.36
-Nodes (7): _blocks(), _failed(), Out-of-credit vendor errors reach the logs and page by email (infra/enrichment_a, test_alarm_emails_on_first_credit_error(), test_filters_watch_both_enricher_log_groups_for_credit_errors(), test_successful_vendor_call_logs_nothing(), test_vendor_error_is_logged()
+Cohesion: 0.24
+Nodes (13): _call(), FakeRepo, _item(), _post(), POST /v1/analysis/waveforms (service token) and GET /tracks/{track_id}/waveform, reset_caches(), test_track_waveform_returns_the_waveform(), test_track_waveform_without_one_is_null() (+5 more)
 
 ### Community 621 - "Community 621"
 Cohesion: 0.33
@@ -2666,25 +2732,29 @@ Nodes (4): AnthropicClaudeAdapter, Anthropic Claude adapter., Best-effort serial
 Cohesion: 0.22
 Nodes (8): Global Constraints, Phase 2 — Docs that match production, guarded by tests Implementation Plan, Review Focus, Task 1: Guard tests (RED), Task 2: Make docs and config true, Task 3: Zero ESLint warnings without changing behavior, Task 4: README sections from audit §12, Task 5: PR, review, merge, deploy, verify
 
+### Community 624 - "Community 624"
+Cohesion: 0.05
+Nodes (45): AddTracksModal(), AddTracksModalProps, CategoryDetailHeader(), CategoryDetailHeaderProps, CategoryFormDialog(), CategoryFormDialogProps, CategoryFormMode, FullScreenLoader() (+37 more)
+
 ### Community 625 - "Community 625"
 Cohesion: 0.25
 Nodes (8): 2026-10-11 — Game day: Aurora point-in-time restore, Follow-ups, Goal, Not rehearsed, Result, Setup, Timeline, What surprised us
 
 ### Community 626 - "Community 626"
-Cohesion: 0.33
-Nodes (4): xAI Grok adapter via the Responses API., Best-effort serialization for the `raw` field.      SDK Response objects use Typ, _to_dict(), XAIGrokAdapter
+Cohesion: 0.17
+Nodes (15): _build_narrative_prompt(), _filter_parseable(), _highest_confidence_cell(), merge_cells(), _merge_deterministic(), _merge_narrative(), _rank_list_round_robin(), Multi-vendor consensus aggregator for ArtistInfo cells.  The single public entry (+7 more)
 
 ### Community 627 - "Community 627"
-Cohesion: 0.33
-Nodes (4): xAI Grok adapter via the Responses API., Best-effort serialization for the `raw` field.      SDK Response objects use Typ, _to_dict(), XAIGrokAdapter
+Cohesion: 0.12
+Nodes (16): _album_release_sort_key(), _first_query_artist(), _isrc_neighbours(), Extract a sortable release date string from a Spotify track.      Spotify releas, Pick the first artist for Spotify's `artist:` search operator.      Spotify's ar, Generate sibling ISRCs by varying the last digit ±1, ±2.      Beatport sometimes, test_album_release_sort_key_edge_cases(), test_first_query_artist_handles_empty() (+8 more)
 
 ### Community 628 - "Community 628"
-Cohesion: 0.10
-Nodes (10): AutoIngestRepository, _json(), Auto-ingest settings, run lease, attempts and planning state (docs/data/auto-ing, Pairs whose last three attempts of the past week all failed and that no run has, EnrichLabelInput, EnrichLabelsRequestIn, LabelEnrichmentMessage, SQS message + HTTP request schemas for label enrichment. (+2 more)
+Cohesion: 0.28
+Nodes (14): _col(), _merge(), _order(), Merge-into-master and single-track move on real PostgreSQL., test_merge_empty_source_completes_source(), test_merge_marks_published_master_dirty(), test_merge_other_users_playlist_not_found(), test_merge_over_cap_raises_and_writes_nothing() (+6 more)
 
 ### Community 629 - "Community 629"
-Cohesion: 0.03
-Nodes (58): ADR-0001: RDS Data API at Lambda runtime (vs psycopg), Consequences, Context, Decision, ADR-0003: Saturday-week as canonical period, Consequences, Context, Decision (+50 more)
+Cohesion: 0.05
+Nodes (37): ADR-0001: RDS Data API at Lambda runtime (vs psycopg), Consequences, Context, Decision, ADR-0003: Saturday-week as canonical period, Consequences, Context, Decision (+29 more)
 
 ### Community 630 - "Community 630"
 Cohesion: 0.25
@@ -2699,8 +2769,8 @@ Cohesion: 0.40
 Nodes (4): ADR-0009: Frontend stack — React 19 + Mantine 9, Consequences, Context, Decision
 
 ### Community 633 - "Community 633"
-Cohesion: 0.10
-Nodes (24): _build_repository(), lambda_handler(), SQS-driven Lambda that collects comments for one video per record., Collect from the primary video; on CommentsDisabledError, fall back to up to, _resolve_and_collect(), _utc_now(), _build_repository(), _build_repository() (+16 more)
+Cohesion: 0.09
+Nodes (22): _build_repository(), lambda_handler(), SQS-driven Lambda that collects comments for one video per record., Collect from the primary video; on CommentsDisabledError, fall back to up to, _resolve_and_collect(), _utc_now(), _build_youtube(), _enabled_platforms() (+14 more)
 
 ### Community 634 - "Community 634"
 Cohesion: 0.48
@@ -2719,8 +2789,8 @@ Cohesion: 0.31
 Nodes (6): _lat(), OpenAIGPTAdapter, OpenAI GPT adapter via the Responses API., Best-effort serialization for the `raw` field.      SDK Response objects use Typ, _to_dict(), _zero_usage()
 
 ### Community 638 - "Community 638"
-Cohesion: 0.25
-Nodes (5): _gateway_routes(), collector-api: the router serves exactly the gateway routes; routes live in coll, test_legacy_direct_invoke_still_collects(), test_route_table_serves_exactly_the_gateway_routes(), test_unknown_route_is_404()
+Cohesion: 0.24
+Nodes (8): _iam_params(), _log_reconnect(), _param(), _params(), psycopg drop-in for DataAPIClient on RDS PostgreSQL (ADR-0032).  Mirrors the Dat, _rds(), _to_pyformat(), Conn
 
 ### Community 639 - "Community 639"
 Cohesion: 0.50
@@ -2735,8 +2805,8 @@ Cohesion: 0.40
 Nodes (4): ADR-0012: Optimistic shrink, reducer ADVANCE no-op, Consequences, Context, Decision
 
 ### Community 642 - "Community 642"
-Cohesion: 0.25
-Nodes (8): Auth Flow Reference, Error codes, OAuth callback, OAuth start, Related endpoints, Replay detection, Sequence diagram, Token refresh
+Cohesion: 0.10
+Nodes (17): ADR-0011: Spotify token bundled with CLOUDER auth refresh, Consequences, Context, Decision, ADR-0015: Refresh-cookie replay = revoke all sessions, Consequences, Context, Decision (+9 more)
 
 ### Community 643 - "Community 643"
 Cohesion: 0.47
@@ -2762,25 +2832,33 @@ Nodes (5): ClouderRepository: admin style visibility (coverage flag + toggle)., 
 Cohesion: 0.32
 Nodes (11): _base_payload(), test_a_beatport_token_from_the_client_is_rejected(), test_both_period_fields_present_is_valid(), test_extra_fields_forbidden(), test_minimal_payload_is_valid(), test_only_period_end_is_rejected(), test_only_period_start_is_rejected(), test_period_end_before_start_is_rejected() (+3 more)
 
+### Community 649 - "Community 649"
+Cohesion: 0.23
+Nodes (4): classify_bucket_type(), Pure mirror of the SQL CASE in create_block.      Ordering (first match wins):, Mirrors the SQL CASE; used by repository tests as a fixture., TestClassifyBucketType
+
 ### Community 651 - "Community 651"
 Cohesion: 0.33
 Nodes (10): Browser may upload PNG instead of JPEG; the presign must reflect     whatever co, _storage(), test_cover_put_key_uses_user_playlist_epoch(), test_head_cover_returns_none_when_404(), test_head_cover_returns_size_when_present(), test_presigned_get_url(), test_presigned_put_url_calls_s3_generate(), test_presigned_put_url_signs_png_content_type() (+2 more)
 
 ### Community 652 - "Community 652"
-Cohesion: 0.33
-Nodes (6): _comparable(), Values to write (None keeps the column) and the fields that change.      A fresh, track_update(), test_track_update_compares_driver_strings_with_python_values(), test_track_update_fresh_overwrites_with_carried_values(), test_track_update_stale_only_fills_gaps()
+Cohesion: 0.23
+Nodes (11): FakeS3Client, _meta(), Tests for S3Storage: write_run_artifacts and read_releases., test_base_key_pads_week_number(), test_read_releases_decompresses_and_parses(), test_read_releases_raises_on_non_gzip_data(), test_read_releases_raises_on_non_list_payload(), test_read_releases_raises_storage_error_on_s3_failure() (+3 more)
 
 ### Community 653 - "Community 653"
 Cohesion: 0.39
 Nodes (6): FakeSSM, _load(), scripts/rotate_jwt_key.py writes a fresh key to SSM and never prints it., test_two_rotations_never_repeat_a_key(), test_writes_a_new_secure_key_and_prints_only_the_version(), test_writes_in_the_production_region_whatever_the_default()
+
+### Community 654 - "Community 654"
+Cohesion: 0.16
+Nodes (7): Analysis, Item, SuggestionModels(), Analysis, Item, ITEMS, NO_MODEL
 
 ### Community 656 - "Community 656"
 Cohesion: 0.40
 Nodes (5): 11.1 Unit tests, 11.2 Integration test (`curate-flow.test.tsx`), 11.3 Test infra reuse, 11.4 Out-of-scope tests, 11. Testing
 
 ### Community 657 - "Community 657"
-Cohesion: 0.38
-Nodes (5): _default_ytmusic_factory(), _first_error_reason(), _parse_iso(), YouTube Data API v3 comment provider.  Reads public top-level comments via comme, _safe_json()
+Cohesion: 0.14
+Nodes (10): CollectedComment, Platform-agnostic comment captured from an external video/track., Return up to `limit` top-level comments for `video_ref`., Unit tests for the comment-provider Protocol surface and shared type., test_collected_comment_is_frozen(), _default_ytmusic_factory(), _first_error_reason(), _parse_iso() (+2 more)
 
 ### Community 658 - "Community 658"
 Cohesion: 0.40
@@ -2788,7 +2866,7 @@ Nodes (5): 12.1 Branch + commits, 12.2 Smoke against prod API GW, 12.3 PR, 12.4 
 
 ### Community 659 - "Community 659"
 Cohesion: 0.11
-Nodes (27): FactsResult, merge_passes(), Union-merge of the two passes. Fields are designed not to overlap; on accidental, NarrativeResult, Narrative pass: OpenAI Responses API + web_search capped by max_tool_calls. Requ, run_narrative_pass(), _user_message(), Run the two-pass pipeline over the sample; one JSON cell per entity. (+19 more)
+Nodes (27): Settings: .env loader (no python-dotenv dep) + fixed experiment constants., Settings, FactsResult, merge_passes(), Union-merge of the two passes. Fields are designed not to overlap; on accidental, NarrativeResult, Narrative pass: OpenAI Responses API + web_search capped by max_tool_calls. Requ, run_narrative_pass() (+19 more)
 
 ### Community 660 - "Community 660"
 Cohesion: 0.39
@@ -2818,17 +2896,13 @@ Nodes (5): 7.1 Param validation, 7.2 Picker validation, 7.3 Hotkey validation, 7
 Cohesion: 0.50
 Nodes (4): _block(), The public API has a stage-wide rate limit and JSON access logs., test_access_log_filters_match_string_status(), test_api_throttling_and_access_logs()
 
-### Community 669 - "Community 669"
-Cohesion: 0.08
-Nodes (15): label_v2_facts — facts-discipline prompt: numbers, sources, no guessing., label_v3_app_fields — label_v2_facts plus logo, socials, tagline for app integra, Load and validate fixtures.yaml., _Cell, _execute_cell(), _new_run_id(), Matrix runner: prompts × vendors × fixtures → JSON cells + manifest., Drop Authorization-like fields from raw responses before persisting. (+7 more)
-
 ### Community 670 - "Community 670"
-Cohesion: 0.43
-Nodes (4): Props, RunHistoryList(), CellRun, useCellRuns()
+Cohesion: 0.33
+Nodes (13): _created_at(), _features(), Feature store on real PostgreSQL: recording profiles, and a profile following a, _rematch(), repo(), _row(), test_record_marks_every_track_on_video(), test_record_same_profile_again_is_idempotent() (+5 more)
 
 ### Community 671 - "Community 671"
-Cohesion: 0.07
-Nodes (39): SpotifySearchMessage, _enqueue_follow_up_if_needed(), _enqueue_resume(), _extract_message_attribute(), _process_results_chunk(), _process_spotify_search(), SQS worker that searches Spotify for tracks by ISRC., Persist a chunk of Spotify search results to the database. (+31 more)
+Cohesion: 0.08
+Nodes (36): AbstractContextManager, SpotifySearchMessage, _enqueue_follow_up_if_needed(), _enqueue_resume(), _process_results_chunk(), _process_spotify_search(), SQS worker that searches Spotify for tracks by ISRC., Persist a chunk of Spotify search results to the database. (+28 more)
 
 ### Community 672 - "Community 672"
 Cohesion: 0.50
@@ -2839,8 +2913,8 @@ Cohesion: 0.50
 Nodes (3): Vendor adapter protocol and response container., VendorAdapter, VendorResponse
 
 ### Community 674 - "Community 674"
-Cohesion: 0.27
-Nodes (5): Analysis routes sit behind their own authorizer; the token hash stays out of Ter, _routes(), test_admin_routes_use_the_jwt_authorizer(), test_only_analysis_routes_use_the_analysis_authorizer(), test_service_routes_use_the_analysis_authorizer()
+Cohesion: 0.16
+Nodes (15): _block(), Analysis routes sit behind their own authorizer; the token hash stays out of Ter, _resource(), _routes(), test_a_silent_analyzer_alarms(), test_admin_routes_use_the_jwt_authorizer(), test_collector_gets_the_feature_store_env(), test_curation_enqueues_retrains() (+7 more)
 
 ### Community 675 - "Community 675"
 Cohesion: 0.25
@@ -2851,24 +2925,40 @@ Cohesion: 0.47
 Nodes (9): _correlation_for(), _ctx(), _event_without_correlation_header(), _log_lines(), One request must carry one correlation_id across every log line.  `_extract_corr, reset_caches(), test_failed_ingest_logs_one_correlation_id(), test_failed_ingest_response_matches_logged_correlation_id() (+1 more)
 
 ### Community 677 - "Community 677"
-Cohesion: 0.53
-Nodes (4): _event(), test_logout_invalid_token_silently_succeeds(), test_logout_revokes_session_and_clears_cookie(), test_logout_without_cookie_still_returns_204()
+Cohesion: 0.14
+Nodes (13): Anti-goals, Data, Frontend, Goals, Left to the builder, Non-goals, Ops (after merge and deploy), Reads (collector API) (+5 more)
 
 ### Community 678 - "Community 678"
-Cohesion: 0.07
-Nodes (39): _build_alembic_database_url(), lambda_handler(), Lambda handler that executes Alembic migrations against Aurora., _rds_client(), _read_secret(), MigrationCommand, ArtistEnrichmentWorkerSettings, CommentCollectionWorkerSettings (+31 more)
+Cohesion: 0.12
+Nodes (27): ArtistEnrichmentWorkerSettings, CommentCollectionWorkerSettings, DataApiSettings, _fetch_secret_string(), get_artist_enrichment_worker_settings(), get_comment_collection_worker_settings(), get_label_enrichment_worker_settings(), get_logging_settings() (+19 more)
+
+### Community 679 - "Community 679"
+Cohesion: 0.28
+Nodes (12): _label(), leased(), _migration(), AI reputation of labels and artists: the stored counts, the generated level (spe, Label lbl with tracks x and y by artist art; both leased to ai_lofcz under LEASE, _rep(), _result(), test_backfill_counts() (+4 more)
+
+### Community 680 - "Community 680"
+Cohesion: 0.33
+Nodes (11): _match(), _pending(), clouder_tracks.analysis_pending follows every write to track_analyses / vendor_t, repo(), _result(), test_analyzer_outside_the_set_still_sees_finished_tracks(), test_claim_hands_out_pending_tracks_newest_first(), test_expired_lease_is_claimed_again() (+3 more)
+
+### Community 681 - "Community 681"
+Cohesion: 0.31
+Nodes (10): _make_adapter(), _make_llm_client(), Tests for TavilyDeepSeekAdapter using httpx.MockTransport and MagicMock LLM., Handler that distinguishes general vs social pass by include_domains key., _tavily_error_transport(), _tavily_ok_transport(), test_bad_json_from_deepseek(), test_deepseek_exception() (+2 more)
 
 ### Community 682 - "Community 682"
 Cohesion: 0.67
 Nodes (3): _main(), scripts/export_match_gold.py writes the band sample to the gold file and the lab, test_band_sample_lands_in_the_gold_file_and_the_labels()
 
 ### Community 683 - "Community 683"
-Cohesion: 0.43
-Nodes (5): CreateTriageBlockInput, createTriageBlockSchema, triageDateInput, triageDateRangeSchema, triageNameSchema
+Cohesion: 0.24
+Nodes (9): _identity(), Round-trip counts of the set-based repository API (fake Data API)., RecordingDataAPI, test_batch_writes_are_one_round_trip_each(), test_batch_writes_skip_empty_lists(), test_claim_identities_never_overwrites_existing_rows(), test_find_identities_chunks_in_list_by_500(), test_find_identities_dedups_and_skips_empty() (+1 more)
 
 ### Community 684 - "Community 684"
 Cohesion: 0.25
 Nodes (7): Deploy Role without AdministratorAccess — Implementation Plan, Global Constraints, Review Focus, Task 1: The policy and its guard, Task 2: Simulate before the owner switches, Task 3: Documents, Task 4: Ship and owner switch
+
+### Community 685 - "Community 685"
+Cohesion: 0.27
+Nodes (11): _build_sqs_client(), enqueue_retrain(), enqueue_score(), enqueue_score_style(), enqueue_similarity_embed(), _queue_url(), Enqueue work for the ML worker (ml-jobs queue).  The API-side producers (score,, The worker's chain: raises on a failed send or a missing ML_JOBS_QUEUE_URL. (+3 more)
 
 ### Community 687 - "Community 687"
 Cohesion: 0.43
@@ -2890,9 +2980,21 @@ Nodes (3): Apply, verify, roll back (owner), Bootstrap, `deploy-role-policy.json
 Cohesion: 0.33
 Nodes (6): 4.1 `triage_blocks`, 4.2 `triage_buckets`, 4.3 `triage_bucket_tracks`, 4.4 Changes to existing tables, 4.5 Rationale notes, 4. Data Model
 
+### Community 695 - "Community 695"
+Cohesion: 0.17
+Nodes (12): _match_tier(), Classify a candidate against per-component fuzzy gates.      Returns:         's, title>=0.95 AND artist>=0.95 → accept as 'relaxed' regardless of duration delta., title=0.92, artist=0.92 — pass min thresholds but below 0.95 relaxed gate.     W, Cannot enforce duration if either side is None — collapse to strict pass., test_match_tier_fail_when_artist_below_min(), test_match_tier_fail_when_dur_out_and_text_not_perfect(), test_match_tier_fail_when_title_below_min() (+4 more)
+
+### Community 696 - "Community 696"
+Cohesion: 0.26
+Nodes (7): Exception, _client_error(), FailingS3, S3 failures that can heal (throttling, 5xx, network) are retried; the rest fail, _storage(), test_permanent_s3_failures_stay_permanent(), test_transient_s3_failures_are_marked_transient()
+
 ### Community 697 - "Community 697"
 Cohesion: 0.40
 Nodes (5): 9.1 Unit, 9.2 Integration (`tests/integration/test_triage_handler.py`), 9.3 No load tests in scope, 9.4 Coverage, 9. Testing
+
+### Community 698 - "Community 698"
+Cohesion: 0.27
+Nodes (11): Regenerate the report from an existing run directory., report(), _aggregated_one(), _aggregated_section(), build_report(), _details_section(), _fixture_section(), _load_cells() (+3 more)
 
 ### Community 699 - "Community 699"
 Cohesion: 0.50
@@ -2906,29 +3008,209 @@ Nodes (6): _links(), _main(), scripts/rescore_ytmusic_review.py: a dry run chang
 Cohesion: 0.50
 Nodes (4): 6.1 R4 in code, 6.2 Spotify enrichment patch, 6.3 UNCLASSIFIED is "data missing", not "rejected", 6. R4 Classification + Spotify Enrichment Patch
 
+### Community 703 - "Community 703"
+Cohesion: 0.17
+Nodes (11): Global Constraints, Review Focus, Similar Tracks Implementation Plan, Task 1: Migration 49 + pgvector test images, Task 2: Embedding math and the embeddings repository, Task 3: ML worker — embed on `score`, fit and embed jobs, Task 4: Similar-tracks read repository and handlers, Task 5: Route registration, OpenAPI, frontend schema (+3 more)
+
 ### Community 704 - "Community 704"
 Cohesion: 0.83
 Nodes (3): _badge_index(), downgrade(), upgrade()
 
+### Community 705 - "Community 705"
+Cohesion: 0.17
+Nodes (11): Global Constraints, Master Playlists Implementation Plan, Review Focus, Task 1: `is_master` flag end-to-end in the backend, Task 2: Repository — merge into master and single-track move, Task 3: Routes — merge and move, Task 4: Spotify publish — delta sync, Task 5: YouTube publish — insert at position (+3 more)
+
+### Community 707 - "Community 707"
+Cohesion: 0.45
+Nodes (10): _event(), _refresh_jwt(), _stored_session(), test_refresh_happy_path_rotates_tokens(), test_refresh_missing_cookie_returns_401(), test_refresh_replay_revokes_session_family(), test_refresh_session_not_found_returns_401(), test_refresh_spotify_invalid_grant_clears_vendor_token() (+2 more)
+
+### Community 708 - "Community 708"
+Cohesion: 0.31
+Nodes (10): CaptureFixture, The post-deploy smoke test is harmless and reports every failure (phase 3, ADR-0, _smoke(), test_check_http_flags_status_redirect_and_body(), test_check_lambda_flags_wrong_status_and_function_errors(), test_each_smoke_event_is_answered_before_any_io(), test_every_api_function_has_a_smoke_check(), test_fetch_retries_a_network_error_once() (+2 more)
+
+### Community 709 - "Community 709"
+Cohesion: 0.18
+Nodes (10): AI Reputation of Labels and Artists Implementation Plan, Global Constraints, Review Focus, Task 1: Migration — counts, generated level, block options, backfill, Task 2: Recount on detector results, Task 3: `ai` in API rows, Task 4: Block creation rule, Task 5: `AiRepBadge` across the SPA (+2 more)
+
+### Community 714 - "Community 714"
+Cohesion: 0.18
+Nodes (10): 1. `PgClient`: a drop-in for `DataAPIClient`, 2. Env contract, 3. Infra (`infra/`), 4. Roles on RDS (bootstrap, as master over the public endpoint), 5. Clone (actions of the migration Lambda, inside the VPC), 6. Cutover, Aurora Serverless v2 → RDS PostgreSQL db.t4g.small, Out of scope (+2 more)
+
+### Community 715 - "Community 715"
+Cohesion: 0.31
+Nodes (8): bg(), buckets, discard, expectSoftDiscard(), hasDarkBorder(), isRed(), rgba(), style()
+
+### Community 718 - "Community 718"
+Cohesion: 0.25
+Nodes (7): _event(), FakeRepo, GET /tracks/{track_id}/similar and GET /artists/{artist_id}/similar: the handler, repo(), test_artist_similar_passes_style_or_none(), test_blank_id_is_a_validation_error(), test_track_similar_passes_the_track_and_caller()
+
+### Community 719 - "Community 719"
+Cohesion: 0.31
+Nodes (9): _buckets(), Block creation sends AI labels' / artists' tracks to NOT from the chosen level (, test_ai_artist_in_any_role(), test_ai_label_level_sends_to_not(), test_block_keeps_the_levels(), test_likes_and_discard_win(), test_off_by_default(), test_track_without_label() (+1 more)
+
+### Community 720 - "Community 720"
+Cohesion: 0.20
+Nodes (9): AI reputation of labels and artists, Anti-goals, Freshness, Left to the builder, Levels, Non-goals, Triage block creation, Where the mark shows (+1 more)
+
+### Community 721 - "Community 721"
+Cohesion: 0.29
+Nodes (7): _call(), FakeRepo, GET /labels/{label_id}/tracks and GET /artists/{artist_id}/tracks (the entity pa, reset_caches(), test_artist_tracks_page(), test_bad_paging_is_400(), test_label_tracks_page()
+
+### Community 722 - "Community 722"
+Cohesion: 0.36
+Nodes (9): _profiles(), The similar-tracks vector: MuLan + EffNet embedding of a light-1 profile through, test_as_text_parses_back(), test_embed_drops_degenerate_rows(), test_embed_ignores_unused_arrays(), test_embed_is_unit_256_and_deterministic(), test_fit_ignores_degenerate_rows(), test_npz_round_trip() (+1 more)
+
+### Community 723 - "Community 723"
+Cohesion: 0.22
+Nodes (6): ArtistEnrichmentMessage, EnrichArtistInput, EnrichArtistsRequestIn, SQS message schema for artist enrichment (HTTP request models added in 1B)., Body of one SQS message — one per artist, one Lambda invocation.      The disamb, POST /admin/artists/enrich body.
+
+### Community 724 - "Community 724"
+Cohesion: 0.31
+Nodes (8): _artists(), Track lists and the library carry the AI reputation of labels and artists as `ai, test_bucket_tracks(), test_category_tracks(), test_library_artists(), test_library_labels(), test_playlist_tracks(), world()
+
+### Community 725 - "Community 725"
+Cohesion: 0.33
+Nodes (8): _order(), Undecided buckets play the model's sure keeps first, then its discards, then the, _sql(), test_pages_follow_the_same_order(), test_scores_near_the_keep_threshold_are_unsure(), test_staging_keeps_the_latest_move_on_top(), test_undecided_bucket_puts_sure_keeps_first(), world()
+
+### Community 726 - "Community 726"
+Cohesion: 0.39
+Nodes (8): _list(), The player on a label's / an artist's page: the entity's tracks newest release f, test_a_track_carries_what_the_player_shows(), test_an_unknown_entity_has_no_tracks(), test_artist_tracks_count_a_track_once_across_roles(), test_label_tracks_newest_release_first(), test_pages(), test_the_users_own_live_categories_and_playlists()
+
+### Community 727 - "Community 727"
+Cohesion: 0.31
+Nodes (6): _lat(), OpenAIGPTAdapter, OpenAI GPT adapter via the Responses API., Best-effort serialization for the `raw` field.      SDK Response objects use Typ, _to_dict(), _zero_usage()
+
+### Community 728 - "Community 728"
+Cohesion: 0.28
+Nodes (4): Capture, Reader, test_read_releases_keeps_records_that_are_not_objects(), test_write_quarantine_stores_records_with_reasons()
+
+### Community 729 - "Community 729"
+Cohesion: 0.25
+Nodes (4): ArtistInfoRequest, Vendor-facing schema: ArtistInfo minus AI-detection fields.      Structured outp, artist_v2_no_ai — artist_v1 minus every AI-detection mention., test_request_payload_validates_into_storage_via_defaults()
+
+### Community 730 - "Community 730"
+Cohesion: 0.39
+Nodes (5): _make_prompt(), test_registry_register_and_get(), test_registry_rejects_duplicate(), test_render_user_with_context(), test_render_user_without_context()
+
+### Community 731 - "Community 731"
+Cohesion: 0.25
+Nodes (8): API and worker Lambda (`clouder-prod-collector-api`), Auto-ingest Lambda (`clouder-prod-auto-ingest`), Database connection (every DB Lambda), Environment Variables Reference, Migration Lambda (`clouder-prod-db-migration`), Spotify search worker (`clouder-prod-spotify-search-worker`), Vendor match worker (`clouder-prod-vendor-match-worker`), `VENDORS_ENABLED`
+
+### Community 732 - "Community 732"
+Cohesion: 0.25
+Nodes (8): Aurora (deleted 2026-12-17), Data protection, Monitoring, Network and TLS, pgvector extension, PostgreSQL, Read-only role for an agent, Roles
+
+### Community 733 - "Community 733"
+Cohesion: 0.29
+Nodes (7): Prompt registry (process-wide). Built-ins self-register on import., Import the built-in prompt modules so they self-register., Return all loaded prompt registry entries as serializable dicts.      Default se, get_prompt(), list_prompt_versions(), load_builtin_prompts(), register()
+
+### Community 734 - "Community 734"
+Cohesion: 0.29
+Nodes (5): BeatportProvider, Thin adapter — delegates everything to BeatportClient.      Exists so handlers d, Unit tests for the BeatportProvider adapter., test_beatport_provider_delegates_to_client(), test_beatport_provider_implements_protocol()
+
+### Community 735 - "Community 735"
+Cohesion: 0.36
+Nodes (7): retry_vendor decorator tests (Plan 4 Task 3)., test_no_retry_on_auth_error(), test_raises_after_exhausting_retries(), test_retry_honours_quota_retry_after(), test_retry_on_unavailable_succeeds(), Retry on VendorUnavailableError / VendorQuotaError with full jitter.      Vendor, retry_vendor()
+
+### Community 737 - "Community 737"
+Cohesion: 0.29
+Nodes (7): Reads, Similar tracks, SPA, Storage, The artifact, The vector, Writes
+
+### Community 738 - "Community 738"
+Cohesion: 0.43
+Nodes (6): _admin(), dbs(), _migrate(), Aurora → RDS clone (collector.db_clone) between two throwaway databases on the t, _rows(), test_clone_copies_rows_exactly()
+
+### Community 739 - "Community 739"
+Cohesion: 0.33
+Nodes (4): AnthropicClaudeAdapter, Anthropic Claude adapter., Best-effort serialization for the `raw` field. SDK objects vary in shape., _to_dict()
+
+### Community 740 - "Community 740"
+Cohesion: 0.33
+Nodes (6): Import the built-in prompt modules so they self-register., Return all loaded prompt registry entries as serializable dicts.      Default se, get_prompt(), list_prompt_versions(), load_builtin_prompts(), register()
+
+### Community 742 - "Community 742"
+Cohesion: 0.48
+Nodes (6): _load(), The track_analyses primary key carries the lease columns, so the claim probe is, _statements(), test_downgrade_restores_the_plain_key_and_the_twin(), test_primary_key_becomes_covering_and_the_twin_index_goes(), test_revision_follows_claim_indexes()
+
+### Community 743 - "Community 743"
+Cohesion: 0.33
+Nodes (5): _fraction(), The Data API's fraction: dropped when zero, else padded to 3 or 6 digits., _TimestampLoader, Loader, test_fraction_matches_the_data_api()
+
+### Community 744 - "Community 744"
+Cohesion: 0.33
+Nodes (6): Label and artist research, Metadata fallback, Search and enrichment, Sibling ISRC neighbour matching, Spotify ISRC lookup, Vendor match cache
+
+### Community 745 - "Community 745"
+Cohesion: 0.33
+Nodes (5): The player's label and artist cards: how many catalog tracks a label / an artist, test_artist_stats_count_a_track_once_across_roles(), test_label_stats_count_this_users_live_categories_and_playlists(), test_label_stats_for_another_user(), world()
+
+### Community 746 - "Community 746"
+Cohesion: 0.47
+Nodes (4): Markdown report with the spec §5 gate table., render(), test_render_contains_gate_verdicts(), test_render_survives_empty_summary()
+
+### Community 747 - "Community 747"
+Cohesion: 0.40
+Nodes (4): ADR-0013: PlaybackProvider in authenticated layout, SDK lazy-loaded, Consequences, Context, Decision
+
+### Community 748 - "Community 748"
+Cohesion: 0.40
+Nodes (4): ADR-0018: Triage staging-bucket auditioning + create-time classification (incl. FAV), Consequences, Context, Decision
+
+### Community 749 - "Community 749"
+Cohesion: 0.40
+Nodes (5): ADR-0031: One play rule in two engines, pinned by a shared contract test, Alternatives rejected, Consequences, Context, Decision
+
+### Community 750 - "Community 750"
+Cohesion: 0.40
+Nodes (4): _pg_date(), _pg_text_array(), Vendor date ('2025-12-14', '2025-12', '2025') -> ISO date for CAST(... AS date)., Format a Python list as a PostgreSQL text[] array literal.      Each element is
+
+### Community 751 - "Community 751"
+Cohesion: 0.40
+Nodes (3): LabelInfoRequest, Vendor-facing schema: LabelInfo minus AI-detection fields.      Structured outpu, label_v4_no_ai — label_v3_app_fields minus every AI-detection mention.
+
+### Community 752 - "Community 752"
+Cohesion: 0.50
+Nodes (3): _load(), The analysis claim walk reads covering indexes, never the fat tables (2026-12 ou, test_revision_follows_audio_embeddings()
+
+### Community 754 - "Community 754"
+Cohesion: 0.50
+Nodes (4): ADR-0014: Aurora Serverless v2 `min_acu=0`, Consequences, Context, Decision
+
+### Community 755 - "Community 755"
+Cohesion: 0.50
+Nodes (4): ADR-0016: Label enrichment subsystem (multi-vendor consensus, async), Consequences, Context, Decision
+
+### Community 756 - "Community 756"
+Cohesion: 0.50
+Nodes (4): ADR-0017: Artist enrichment mirrors label enrichment (parallel package, not shared engine), Consequences, Context, Decision
+
+### Community 757 - "Community 757"
+Cohesion: 0.50
+Nodes (4): ADR-0030: The analyzer is a black box behind its contract, Consequences, Context, Decision
+
+### Community 758 - "Community 758"
+Cohesion: 0.50
+Nodes (4): ADR-0032: RDS PostgreSQL with a direct driver (supersedes ADR-0001), Consequences, Context, Decision
+
 ## Knowledge Gaps
-- **3166 isolated node(s):** `neutral`, `magenta`, `ClouderTheme`, `MantineThemeOther`, `clouder-artist-lab` (+3161 more)
+- **3386 isolated node(s):** `neutral`, `magenta`, `ClouderTheme`, `MantineThemeOther`, `clouder-artist-lab` (+3381 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **70 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **72 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Client` connect `Community 543` to `Community 679`, `Artist Enrichment Repository`, `Community 681`, `Community 457`, `Curation Error Types`, `Community 78`, `Community 591`, `Community 446`?**
-  _High betweenness centrality (0.195) - this node is a cross-community bridge._
-- **Why does `log_event()` connect `Curation API Handler` to `Community 129`, `Community 260`, `Community 261`, `Bucket Player UI`, `Curation Error Types`, `Admin Artist API Types`, `Community 142`, `Enrichment Data Models`, `Admin Label API Types`, `Playlists Repository`, `Admin Backlog UI`, `Provider Protocols`, `Enrichment Orchestrator`, `Community 671`, `Community 35`, `Community 163`, `Community 165`, `Community 678`, `Community 552`, `Community 425`, `Community 300`, `Community 556`, `Community 44`, `Community 432`, `Community 53`, `Community 55`, `Community 187`, `Community 60`, `Community 321`, `Community 322`, `Community 69`, `Community 75`, `Community 87`, `Community 216`, `Community 217`, `Community 249`, `Community 615`, `Community 106`, `Community 633`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
-- **Why does `YoutubeSearchWorkerSettings` connect `Curation Error Types` to `Community 654`, `Community 91`, `Community 678`, `Community 543`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+- **Why does `Client` connect `Community 543` to `Artist Enrichment Repository`, `Community 457`, `Community 591`, `Community 88`, `Provider Protocols`, `Community 446`?**
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
+- **Why does `choose_periods()` connect `Community 64` to `Playlists Repository`, `Community 265`, `Community 252`?**
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `YoutubeSearchWorkerSettings` connect `Community 543` to `Community 678`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `datetime` (e.g. with `test_funnel_returns_ordered_zero_filled_stages()` and `test_repository_funnel_sql_binds_user_and_windows()`) actually correct?**
   _`datetime` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `# NOTE: source_triage_block_id has no FK in spec-C; spec-D adds it.`, `Read-only role for a coding agent: SELECT on the catalog, no secrets, no writes`, `AI-flagged tracks leave play: open blocks and categories send them to DISCARD (o` to the rest of the system?**
-  _4146 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _4516 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Playlists UI` be split into smaller, more focused modules?**
-  _Cohesion score 0.02445710987663228 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.026336477987421385 - nodes in this community are weakly interconnected._
 - **Should `Curation API Handler` be split into smaller, more focused modules?**
-  _Cohesion score 0.07804309842748981 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05383141762452107 - nodes in this community are weakly interconnected._

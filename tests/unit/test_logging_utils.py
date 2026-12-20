@@ -1,4 +1,4 @@
-from collector.logging_utils import redact_sensitive_data
+from collector.logging_utils import ALLOWED_LOG_FIELDS, redact_sensitive_data
 
 
 def test_redact_sensitive_data_recursive() -> None:
@@ -37,3 +37,8 @@ def test_beatport_url_value_is_dropped_from_logs(capsys):
     assert "SECRET" not in captured
     assert '"beatport_url"' not in captured  # field name not present either
     assert "abc123" in captured
+
+
+def test_master_playlist_fields_are_allowed() -> None:
+    for f in ("added", "skipped", "position", "removed_count", "moved_count", "inserted_count"):
+        assert f in ALLOWED_LOG_FIELDS, f

@@ -17,6 +17,7 @@ from . import (
     SpotifyNotAuthorizedError,
     SpotifyNotFoundError,
 )
+from .spotify_playlist_sync import MoveOp, RemoveOp, plan_spotify_sync
 
 
 @dataclass(frozen=True)
@@ -62,7 +63,7 @@ class PlaylistsPublishService:
 
         if playlist.spotify_playlist_id and not confirm_overwrite:
             raise ConfirmOverwriteRequiredError(
-                "Playlist already published — pass confirm_overwrite=true to replace"
+                "Playlist already published — pass confirm_overwrite=true to update"
             )
 
         rows, _total = self._repo.list_tracks(
@@ -76,7 +77,8 @@ class PlaylistsPublishService:
             for r in rows
             if not r.spotify_id
         ]
-        uris = [f"spotify:track:{r.spotify_id}" for r in rows if r.spotify_id]
+        # Two catalog tracks can share a Spotify id; publish it once.
+        uris = list(dict.fromkeys(f"spotify:track:{r.spotify_id}" for r in rows if r.spotify_id))
         if not uris:
             raise NothingToPublishError("Playlist has no playable tracks")
 
@@ -124,12 +126,26 @@ class PlaylistsPublishService:
             )
             target_id = ref.id
             spotify_url = ref.url
+            counts = {"removed_count": 0, "moved_count": 0, "inserted_count": 0}
+            self._sp.replace_tracks(target_id, uris[:100])
+            for i in range(100, len(uris), 100):
+                self._sp.append_tracks(target_id, uris[i : i + 100])
         else:
             spotify_url = f"https://open.spotify.com/playlist/{target_id}"
-
-        self._sp.replace_tracks(target_id, uris[:100])
-        for i in range(100, len(uris), 100):
-            self._sp.append_tracks(target_id, uris[i : i + 100])
+            # Delta sync keeps Spotify's "date added" on untouched tracks.
+            # ponytail: synchronous publish; listing ~50 pages at 5000 tracks nears the 29 s API budget — move to an SQS worker + status polling when masters get there.
+            current = self._sp.get_playlist_uris(target_id)
+            counts = {"removed_count": 0, "moved_count": 0, "inserted_count": 0}
+            for op in plan_spotify_sync(current, uris):
+                if isinstance(op, RemoveOp):
+                    self._sp.remove_tracks(target_id, op.uris)
+                    counts["removed_count"] += len(op.uris)
+                elif isinstance(op, MoveOp):
+                    self._sp.move_range(target_id, op.range_start, op.insert_before)
+                    counts["moved_count"] += 1
+                else:
+                    self._sp.add_tracks_at(target_id, op.uris, op.position)
+                    counts["inserted_count"] += len(op.uris)
 
         cover_failed = False
         if playlist.cover_s3_key:
@@ -164,6 +180,7 @@ class PlaylistsPublishService:
             spotify_playlist_id=target_id,
             skipped=len(skipped),
             cover_failed=cover_failed,
+            **counts,
         )
         return PublishResult(
             spotify_playlist_id=target_id,
