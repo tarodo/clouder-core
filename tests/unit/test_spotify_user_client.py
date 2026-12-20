@@ -350,3 +350,13 @@ def test_400_error_carries_spotify_message() -> None:
     session.request.return_value = _Resp(400, {"error": {"status": 400, "message": "Bad thing"}})
     with pytest.raises(SpotifyApiError, match="Spotify 400: Bad thing"):
         _client(session).get_track("x")
+
+
+def test_playlist_description_newlines_are_flattened() -> None:
+    session = MagicMock()
+    session.request.return_value = _Resp(201, {"id": "pl-1", "external_urls": {}})
+    client = _client(session)
+    client.create_playlist(name="n", description="Line one.\nLine two.", public=True)
+    assert _sent(session)[2]["description"] == "Line one. Line two."
+    client.update_playlist(spotify_playlist_id="pl-1", name="n", description="a\n\nb", public=True)
+    assert _sent(session)[2]["description"] == "a b"

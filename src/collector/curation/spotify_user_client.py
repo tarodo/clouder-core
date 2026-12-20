@@ -66,6 +66,11 @@ def _track_payload(body: dict) -> SpotifyTrackPayload:
     )
 
 
+def _one_line(text: str | None) -> str:
+    # Spotify rejects a playlist description containing a newline (400 "Bad request").
+    return " ".join((text or "").split())
+
+
 class SpotifyUserClient:
     def __init__(
         self,
@@ -136,7 +141,7 @@ class SpotifyUserClient:
             f"{_BASE}/me/playlists",
             json_body={
                 "name": name,
-                "description": description or "",
+                "description": _one_line(description),
                 "public": public,
             },
         )
@@ -158,7 +163,7 @@ class SpotifyUserClient:
             f"{_BASE}/playlists/{spotify_playlist_id}",
             json_body={
                 "name": name,
-                "description": description or "",
+                "description": _one_line(description),
                 "public": public,
             },
         )
