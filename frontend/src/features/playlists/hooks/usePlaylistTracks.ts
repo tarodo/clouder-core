@@ -20,25 +20,37 @@ export type PlaylistTracksQuery = UseQueryResult<PaginatedPlaylistTracks> & {
  */
 export function usePlaylistTracks(id: string | undefined): PlaylistTracksQuery {
   // Read by queryFn at fetch time, so refetches triggered from anywhere
-  // (invalidateQueries) see the current page count. Keyed by id so another
-  // playlist starts from one page.
-  const pagesRef = useRef({ id, pages: 1 });
+  // (invalidateQueries) see the current page count. `pages` is committed only
+  // by a fetch that completed; `extra` is a pending "Load more" request.
+  // Keyed by id so another playlist starts from one page.
+  const pagesRef = useRef({ id, pages: 1, extra: 0 });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const query = useQuery({
     queryKey: playlistTracksKey(id ?? ''),
-    queryFn: async (): Promise<PaginatedPlaylistTracks> => {
-      const pages = pagesRef.current.id === id ? pagesRef.current.pages : 1;
+    queryFn: async ({ signal }): Promise<PaginatedPlaylistTracks> => {
+      const cur = pagesRef.current.id === id ? pagesRef.current : { pages: 1, extra: 0 };
+      const pages = cur.pages + cur.extra;
       const items: PaginatedPlaylistTracks['items'] = [];
+      const seen = new Set<string>();
       let total = 0;
       for (let p = 0; p < pages; p++) {
         const page = await api<PaginatedPlaylistTracks>(
           `/playlists/${id}/tracks?limit=${PAGE_SIZE}&offset=${p * PAGE_SIZE}`,
+          { signal },
         );
-        items.push(...page.items);
+        // A move landing between page fetches can shift a track across the
+        // page boundary; keep its first occurrence so keys stay unique.
+        for (const tr of page.items) {
+          if (!seen.has(tr.track_id)) {
+            seen.add(tr.track_id);
+            items.push(tr);
+          }
+        }
         total = page.total;
-        if (items.length >= total) break;
+        if (p * PAGE_SIZE + page.items.length >= total) break;
       }
+      if (!signal.aborted) pagesRef.current = { id, pages, extra: 0 };
       return { items, total, limit: PAGE_SIZE, offset: 0 };
     },
     enabled: !!id,
@@ -46,10 +58,14 @@ export function usePlaylistTracks(id: string | undefined): PlaylistTracksQuery {
 
   const { refetch } = query;
   const loadMore = useCallback(() => {
-    const cur = pagesRef.current;
-    pagesRef.current = { id, pages: (cur.id === id ? cur.pages : 1) + 1 };
+    const cur = pagesRef.current.id === id ? pagesRef.current : { pages: 1 };
+    pagesRef.current = { id, pages: cur.pages, extra: 1 };
     setIsLoadingMore(true);
-    void refetch().finally(() => setIsLoadingMore(false));
+    void refetch().finally(() => {
+      // cancelled or failed: drop the request instead of keeping it bumped
+      if (pagesRef.current.id === id) pagesRef.current = { ...pagesRef.current, extra: 0 };
+      setIsLoadingMore(false);
+    });
   }, [id, refetch]);
 
   const hasMore = !!query.data && query.data.items.length < query.data.total;

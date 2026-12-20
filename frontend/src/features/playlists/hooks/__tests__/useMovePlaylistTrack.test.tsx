@@ -3,13 +3,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MantineProvider } from '@mantine/core';
-import { Notifications } from '@mantine/notifications';
+import { Notifications, notifications } from '@mantine/notifications';
 import { I18nextProvider } from 'react-i18next';
 import { http, HttpResponse, delay } from 'msw';
 import { server } from '../../../../test/setup';
 import i18n from '../../../../i18n';
 import { useMovePlaylistTrack } from '../useMovePlaylistTrack';
-import { playlistTracksKey } from '../../lib/queryKeys';
+import { playlistDetailKey, playlistTracksKey } from '../../lib/queryKeys';
 import type { PaginatedPlaylistTracks, PlaylistTrack } from '../../lib/playlistTypes';
 
 function makeWrapper(qc: QueryClient) {
@@ -128,5 +128,65 @@ describe('useMovePlaylistTrack', () => {
     await waitFor(() =>
       expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: playlistTracksKey('p1') }),
     );
+  });
+
+  it('invalidates tracks and detail exactly once when the moves drain', async () => {
+    server.use(http.post(URL_MOVE, () => new HttpResponse(null, { status: 204 })));
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    seed(qc, 10);
+    const invalidateSpy = vi.spyOn(qc, 'invalidateQueries');
+    const { result } = renderHook(() => useMovePlaylistTrack('p1'), {
+      wrapper: makeWrapper(qc),
+    });
+
+    act(() => {
+      result.current.move('t1', 5);
+      result.current.move('t2', 0);
+    });
+
+    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 30));
+    expect(invalidateSpy.mock.calls.map(([arg]) => arg)).toEqual([
+      { queryKey: playlistTracksKey('p1') },
+      { queryKey: playlistDetailKey('p1') },
+    ]);
+  });
+
+  it('a failed move waits for the rest of the batch, then reconciles and toasts once', async () => {
+    let releaseSecond!: () => void;
+    const secondGate = new Promise<void>((r) => (releaseSecond = r));
+    let calls = 0;
+    server.use(
+      http.post(URL_MOVE, async () => {
+        calls += 1;
+        if (calls === 1) {
+          return HttpResponse.json({ error_code: 'playlist_not_found', message: 'x' }, { status: 404 });
+        }
+        await secondGate;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    seed(qc, 10);
+    const invalidateSpy = vi.spyOn(qc, 'invalidateQueries');
+    const showSpy = vi.spyOn(notifications, 'show');
+    const { result } = renderHook(() => useMovePlaylistTrack('p1'), {
+      wrapper: makeWrapper(qc),
+    });
+
+    act(() => {
+      result.current.move('t1', 5);
+      result.current.move('t2', 0);
+    });
+
+    await waitFor(() => expect(calls).toBe(2));
+    expect(invalidateSpy).not.toHaveBeenCalled();
+    expect(showSpy).not.toHaveBeenCalled();
+
+    releaseSecond();
+    await waitFor(() => expect(invalidateSpy).toHaveBeenCalledTimes(2));
+    expect(showSpy).toHaveBeenCalledTimes(1);
+    expect(showSpy.mock.calls[0]![0]).toMatchObject({ color: 'red' });
+    showSpy.mockRestore();
   });
 });
