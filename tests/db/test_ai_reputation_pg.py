@@ -150,3 +150,13 @@ def test_non_ok_result_after_a_requeue_recounts(leased, pg) -> None:
     failed = {**_result("x", False), "status": "failed", "result": None, "error": "boom"}
     leased.record_analysis_results(lease_id=again, items=[failed], now=T0)
     assert _rep(pg, "clouder_labels", "lbl") == (2, 0, 0, None)
+
+
+def test_a_weak_deezer_only_flag_does_not_count(leased, pg) -> None:
+    leased.claim_analysis(limit=10, analyzers=["ai_deezer"], lease_id=LEASE, now=T0)
+    weak = {**_result("x", True), "analyzer": "ai_deezer", "result": {"ai_detected": True, "score": 0.59}}
+    leased.record_analysis_results(lease_id=LEASE, items=[weak], now=T0)
+    assert _rep(pg, "clouder_labels", "lbl") == (2, 1, 0, None)
+    strong = {**weak, "track_id": "y", "video_id": "vy", "result": {"ai_detected": True, "score": 0.6}}
+    leased.record_analysis_results(lease_id=LEASE, items=[strong], now=T0)
+    assert _rep(pg, "clouder_labels", "lbl") == (2, 2, 1, 2)

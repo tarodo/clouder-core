@@ -17,19 +17,28 @@ SERVICE = "analyzer"
 # ai_detect (ArtifactNet) rows stay as a second opinion and drive nothing.
 PAIR_ANALYZERS = ("ai_lofcz", "ai_deezer")
 
+# Owner's call (2026-12-20): a Deezer-only flag scoring under this keeps its "low" badge but drives
+# nothing (no DISCARD, no reputation). On prod only ~19% of them sat on AI labels, ~78% at or above it.
+DEEZER_SOLO_MIN_SCORE = 0.6
+
+
+def _flag_sql(analyzer: str, extra: str = "") -> str:
+    return f"""EXISTS (
+    SELECT 1 FROM track_analyses ta
+    WHERE ta.track_id = t.id AND ta.analyzer = '{analyzer}' AND ta.status = 'ok'
+      AND (ta.result->>'ai_detected')::boolean{extra})"""
+
+
 # The level in the track lists (`t` = clouder_tracks); served by
 # ix_track_analyses_ai_flag. Each EXISTS runs once per row.
-_LOFCZ, _DEEZER = (
-    f"""EXISTS (
-    SELECT 1 FROM track_analyses ta
-    WHERE ta.track_id = t.id AND ta.analyzer = '{a}' AND ta.status = 'ok'
-      AND (ta.result->>'ai_detected')::boolean)"""
-    for a in PAIR_ANALYZERS
+_LOFCZ, _DEEZER = (_flag_sql(a) for a in PAIR_ANALYZERS)
+_DEEZER_STRONG = _flag_sql(
+    "ai_deezer", f"\n      AND (ta.result->>'score')::float >= {DEEZER_SOLO_MIN_SCORE}"
 )
 AI_VERDICT_SQL = f"""CASE WHEN {_LOFCZ} THEN CASE WHEN {_DEEZER} THEN 'high' ELSE 'medium' END
     WHEN {_DEEZER} THEN 'low' END AS ai_verdict"""
-# Any badge level: the owner's rule sends such a track to DISCARD.
-AI_FLAGGED_SQL = f"({_LOFCZ} OR {_DEEZER})"
+# A flag that counts: the owner's rule sends such a track to DISCARD.
+AI_FLAGGED_SQL = f"({_LOFCZ} OR {_DEEZER_STRONG})"
 # The player's meta line: the pair checked the track (an ok row from either), and the light
 # profile read it.
 AI_CHECKED_SQL = """EXISTS (
@@ -43,10 +52,12 @@ PROFILED_SQL = """EXISTS (
 # AI reputation (spec 2026-10-29): a label / artist counts its tracks, the ones the pair checked (an ok
 # row) and the flagged ones; the generated ai_level reads the share. Migration 46 backfills with the
 # same counting; a results POST recounts the labels and artists of its tracks ({ids}: placeholders).
-_PER_TRACK = """
+_PER_TRACK = f"""
     CROSS JOIN LATERAL (
         SELECT bool_or(ta.status = 'ok') AS checked,
-               bool_or(ta.status = 'ok' AND (ta.result->>'ai_detected')::boolean) AS ai
+               bool_or(ta.status = 'ok' AND (ta.result->>'ai_detected')::boolean
+                       AND (ta.analyzer = 'ai_lofcz'
+                            OR (ta.result->>'score')::float >= {DEEZER_SOLO_MIN_SCORE})) AS ai
         FROM track_analyses ta
         WHERE ta.track_id = t.id AND ta.analyzer IN ('ai_lofcz', 'ai_deezer')
     ) x"""
