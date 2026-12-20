@@ -24,3 +24,11 @@ def test_migration_19_upgrade_downgrade_callable() -> None:
     m = _load_migration("20260512_19_playlists.py")
     assert callable(m.upgrade)
     assert callable(m.downgrade)
+
+
+def test_migration_53_chain() -> None:
+    m = _load_migration("20261220_53_playlists_is_master.py")
+    assert m.revision == "20261220_53"
+    assert m.down_revision == "20261212_52"
+    assert callable(m.upgrade)
+    assert callable(m.downgrade)

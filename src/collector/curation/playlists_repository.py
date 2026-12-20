@@ -32,6 +32,7 @@ from . import (
 )
 from .playlists_service import (
     MAX_PLAYLISTS_PER_USER,
+    MAX_TRACKS_PER_MASTER,
     MAX_TRACKS_PER_PLAYLIST,
     validate_reorder_set,
 )
@@ -57,6 +58,7 @@ class PlaylistRow:
     ytmusic_playlist_id: str | None = None
     ytmusic_last_published_at: str | None = None
     ytmusic_needs_republish: bool = False
+    is_master: bool = False
 
 
 _PLAYLIST_SELECT = """
@@ -66,7 +68,7 @@ _PLAYLIST_SELECT = """
         p.spotify_playlist_id, p.last_published_at, p.needs_republish,
         p.ytmusic_playlist_id, p.ytmusic_last_published_at,
         p.ytmusic_needs_republish,
-        p.status, p.created_at, p.updated_at,
+        p.status, p.is_master, p.created_at, p.updated_at,
         COALESCE(t.cnt, 0) AS track_count
     FROM playlists p
     LEFT JOIN (
@@ -129,6 +131,7 @@ def _row(raw: Mapping[str, Any]) -> PlaylistRow:
         ),
         ytmusic_needs_republish=bool(raw.get("ytmusic_needs_republish")),
         status=raw.get("status") or "active",
+        is_master=bool(raw.get("is_master")),
     )
 
 
@@ -218,6 +221,7 @@ class PlaylistsRepository:
         description: str | None,
         is_public: bool,
         now: datetime,
+        is_master: bool = False,
     ) -> PlaylistRow:
         with self._data_api.transaction() as tx_id:
             count_rows = self._data_api.execute(
@@ -239,17 +243,17 @@ class PlaylistsRepository:
                         id, user_id, name, normalized_name, description,
                         is_public, cover_s3_key, cover_uploaded_at,
                         spotify_playlist_id, last_published_at, needs_republish,
-                        created_at, updated_at, deleted_at
+                        is_master, created_at, updated_at, deleted_at
                     ) VALUES (
                         :id, :user_id, :name, :normalized_name, :description,
                         :is_public, NULL, NULL,
                         NULL, NULL, FALSE,
-                        :now, :now, NULL
+                        :is_master, :now, :now, NULL
                     )
                     RETURNING id, user_id, name, normalized_name, description,
                               is_public, cover_s3_key, cover_uploaded_at,
                               spotify_playlist_id, last_published_at,
-                              needs_republish, status, 0 AS track_count,
+                              needs_republish, status, is_master, 0 AS track_count,
                               created_at, updated_at
                     """,
                     {
@@ -259,6 +263,7 @@ class PlaylistsRepository:
                         "normalized_name": normalized_name,
                         "description": description,
                         "is_public": is_public,
+                        "is_master": is_master,
                         "now": now,
                     },
                     transaction_id=tx_id,
@@ -325,6 +330,7 @@ class PlaylistsRepository:
         is_public: bool | None,
         status: str | None,
         now: datetime,
+        is_master: bool | None = None,
     ) -> PlaylistRow:
         """Partial update. None values mean "leave as is".
 
@@ -350,6 +356,7 @@ class PlaylistsRepository:
                                        ELSE description END,
                     is_public = COALESCE(:is_public::boolean, is_public),
                     status = COALESCE(:status::text, status),
+                    is_master = COALESCE(:is_master::boolean, is_master),
                     needs_republish = CASE
                         WHEN spotify_playlist_id IS NOT NULL
                              AND (:name::text IS NOT NULL
@@ -363,7 +370,7 @@ class PlaylistsRepository:
                 RETURNING id, user_id, name, normalized_name, description,
                           is_public, cover_s3_key, cover_uploaded_at,
                           spotify_playlist_id, last_published_at, needs_republish,
-                          status, created_at, updated_at
+                          status, is_master, created_at, updated_at
                 """,
                 {
                     "id": playlist_id,
@@ -374,6 +381,7 @@ class PlaylistsRepository:
                     "description_set": description is not None,
                     "is_public": is_public,
                     "status": status,
+                    "is_master": is_master,
                     "now": now,
                 },
             )
@@ -414,13 +422,14 @@ class PlaylistsRepository:
     ) -> AppendTracksResult:
         with self._data_api.transaction() as tx_id:
             owner_rows = self._data_api.execute(
-                "SELECT 1 AS ok FROM playlists "
+                "SELECT 1 AS ok, is_master FROM playlists "
                 "WHERE id = :id AND user_id = :user_id AND deleted_at IS NULL",
                 {"id": playlist_id, "user_id": user_id},
                 transaction_id=tx_id,
             )
             if not owner_rows:
                 raise PlaylistNotFoundError()
+            is_master = bool(owner_rows[0].get("is_master"))
 
             if not track_ids:
                 max_rows = self._data_api.execute(
@@ -470,10 +479,9 @@ class PlaylistsRepository:
                 seen.add(t)
                 to_add.append(t)
 
-            if current + len(to_add) > MAX_TRACKS_PER_PLAYLIST:
-                raise PlaylistTrackLimitError(
-                    f"Cannot exceed {MAX_TRACKS_PER_PLAYLIST} tracks per playlist"
-                )
+            cap = MAX_TRACKS_PER_MASTER if is_master else MAX_TRACKS_PER_PLAYLIST
+            if current + len(to_add) > cap:
+                raise PlaylistTrackLimitError(f"Cannot exceed {cap} tracks per playlist")
 
             max_rows = self._data_api.execute(
                 "SELECT COALESCE(MAX(position), -1) AS max_pos "

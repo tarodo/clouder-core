@@ -66,6 +66,7 @@ def _playlist_response(row, storage=None) -> dict[str, Any]:
         "ytmusic_needs_republish": row.ytmusic_needs_republish,
         "track_count": row.track_count,
         "status": row.status,
+        "is_master": row.is_master,
         "created_at": row.created_at,
         "updated_at": row.updated_at,
     }
@@ -239,6 +240,7 @@ def _handle_create_playlist(event, repo: PlaylistsRepository, user_id, correlati
         normalized_name=normalized,
         description=body.description,
         is_public=body.is_public,
+        is_master=body.is_master,
         now=utc_now(),
     )
     log_event(
@@ -311,6 +313,7 @@ def _handle_patch_playlist(event, repo: PlaylistsRepository, user_id, correlatio
         description=body.description,
         is_public=body.is_public,
         status=body.status,
+        is_master=body.is_master,
         now=utc_now(),
     )
     log_event(

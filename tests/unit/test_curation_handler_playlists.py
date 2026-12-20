@@ -48,6 +48,7 @@ def _row(**overrides) -> MagicMock:
         ytmusic_last_published_at=None,
         ytmusic_needs_republish=False,
         status="active",
+        is_master=False,
         created_at="2026-05-12T10:00:00+00:00",
         updated_at="2026-05-12T10:00:00+00:00",
     )
@@ -70,6 +71,31 @@ def test_create_playlist_returns_201() -> None:
     assert resp["statusCode"] == 201
     body = json.loads(resp["body"])
     assert body["id"] == "p-1"
+
+
+def test_create_playlist_with_is_master() -> None:
+    repo = MagicMock()
+    repo.create.return_value = _row(is_master=True)
+    with _patch_factory(repo):
+        resp = lambda_handler(
+            _event("POST", "/playlists", {"name": "Deep", "is_master": True}),
+            None,
+        )
+    assert resp["statusCode"] == 201
+    assert json.loads(resp["body"])["is_master"] is True
+    assert repo.create.call_args.kwargs["is_master"] is True
+
+
+def test_patch_playlist_is_master_alone() -> None:
+    repo = MagicMock()
+    repo.patch.return_value = _row(is_master=True)
+    with _patch_factory(repo):
+        resp = lambda_handler(
+            _event("PATCH", "/playlists/{id}", body={"is_master": True}, path_params={"id": "p-1"}),
+            None,
+        )
+    assert resp["statusCode"] == 200
+    assert repo.patch.call_args.kwargs["is_master"] is True
 
 
 def test_get_playlist_returns_404_when_missing() -> None:
