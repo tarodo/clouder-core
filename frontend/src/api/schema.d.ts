@@ -6899,6 +6899,15 @@ export interface paths {
                         };
                     };
                 };
+                /** @description playlist_track_limit (master track cap exceeded). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
                 /** @description Missing or invalid bearer token. */
                 401: {
                     headers: {

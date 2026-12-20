@@ -488,3 +488,14 @@ def test_move_track_missing_404() -> None:
     with _patch_factory(repo):
         resp = lambda_handler(_move_event({"track_id": "t-1", "position": 0}), None)
     assert resp["statusCode"] == 404
+
+
+def test_merge_track_limit_400() -> None:
+    from collector.curation import PlaylistTrackLimitError
+
+    repo = MagicMock()
+    repo.merge_into_master.side_effect = PlaylistTrackLimitError("cap")
+    with _patch_factory(repo):
+        resp = lambda_handler(_merge_event(), None)
+    assert resp["statusCode"] == 400
+    assert json.loads(resp["body"])["error_code"] == "playlist_track_limit"

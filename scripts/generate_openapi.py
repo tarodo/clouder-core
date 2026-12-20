@@ -4826,6 +4826,7 @@ ROUTES: list[dict[str, Any]] = [
                     },
                 },
             ),
+            "400": _error(400, "playlist_track_limit (master track cap exceeded)."),
             "404": _error(404, "playlist_not_found."),
             "422": _error(422, "invalid_state or validation_error."),
             **COMMON_AUTH_ERRORS,

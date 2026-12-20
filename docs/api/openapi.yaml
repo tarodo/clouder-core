@@ -4849,6 +4849,12 @@ paths:
                     type: object
                   correlation_id:
                     type: string
+        '400':
+          description: playlist_track_limit (master track cap exceeded).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: playlist_not_found.
           content:

@@ -484,6 +484,9 @@ def _handle_merge_into_master(event, repo, user_id, correlation_id):
         master_id=body.master_playlist_id,
         now=utc_now(),
     )
+    master = repo.get(user_id=user_id, playlist_id=body.master_playlist_id)
+    if master is None:
+        raise PlaylistNotFoundError()
     log_event(
         "INFO",
         "playlist_merged",
@@ -493,9 +496,6 @@ def _handle_merge_into_master(event, repo, user_id, correlation_id):
         added=len(result.added_track_ids),
         skipped=len(result.skipped_track_ids),
     )
-    master = repo.get(user_id=user_id, playlist_id=body.master_playlist_id)
-    if master is None:
-        raise PlaylistNotFoundError()
     storage = deps._build_s3_storage() if master.cover_s3_key else None
     return _json_response(
         200,
