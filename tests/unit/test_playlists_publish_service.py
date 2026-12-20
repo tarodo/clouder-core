@@ -131,6 +131,24 @@ def test_publish_skips_tracks_without_spotify_id() -> None:
     )
 
 
+def test_publish_dedupes_shared_spotify_ids() -> None:
+    repo = MagicMock()
+    repo.get.return_value = _playlist()
+    repo.list_tracks.return_value = (
+        [_track("t-1", "spt-1"), _track("t-2", "spt-2"), _track("t-3", "spt-1")],
+        3,
+    )
+    sp = MagicMock()
+    sp.create_playlist.return_value = MagicMock(id="spt-pl-1", url=None)
+    user_repo = MagicMock()
+    user_repo.get_spotify_id.return_value = "u-sp"
+    svc = _build(repo, sp, user_repo, MagicMock())
+    svc.publish(user_id="u-1", playlist_id="p-1", confirm_overwrite=False)
+    sp.replace_tracks.assert_called_once_with(
+        "spt-pl-1", ["spotify:track:spt-1", "spotify:track:spt-2"]
+    )
+
+
 def test_publish_empty_playlist_raises() -> None:
     repo = MagicMock()
     repo.get.return_value = _playlist(track_count=0)
@@ -191,7 +209,7 @@ def test_repub_executes_remove_and_move_ops() -> None:
     svc = _build(repo, sp, user_repo, MagicMock())
     svc.publish(user_id="u-1", playlist_id="p-1", confirm_overwrite=True)
     sp.remove_tracks.assert_called_once_with("existing", ["spotify:track:gone"])
-    sp.move_range.assert_called_once_with("existing", 1, 0)
+    sp.move_range.assert_called_once_with("existing", 0, 2)
     sp.add_tracks_at.assert_not_called()
 
 

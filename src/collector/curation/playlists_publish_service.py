@@ -77,7 +77,8 @@ class PlaylistsPublishService:
             for r in rows
             if not r.spotify_id
         ]
-        uris = [f"spotify:track:{r.spotify_id}" for r in rows if r.spotify_id]
+        # Two catalog tracks can share a Spotify id; publish it once.
+        uris = list(dict.fromkeys(f"spotify:track:{r.spotify_id}" for r in rows if r.spotify_id))
         if not uris:
             raise NothingToPublishError("Playlist has no playable tracks")
 
