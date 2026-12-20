@@ -16,7 +16,7 @@
 - Migration 53: file `alembic/versions/20261220_53_playlists_is_master.py`, `revision = "20261220_53"`, `down_revision = "20261212_52"`.
 - A new route = `_ROUTE_TABLE` in `src/collector/curation_handler.py` + `ROUTES` in `scripts/generate_openapi.py` + `infra/curation_routes_playlists.tf`; then `PYTHONPATH=src .venv/bin/python scripts/generate_openapi.py` and `cd frontend && pnpm api:types`.
 - Repository code takes `DataAPIClient`; never import psycopg.
-- `.venv` and `pytest` live at the main repo root when in a worktree: use `/Users/roman/Projects/clouder-projects/clouder-core/.venv/bin/python -m pytest` if `.venv/bin/python` is missing here.
+- `.venv` and `pytest` live at the main repo root when in a worktree: use `<main-repo>/.venv/bin/python -m pytest` if `.venv/bin/python` is missing here.
 - Real-Postgres tests (`tests/db/*_pg.py`) need `TEST_DATABASE_URL`: `docker run -d --rm --name canon-pg -p 55432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg16`, `ALEMBIC_DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:55432/postgres PYTHONPATH=src alembic upgrade head`, `export TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/postgres`.
 - Worktree has no `frontend/node_modules`: run `cd frontend && pnpm install --frozen-lockfile` once before frontend tasks.
 - Frontend copy is English, in `frontend/src/i18n/en.json` under `playlists.*`.
