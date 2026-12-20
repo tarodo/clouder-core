@@ -43,7 +43,16 @@ _PNG_MAGIC = b"\x89PNG"
 # Backoff schedule doubles as the retry count: 3 retries (4 attempts total).
 _RETRY_BACKOFFS = (0.5, 1.0, 2.0)
 _RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
-_RETRYABLE_409_REASONS = {"SERVICE_UNAVAILABLE", "ABORTED", "BACKEND_ERROR", "INTERNAL_ERROR"}
+# ALREADYEXISTS: prod 2026-12-20 — the first insert into a just-created, still
+# empty playlist got 409 alreadyExists (a real duplicate is the documented
+# videoAlreadyInPlaylist, which is not retried).
+_RETRYABLE_409_REASONS = {
+    "SERVICE_UNAVAILABLE",
+    "ABORTED",
+    "BACKEND_ERROR",
+    "INTERNAL_ERROR",
+    "ALREADYEXISTS",
+}
 _NON_IDEMPOTENT_METHODS = {"POST"}
 
 

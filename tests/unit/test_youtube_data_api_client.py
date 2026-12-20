@@ -436,3 +436,25 @@ def test_request_does_not_retry_4xx_client_errors():
     with pytest.raises(YtmusicApiError):
         _client(s).add_items("PL", ["v1"])
     assert len(s.calls) == 1
+
+
+def test_insert_409_already_exists_is_retried():
+    # Prod 2026-12-20: first insert into a fresh, empty playlist got 409
+    # alreadyExists; the documented duplicate reason is videoAlreadyInPlaylist.
+    body = {
+        "error": {
+            "message": "Requested entity already exists",
+            "errors": [{"reason": "alreadyExists"}],
+        }
+    }
+    s = FakeSession([FakeResp(409, body), FakeResp(200, {"id": "item1"})])
+    _client(s).add_items("PL", ["v1"])
+    assert [c["method"] for c in s.calls] == ["POST", "POST"]
+
+
+def test_insert_409_video_already_in_playlist_is_not_retried():
+    body = {"error": {"message": "dup", "errors": [{"reason": "videoAlreadyInPlaylist"}]}}
+    s = FakeSession([FakeResp(409, body)])
+    with pytest.raises(YtmusicApiError):
+        _client(s).add_items("PL", ["v1"])
+    assert len(s.calls) == 1

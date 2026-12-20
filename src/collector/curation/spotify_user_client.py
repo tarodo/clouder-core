@@ -102,11 +102,12 @@ class SpotifyUserClient:
         while len(out) < limit:
             body = self._request(
                 "GET",
-                f"{_BASE}/playlists/{spotify_playlist_id}/tracks?limit={page_size}&offset={offset}",
+                f"{_BASE}/playlists/{spotify_playlist_id}/items?limit={page_size}&offset={offset}",
             )
             items = body.get("items") or []
             for item in items:
-                track = item.get("track")
+                # Feb 2026 API renamed the entry key `track` -> `item`.
+                track = item.get("item") or item.get("track")
                 if not track:
                     continue
                 if track.get("is_local"):
@@ -126,14 +127,13 @@ class SpotifyUserClient:
     def create_playlist(
         self,
         *,
-        user_spotify_id: str,
         name: str,
         description: str | None,
         public: bool,
     ) -> SpotifyPlaylistRef:
         body = self._request(
             "POST",
-            f"{_BASE}/users/{user_spotify_id}/playlists",
+            f"{_BASE}/me/playlists",
             json_body={
                 "name": name,
                 "description": description or "",
@@ -166,7 +166,7 @@ class SpotifyUserClient:
     def replace_tracks(self, spotify_playlist_id: str, uris: list[str]) -> None:
         self._request(
             "PUT",
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            f"{_BASE}/playlists/{spotify_playlist_id}/items",
             json_body={"uris": uris},
         )
 
@@ -175,41 +175,41 @@ class SpotifyUserClient:
             return
         self._request(
             "POST",
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            f"{_BASE}/playlists/{spotify_playlist_id}/items",
             json_body={"uris": uris},
         )
 
     def get_playlist_uris(self, spotify_playlist_id: str) -> list[str | None]:
         """Every item in order; `None` where Spotify returns a null track."""
         out: list[str | None] = []
-        url: str | None = (
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks"
-            "?limit=100&fields=items(track(uri)),next"
-        )
+        url: str | None = f"{_BASE}/playlists/{spotify_playlist_id}/items?limit=100"
         while url:
             body = self._request("GET", url)
-            out.extend((item.get("track") or {}).get("uri") for item in body.get("items") or [])
+            out.extend(
+                (it.get("item") or it.get("track") or {}).get("uri")
+                for it in body.get("items") or []
+            )
             url = body.get("next")
         return out
 
     def add_tracks_at(self, spotify_playlist_id: str, uris: list[str], position: int) -> None:
         self._request(
             "POST",
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            f"{_BASE}/playlists/{spotify_playlist_id}/items",
             json_body={"uris": uris, "position": position},
         )
 
     def remove_tracks(self, spotify_playlist_id: str, uris: list[str]) -> None:
         self._request(
             "DELETE",
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
-            json_body={"tracks": [{"uri": u} for u in uris]},
+            f"{_BASE}/playlists/{spotify_playlist_id}/items",
+            json_body={"items": [{"uri": u} for u in uris]},
         )
 
     def move_range(self, spotify_playlist_id: str, range_start: int, insert_before: int) -> None:
         self._request(
             "PUT",
-            f"{_BASE}/playlists/{spotify_playlist_id}/tracks",
+            f"{_BASE}/playlists/{spotify_playlist_id}/items",
             json_body={
                 "range_start": range_start,
                 "insert_before": insert_before,
@@ -289,4 +289,10 @@ class SpotifyUserClient:
                 continue
             if status == 404:
                 raise SpotifyNotFoundError(f"Spotify 404: {url}")
-            raise SpotifyApiError(f"Spotify {status}: unexpected response")
+            msg = ""
+            try:
+                err = resp.json().get("error") or {}
+                msg = err.get("message", "") if isinstance(err, dict) else str(err)
+            except Exception:
+                pass
+            raise SpotifyApiError(f"Spotify {status}: {msg or 'unexpected response'}")

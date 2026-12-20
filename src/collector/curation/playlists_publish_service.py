@@ -119,7 +119,6 @@ class PlaylistsPublishService:
                 target_id = None
         if not target_id:
             ref = self._sp.create_playlist(
-                user_spotify_id=user_spotify_id,
                 name=playlist.name,
                 description=playlist.description,
                 public=True,  # playlists are always published public
