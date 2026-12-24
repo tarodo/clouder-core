@@ -349,7 +349,7 @@ def test_labels_since_training_counts_moves(repo, pg) -> None:
     _put(pg, "ob-DISCARD", "ai", at(3))
     pg.execute(
         "INSERT INTO track_analyses (track_id, analyzer, status, version, result)"
-        " VALUES ('ai', 'ai_deezer', 'ok', 'v1', CAST('{\"ai_detected\": true, \"score\": 0.9}' AS jsonb))"
+        " VALUES ('ai', 'ai_deezer', 'ok', 'v1', CAST('{\"ai_detected\": true}' AS jsonb))"
     )
     _put(pg, "xb-DISCARD", "del", at(3))
     _put(pg, "ub-DISCARD", "a", at(3))  # another user's block

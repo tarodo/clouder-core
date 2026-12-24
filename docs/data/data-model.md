@@ -118,7 +118,7 @@ erDiagram
 | id | String(36) PK | |
 | name / normalized_name | Text | `normalized_name` = lower + trim + collapsed whitespace |
 | is_ai_suspected | Boolean default FALSE | Set by label enrichment (ADR-0008, ADR-0016) |
-| ai_total / ai_checked / ai_tracks | Integer default 0 | AI reputation (migration 46): its tracks in CLOUDER, the ones `ai_lofcz` or `ai_deezer` checked (an `ok` row), the flagged ones (a Deezer flag under 0.6 does not count, migration 54). Recounted by `record_analysis_results` → `recount_ai_reputation` for the labels and artists of each results POST |
+| ai_total / ai_checked / ai_tracks | Integer default 0 | AI reputation (migration 46): its tracks in CLOUDER, the ones `ai_lofcz` or `ai_deezer` checked (an `ok` row), the flagged ones. Recounted by `record_analysis_results` → `recount_ai_reputation` for the labels and artists of each results POST |
 | ai_level | SmallInteger, generated | NULL without a flagged track; 1 = share of checked under 25%, 2 = 25–50%, 3 = over half. The SPA's monochrome AI badge; `ai_rep_sql` serves it as `{level, ai, checked, total}` |
 | created_at / updated_at | TIMESTAMPTZ | |
 
@@ -235,7 +235,7 @@ Each block has five fixed-type buckets (`NEW`, `OLD`, `NOT`, `DISCARD`, `UNCLASS
 
 PK `(triage_bucket_id, track_id)`. `ON CONFLICT DO NOTHING` makes moves idempotent at the call site.
 
-**AI rule (2026-10-23).** A track that `ai_lofcz` flags, or `ai_deezer` flags with `score` ≥ 0.6, goes to `DISCARD`. A Deezer-only flag under 0.6 keeps its yellow `low` badge and drives nothing: no `DISCARD`, no AI reputation (`DEEZER_SOLO_MIN_SCORE`, owner's call 2026-12-20; migration 54 recounted the reputation, tracks it had already sent to `DISCARD` stay there). It is the block option `triage_blocks.ai_to_discard`: on by default, a visible switch in the create dialog like the disliked labels / artists ones (migration 44; existing blocks kept it on).
+**AI rule (2026-10-23).** A track that `ai_lofcz` or `ai_deezer` flags (any badge level) goes to `DISCARD`. A weak Deezer-only flag counts too: sparing those under 0.6 was tried and rolled back after listening showed them AI (migrations 54 and 55, 2026-12-20…24). It is the block option `triage_blocks.ai_to_discard`: on by default, a visible switch in the create dialog like the disliked labels / artists ones (migration 44; existing blocks kept it on).
 - `create_block` classifies it there first, before likes and dates.
 - A flagged result from the analyzer (`record_analysis_results` → `discard_ai_tracks`) moves it to `DISCARD` in every open block that keeps the option, from any bucket (`STAGING` too).
 - A flagged track kept in a category leaves the category for the `DISCARD` bucket of its `source_triage_block_id` block, unless that block opted out (nowhere when it was added by hand). That user's tags on it go with the membership.
