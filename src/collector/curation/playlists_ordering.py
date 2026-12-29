@@ -8,7 +8,7 @@ from datetime import datetime
 from collector.data_api import DataAPIClient
 
 from . import InvalidStateError, PlaylistNotFoundError, PlaylistTrackLimitError
-from .playlists_service import MAX_TRACKS_PER_MASTER
+from .playlists_service import MAX_TRACKS_PER_MASTER, TrackPlacement
 
 
 @dataclass(frozen=True)
@@ -23,9 +23,56 @@ class PlaylistOrderingMixin:
     def _mark_dirty_if_published(self, playlist_id: str, now: datetime, tx_id: str) -> None:
         raise NotImplementedError
 
+    def _insert_tracks(
+        self,
+        playlist_id: str,
+        track_ids: list[str],
+        placement: TrackPlacement,
+        now: datetime,
+        tx_id: str,
+    ) -> int:
+        """Insert new tracks (caller already deduped and checked the cap) as one
+        block at the top or the end. Returns the position right after the block."""
+        n = len(track_ids)
+        if placement == "top":
+            start = 0
+            if n:
+                # (playlist_id, position) UNIQUE is DEFERRABLE INITIALLY DEFERRED.
+                self._data_api.execute(
+                    "UPDATE playlist_tracks SET position = position + :n WHERE playlist_id = :id",
+                    {"id": playlist_id, "n": n},
+                    transaction_id=tx_id,
+                )
+        else:
+            max_rows = self._data_api.execute(
+                "SELECT COALESCE(MAX(position), -1) AS max_pos "
+                "FROM playlist_tracks WHERE playlist_id = :id",
+                {"id": playlist_id},
+                transaction_id=tx_id,
+            )
+            start = int(max_rows[0]["max_pos"]) + 1
+        if n:
+            self._data_api.batch_execute(
+                "INSERT INTO playlist_tracks (playlist_id, track_id, position, added_at) "
+                "VALUES (:playlist_id, :track_id, :position, :now)",
+                [
+                    {"playlist_id": playlist_id, "track_id": t, "position": start + i, "now": now}
+                    for i, t in enumerate(track_ids)
+                ],
+                transaction_id=tx_id,
+            )
+            self._mark_dirty_if_published(playlist_id, now, tx_id)
+        return start + n
+
     # ponytail: no row lock; concurrent merge/move on one master fails at commit (deferred unique) with a 500 — add SELECT … FOR UPDATE on the master row if that ever happens.
     def merge_into_master(
-        self, *, user_id: str, source_id: str, master_id: str, now: datetime
+        self,
+        *,
+        user_id: str,
+        source_id: str,
+        master_id: str,
+        now: datetime,
+        placement: TrackPlacement = "top",
     ) -> MergeResult:
         if source_id == master_id:
             raise InvalidStateError("Cannot merge a playlist into itself")
@@ -62,28 +109,12 @@ class PlaylistOrderingMixin:
             }
             added = [t for t in src if t not in in_master]
             skipped = [t for t in src if t in in_master]
-            n = len(added)
-            if n:
-                if len(in_master) + n > MAX_TRACKS_PER_MASTER:
+            if added:
+                if len(in_master) + len(added) > MAX_TRACKS_PER_MASTER:
                     raise PlaylistTrackLimitError(
                         f"Cannot exceed {MAX_TRACKS_PER_MASTER} tracks per playlist"
                     )
-                # (playlist_id, position) UNIQUE is DEFERRABLE INITIALLY DEFERRED.
-                self._data_api.execute(
-                    "UPDATE playlist_tracks SET position = position + :n WHERE playlist_id = :id",
-                    {"id": master_id, "n": n},
-                    transaction_id=tx_id,
-                )
-                self._data_api.batch_execute(
-                    "INSERT INTO playlist_tracks (playlist_id, track_id, position, added_at) "
-                    "VALUES (:playlist_id, :track_id, :position, :now)",
-                    [
-                        {"playlist_id": master_id, "track_id": t, "position": i, "now": now}
-                        for i, t in enumerate(added)
-                    ],
-                    transaction_id=tx_id,
-                )
-                self._mark_dirty_if_published(master_id, now, tx_id)
+                self._insert_tracks(master_id, added, placement, now, tx_id)
             self._data_api.execute(
                 "UPDATE playlists SET status = 'completed', updated_at = :now WHERE id = :id",
                 {"id": source_id, "now": now},

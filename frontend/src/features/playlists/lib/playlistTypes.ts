@@ -83,6 +83,8 @@ export interface PaginatedPlaylistTracks {
   correlation_id?: string;
 }
 
+export type TrackPlacement = 'top' | 'bottom';
+
 export interface AddTracksResult {
   added: string[];
   skipped_duplicates: string[];

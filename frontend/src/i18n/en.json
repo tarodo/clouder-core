@@ -422,13 +422,18 @@
       "expired": "The code expired. Close and try again.",
       "error": "Could not connect. Close and try again."
     },
+    "placement": {
+      "label": "Add to",
+      "top": "Top",
+      "bottom": "Bottom"
+    },
     "masters": {
       "section_title": "Masters",
       "badge": "Master",
       "track_count": "{{count}} / 5000",
       "merge_cta": "Merge into master",
       "merge_confirm_title": "Merge into master",
-      "merge_confirm_body": "Add {{count}} tracks to the top of {{name}}? This playlist will be marked completed.",
+      "merge_confirm_body": "Add {{count}} tracks to {{name}}? This playlist will be marked completed.",
       "merge_confirm": "Merge",
       "merged": "Added {{added}}, {{skipped}} were already there",
       "open_master": "Open master"

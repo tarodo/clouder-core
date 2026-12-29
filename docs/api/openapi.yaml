@@ -4492,10 +4492,10 @@ paths:
       tags:
       - user
     post:
-      summary: Append a track to the playlist.
+      summary: Add tracks to the playlist.
       responses:
         '201':
-          description: Track appended.
+          description: Tracks added.
           content:
             application/json:
               schema:
@@ -4514,8 +4514,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '401': *id001
         '403': *id002
-      description: Track must be in the user's scope (category or triage block). Adds
-        at the end of the playlist; idempotent on duplicate add.
+      description: 'Tracks must be in the user''s scope (category or triage block).
+        Added as one block, in the given order, at the end of the playlist (`placement:
+        bottom`, default) or at its top (`placement: top`). Tracks already in the
+        playlist are skipped and keep their position.'
       parameters:
       - name: id
         in: path
@@ -4530,14 +4532,25 @@ paths:
             schema:
               type: object
               required:
-              - track_id
+              - track_ids
               properties:
-                track_id:
+                track_ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 1000
+                  items:
+                    type: string
+                    format: uuid
+                placement:
                   type: string
-                  format: uuid
+                  enum:
+                  - top
+                  - bottom
+                  default: bottom
               additionalProperties: false
             example:
-              track_id: 11111111-1111-1111-1111-111111111111
+              track_ids:
+              - 11111111-1111-1111-1111-111111111111
       security:
       - BearerAuth: []
       tags:
@@ -4869,9 +4882,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '401': *id001
         '403': *id002
-      description: Appends tracks of the source playlist missing from the master (duplicates
-        are skipped). Source must not be a master; target must be a master (422 `invalid_state`
-        otherwise).
+      description: 'Copies tracks of the source playlist missing from the master to
+        its top (`placement: top`, default) or end (`placement: bottom`); duplicates
+        are skipped and keep their position. Source must not be a master; target must
+        be a master (422 `invalid_state` otherwise).'
       parameters:
       - name: id
         in: path
@@ -4891,6 +4905,12 @@ paths:
                 master_playlist_id:
                   type: string
                   format: uuid
+                placement:
+                  type: string
+                  enum:
+                  - top
+                  - bottom
+                  default: top
               additionalProperties: false
             example:
               master_playlist_id: 11111111-1111-1111-1111-111111111111

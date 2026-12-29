@@ -34,8 +34,20 @@ const base: Playlist = {
   created_at: '2026-12-01T00:00:00Z',
   updated_at: '2026-12-01T00:00:00Z',
 };
-const deep: Playlist = { ...base, id: 'm1', name: 'Deep master', is_master: true, track_count: 900 };
-const peak: Playlist = { ...base, id: 'm2', name: 'Peak master', is_master: true, status: 'completed' };
+const deep: Playlist = {
+  ...base,
+  id: 'm1',
+  name: 'Deep master',
+  is_master: true,
+  track_count: 900,
+};
+const peak: Playlist = {
+  ...base,
+  id: 'm2',
+  name: 'Peak master',
+  is_master: true,
+  status: 'completed',
+};
 const other: Playlist = { ...base, id: 'p2', name: 'Week 50' };
 
 let listUrl: string | null = null;
@@ -145,14 +157,41 @@ describe('MergeIntoMasterButton', () => {
     const dialog = await screen.findByRole('dialog');
     expect(
       within(dialog).getByText(
-        'Add 40 tracks to the top of Deep master? This playlist will be marked completed.',
+        'Add 40 tracks to Deep master? This playlist will be marked completed.',
       ),
     ).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Top' })).toBeChecked();
     await user.click(within(dialog).getByRole('button', { name: 'Merge' }));
-    await waitFor(() => expect(body).toEqual({ master_playlist_id: 'm1' }));
+    await waitFor(() => expect(body).toEqual({ master_playlist_id: 'm1', placement: 'top' }));
     expect(await screen.findByText('Added 38, 2 were already there')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Open master' }));
     expect(await screen.findByText('master page m1')).toBeInTheDocument();
+  });
+
+  it('merges to the bottom when chosen, and starts from Top next time', async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+    server.use(
+      http.post('http://localhost/playlists/p1/merge', async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ added: 40, skipped_duplicates: 0, master: deep });
+      }),
+    );
+    renderButton();
+    await user.click(await mergeBtn());
+    await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('radio', { name: 'Bottom' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Merge' }));
+    await waitFor(() =>
+      expect(bodies).toEqual([{ master_playlist_id: 'm1', placement: 'bottom' }]),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(await mergeBtn());
+    await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
+    expect(
+      within(await screen.findByRole('dialog')).getByRole('radio', { name: 'Top' }),
+    ).toBeChecked();
   });
 
   it.each([
@@ -168,7 +207,9 @@ describe('MergeIntoMasterButton', () => {
     renderButton();
     await user.click(await mergeBtn());
     await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }),
+    );
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
 
@@ -183,7 +224,9 @@ describe('MergeIntoMasterButton', () => {
     await user.click(await mergeBtn());
     await user.click(await screen.findByRole('menuitem', { name: 'Deep master' }));
     await waitFor(() => expect(listCalls).toBe(1));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Merge' }),
+    );
     await waitFor(() => expect(listCalls).toBe(2));
   });
 });

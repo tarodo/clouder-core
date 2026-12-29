@@ -199,7 +199,9 @@ class FakePlaylistsRepo:
 
     # ---------- Tracks -----------------------------------------------------
 
-    def append_tracks(self, *, user_id, playlist_id, track_ids, now) -> AppendTracksResult:
+    def append_tracks(
+        self, *, user_id, playlist_id, track_ids, now, placement="bottom"
+    ) -> AppendTracksResult:
         p = self.playlists.get(playlist_id)
         if p is None or p["user_id"] != user_id or p.get("deleted_at"):
             raise PlaylistNotFoundError()

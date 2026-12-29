@@ -17,22 +17,32 @@ import { useCategoryTracks } from '../../categories/hooks/useCategoryTracks';
 import { useAddTracksToPlaylist } from '../hooks/useAddTracksToPlaylist';
 import { notifications } from '@mantine/notifications';
 import { ApiError } from '../../../api/error';
+import type { TrackPlacement } from '../lib/playlistTypes';
+import { PlacementControl } from './PlacementControl';
 import { useTelemetry } from '../../../lib/telemetry/hooks';
 
 export interface AddTracksModalProps {
   opened: boolean;
   onClose: () => void;
   playlistId: string;
+  isMaster?: boolean;
   onAdded: () => void;
 }
 
-export function AddTracksModal({ opened, onClose, playlistId, onAdded }: AddTracksModalProps) {
+export function AddTracksModal({
+  opened,
+  onClose,
+  playlistId,
+  isMaster = false,
+  onAdded,
+}: AddTracksModalProps) {
   const { t } = useTranslation();
   const stylesQ = useStyles();
   const [styleId, setStyleId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [placement, setPlacement] = useState<TrackPlacement>('bottom');
 
   const categoriesQ = useCategoriesByStyle(styleId ?? '');
   const tracksQ = useCategoryTracks(categoryId ?? '', '', 'added_at', 'desc', [], 'all');
@@ -45,6 +55,7 @@ export function AddTracksModal({ opened, onClose, playlistId, onAdded }: AddTrac
       setCategoryId(null);
       setSearch('');
       setSelected(new Set());
+      setPlacement('bottom');
     }
   }, [opened]);
 
@@ -70,6 +81,7 @@ export function AddTracksModal({ opened, onClose, playlistId, onAdded }: AddTrac
       const res = await addMut.mutateAsync({
         playlistId,
         trackIds: Array.from(selected),
+        placement: isMaster ? placement : undefined,
       });
       telemetry.track('playlist_add', {
         track_ids: Array.from(selected),
@@ -150,6 +162,7 @@ export function AddTracksModal({ opened, onClose, playlistId, onAdded }: AddTrac
             )}
           </Stack>
         </ScrollArea>
+        {isMaster && <PlacementControl value={placement} onChange={setPlacement} />}
         <Group justify="space-between">
           <Text c="dimmed" size="sm">
             {t('playlists.add_tracks.selected_count', { count: selected.size })}
