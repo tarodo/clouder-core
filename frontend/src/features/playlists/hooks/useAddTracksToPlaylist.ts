@@ -5,13 +5,15 @@ import {
   type InfiniteData,
 } from '@tanstack/react-query';
 import { api } from '../../../api/client';
-import type { AddTracksResult } from '../lib/playlistTypes';
+import type { AddTracksResult, TrackPlacement } from '../lib/playlistTypes';
 import { playlistDetailKey, playlistTracksKey } from '../lib/queryKeys';
 import type { PaginatedTracks } from '../../categories/hooks/useCategoryTracks';
 
 export interface AddTracksInput {
   playlistId: string;
   trackIds: string[];
+  /** Omitted: the server adds to the bottom. */
+  placement?: TrackPlacement;
 }
 
 /**
@@ -26,10 +28,10 @@ function isFreshKey(key: readonly unknown[]): boolean {
 export function useAddTracksToPlaylist(): UseMutationResult<AddTracksResult, Error, AddTracksInput> {
   const qc = useQueryClient();
   return useMutation<AddTracksResult, Error, AddTracksInput>({
-    mutationFn: ({ playlistId, trackIds }) =>
+    mutationFn: ({ playlistId, trackIds, placement }) =>
       api<AddTracksResult>(`/playlists/${playlistId}/tracks`, {
         method: 'POST',
-        body: JSON.stringify({ track_ids: trackIds }),
+        body: JSON.stringify({ track_ids: trackIds, placement }),
       }),
     onSuccess: (_data, { playlistId, trackIds }) => {
       const trackSet = new Set(trackIds);

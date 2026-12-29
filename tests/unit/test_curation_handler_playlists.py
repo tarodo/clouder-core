@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from collector.curation.routes_playlists import _playlist_track_response
 from collector.curation_handler import lambda_handler
 
@@ -438,6 +440,54 @@ def test_merge_into_master_200() -> None:
     assert body["master"]["id"] == "m-1"
     assert body["master"]["is_master"] is True
     assert body["correlation_id"] == "cid-1"
+
+
+@pytest.mark.parametrize(
+    ("extra", "expected"),
+    [({}, "top"), ({"placement": "top"}, "top"), ({"placement": "bottom"}, "bottom")],
+)
+def test_merge_passes_placement(extra, expected) -> None:
+    from collector.curation.playlists_ordering import MergeResult
+
+    repo = MagicMock()
+    repo.merge_into_master.return_value = MergeResult([], [])
+    repo.get.return_value = _row(id="m-1", is_master=True)
+    with _patch_factory(repo):
+        resp = lambda_handler(_merge_event({"master_playlist_id": "m-1", **extra}), None)
+    assert resp["statusCode"] == 200
+    assert repo.merge_into_master.call_args.kwargs["placement"] == expected
+
+
+def test_merge_bad_placement_422() -> None:
+    repo = MagicMock()
+    with _patch_factory(repo):
+        resp = lambda_handler(
+            _merge_event({"master_playlist_id": "m-1", "placement": "middle"}), None
+        )
+    assert resp["statusCode"] == 422
+    repo.merge_into_master.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("extra", "expected"),
+    [({}, "bottom"), ({"placement": "top"}, "top"), ({"placement": "bottom"}, "bottom")],
+)
+def test_add_tracks_passes_placement(extra, expected) -> None:
+    from collector.curation.playlists_repository import AppendTracksResult
+
+    repo = MagicMock()
+    repo.validate_tracks_in_scope.return_value = {"t-1"}
+    repo.append_tracks.return_value = AppendTracksResult([], ["t-1"], 1)
+    event = _event(
+        "POST",
+        "/playlists/{id}/tracks",
+        body={"track_ids": ["t-1"], **extra},
+        path_params={"id": "p-1"},
+    )
+    with _patch_factory(repo):
+        resp = lambda_handler(event, None)
+    assert resp["statusCode"] == 201
+    assert repo.append_tracks.call_args.kwargs["placement"] == expected
 
 
 def test_merge_invalid_state_422() -> None:

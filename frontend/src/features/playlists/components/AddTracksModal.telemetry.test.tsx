@@ -15,17 +15,25 @@ vi.mock('../../categories/hooks/useCategoriesByStyle', () => ({
 vi.mock('../../categories/hooks/useCategoryTracks', () => ({
   useCategoryTracks: () => ({ data: { pages: [{ items: [{ id: 't1', title: 'Song A' }] }] } }),
 }));
-const mutateAsync = vi.fn().mockResolvedValue({ added: ['t1'], skipped_duplicates: [], position_after: 1 });
+const mutateAsync = vi
+  .fn()
+  .mockResolvedValue({ added: ['t1'], skipped_duplicates: [], position_after: 1 });
 vi.mock('../hooks/useAddTracksToPlaylist', () => ({
   useAddTracksToPlaylist: () => ({ mutateAsync, isPending: false }),
 }));
 
-function renderModal() {
+function renderModal(isMaster = false) {
   const qc = new QueryClient();
   return render(
     <QueryClientProvider client={qc}>
       <MantineProvider>
-        <AddTracksModal opened playlistId="pl-1" onClose={() => {}} onAdded={() => {}} />
+        <AddTracksModal
+          opened
+          playlistId="pl-1"
+          isMaster={isMaster}
+          onClose={() => {}}
+          onAdded={() => {}}
+        />
       </MantineProvider>
     </QueryClientProvider>,
   );
@@ -60,5 +68,46 @@ describe('AddTracksModal telemetry', () => {
         }),
       ),
     );
+  });
+});
+
+async function pickSong() {
+  await userEvent.click(screen.getByLabelText(/style/i, { selector: 'input' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Style' }));
+  await userEvent.click(screen.getByLabelText(/category/i, { selector: 'input' }));
+  await userEvent.click(await screen.findByRole('option', { name: 'Cat' }));
+  await userEvent.click(await screen.findByText('Song A'));
+}
+
+describe('AddTracksModal placement', () => {
+  afterEach(() => mutateAsync.mockClear());
+  const submit = () => userEvent.click(screen.getByRole('button', { name: /^add/i }));
+
+  it('has no choice on a regular playlist', async () => {
+    renderModal();
+    await pickSong();
+    expect(screen.queryByRole('radio', { name: 'Top' })).toBeNull();
+    await submit();
+    expect(mutateAsync).toHaveBeenCalledWith({
+      playlistId: 'pl-1',
+      trackIds: ['t1'],
+      placement: undefined,
+    });
+  });
+
+  it('defaults to the bottom of a master', async () => {
+    renderModal(true);
+    expect(screen.getByRole('radio', { name: 'Bottom' })).toBeChecked();
+    await pickSong();
+    await submit();
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ placement: 'bottom' }));
+  });
+
+  it('adds to the top of a master when chosen', async () => {
+    renderModal(true);
+    await pickSong();
+    await userEvent.click(screen.getByRole('radio', { name: 'Top' }));
+    await submit();
+    expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ placement: 'top' }));
   });
 });

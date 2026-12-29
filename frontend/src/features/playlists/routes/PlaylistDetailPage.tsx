@@ -361,6 +361,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
         opened={addOpen}
         onClose={() => setAddOpen(false)}
         playlistId={id}
+        isMaster={playlist.is_master}
         onAdded={() => {
           /* invalidations happen inside the hook */
         }}

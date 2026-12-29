@@ -18,7 +18,7 @@ def test_add_playlist_tracks_enqueues_ytmusic(monkeypatch):
         def validate_tracks_in_scope(self, *, user_id, track_ids):
             return set(track_ids)
 
-        def append_tracks(self, *, user_id, playlist_id, track_ids, now):
+        def append_tracks(self, *, user_id, playlist_id, track_ids, now, placement):
             return AppendTracksResult(
                 added_track_ids=["t1"],
                 skipped_duplicates=["t2"],

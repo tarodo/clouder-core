@@ -400,6 +400,7 @@ def _handle_add_playlist_tracks(event, repo, user_id, correlation_id):
         playlist_id=pid,
         track_ids=body.track_ids,
         now=utc_now(),
+        placement=body.placement,
     )
     log_event(
         "INFO",
@@ -483,6 +484,7 @@ def _handle_merge_into_master(event, repo, user_id, correlation_id):
         source_id=pid,
         master_id=body.master_playlist_id,
         now=utc_now(),
+        placement=body.placement,
     )
     master = repo.get(user_id=user_id, playlist_id=body.master_playlist_id)
     if master is None:

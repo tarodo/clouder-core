@@ -1,4 +1,4 @@
-import { Button, Group, Menu, Text } from '@mantine/core';
+import { Button, Group, Menu, Stack, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
 import { IconChevronDown } from '@tabler/icons-react';
@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../api/error';
 import { usePlaylists } from '../hooks/usePlaylists';
 import { useMergeIntoMaster } from '../hooks/useMergeIntoMaster';
-import type { Playlist } from '../lib/playlistTypes';
+import type { Playlist, TrackPlacement } from '../lib/playlistTypes';
+import { PlacementControl } from './PlacementControl';
 
 const SERVER_MESSAGE_CODES = new Set(['invalid_state', 'playlist_track_limit']);
 
@@ -23,9 +24,9 @@ export function MergeIntoMasterButton({ playlist }: { playlist: Playlist }) {
 
   if (playlist.is_master || masters.length === 0) return null;
 
-  async function runMerge(master: Playlist) {
+  async function runMerge(master: Playlist, placement: TrackPlacement) {
     try {
-      const res = await merge.mutateAsync(master.id);
+      const res = await merge.mutateAsync({ masterId: master.id, placement });
       const id = notifications.show({
         color: 'green',
         message: (
@@ -63,18 +64,27 @@ export function MergeIntoMasterButton({ playlist }: { playlist: Playlist }) {
   }
 
   function confirm(master: Playlist) {
+    let placement: TrackPlacement = 'top';
     modals.openConfirmModal({
       title: t('playlists.masters.merge_confirm_title'),
       children: (
-        <Text size="sm">
-          {t('playlists.masters.merge_confirm_body', {
-            count: playlist.track_count,
-            name: master.name,
-          })}
-        </Text>
+        <Stack gap="md">
+          <Text size="sm">
+            {t('playlists.masters.merge_confirm_body', {
+              count: playlist.track_count,
+              name: master.name,
+            })}
+          </Text>
+          <PlacementControl
+            defaultValue={placement}
+            onChange={(v) => {
+              placement = v;
+            }}
+          />
+        </Stack>
       ),
       labels: { confirm: t('playlists.masters.merge_confirm'), cancel: t('playlists.form.cancel') },
-      onConfirm: () => void runMerge(master),
+      onConfirm: () => void runMerge(master, placement),
     });
   }
 

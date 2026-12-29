@@ -35,6 +35,7 @@ from .playlists_service import (
     MAX_PLAYLISTS_PER_USER,
     MAX_TRACKS_PER_MASTER,
     MAX_TRACKS_PER_PLAYLIST,
+    TrackPlacement,
     validate_reorder_set,
 )
 
@@ -431,6 +432,7 @@ class PlaylistsRepository(PlaylistOrderingMixin):
         playlist_id: str,
         track_ids: list[str],
         now: datetime,
+        placement: TrackPlacement = "bottom",
     ) -> AppendTracksResult:
         with self._data_api.transaction() as tx_id:
             owner_rows = self._data_api.execute(
@@ -495,36 +497,11 @@ class PlaylistsRepository(PlaylistOrderingMixin):
             if current + len(to_add) > cap:
                 raise PlaylistTrackLimitError(f"Cannot exceed {cap} tracks per playlist")
 
-            max_rows = self._data_api.execute(
-                "SELECT COALESCE(MAX(position), -1) AS max_pos "
-                "FROM playlist_tracks WHERE playlist_id = :id",
-                {"id": playlist_id},
-                transaction_id=tx_id,
-            )
-            start = int(max_rows[0]["max_pos"]) + 1
-
-            if to_add:
-                self._data_api.batch_execute(
-                    "INSERT INTO playlist_tracks "
-                    "(playlist_id, track_id, position, added_at) "
-                    "VALUES (:playlist_id, :track_id, :position, :now)",
-                    [
-                        {
-                            "playlist_id": playlist_id,
-                            "track_id": t,
-                            "position": start + i,
-                            "now": now,
-                        }
-                        for i, t in enumerate(to_add)
-                    ],
-                    transaction_id=tx_id,
-                )
-                self._mark_dirty_if_published(playlist_id, now, tx_id)
-
+            position_after = self._insert_tracks(playlist_id, to_add, placement, now, tx_id)
             return AppendTracksResult(
                 added_track_ids=to_add,
                 skipped_duplicates=skipped,
-                position_after=start + len(to_add),
+                position_after=position_after,
             )
 
     def remove_track(

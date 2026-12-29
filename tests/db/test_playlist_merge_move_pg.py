@@ -76,8 +76,14 @@ def _col(pg, pid: str, col: str):
     return pg.execute(f"SELECT {col} AS v FROM playlists WHERE id = :p", {"p": pid})[0]["v"]
 
 
-def _merge(e, src="src", dst="mst", uid=None):
-    return e.repo.merge_into_master(user_id=uid or e.uid, source_id=src, master_id=dst, now=_NOW)
+def _merge(e, src="src", dst="mst", uid=None, **kw):
+    return e.repo.merge_into_master(
+        user_id=uid or e.uid, source_id=src, master_id=dst, now=_NOW, **kw
+    )
+
+
+def _append(e, tracks, **kw):
+    return e.repo.append_tracks(user_id=e.uid, playlist_id="mst", track_ids=tracks, now=_NOW, **kw)
 
 
 def test_merge_prepends_in_source_order(env) -> None:
@@ -95,6 +101,50 @@ def test_merge_skips_existing_and_keeps_their_position(env) -> None:
     r = _merge(env)
     assert r.skipped_track_ids == ["s2"]
     assert _order(env.pg, "mst") == ["s1", "s3", "m1", "s2", "m2"]
+
+
+def test_merge_bottom_appends_in_source_order(env) -> None:
+    env.playlist("mst", ["m1", "s2", "m2"], master=True, published=True)
+    env.playlist("src", ["s1", "s2", "s3"])
+    r = _merge(env, placement="bottom")
+    assert r.added_track_ids == ["s1", "s3"]
+    assert r.skipped_track_ids == ["s2"]
+    assert _order(env.pg, "mst") == ["m1", "s2", "m2", "s1", "s3"]
+    assert _col(env.pg, "src", "status") == "completed"
+    assert _col(env.pg, "mst", "needs_republish") is True
+
+
+@pytest.mark.parametrize("placement", ["top", "bottom"])
+def test_merge_into_empty_master(env, placement) -> None:
+    env.playlist("mst", [], master=True)
+    env.playlist("src", ["s1", "s2"])
+    _merge(env, placement=placement)
+    assert _order(env.pg, "mst") == ["s1", "s2"]
+
+
+def test_append_defaults_to_bottom(env) -> None:
+    env.playlist("mst", ["m1", "m2"], master=True)
+    env.playlist("src", ["s1", "s2"])
+    assert _append(env, ["s1", "s2"]).position_after == 4
+    assert _order(env.pg, "mst") == ["m1", "m2", "s1", "s2"]
+
+
+def test_append_top_keeps_order_and_skips_duplicates(env) -> None:
+    env.playlist("mst", ["m1", "s2", "m2"], master=True, published=True)
+    env.playlist("src", ["s1", "s2", "s3"])
+    r = _append(env, ["s1", "s2", "s3"], placement="top")
+    assert r.added_track_ids == ["s1", "s3"]
+    assert r.skipped_duplicates == ["s2"]
+    assert r.position_after == 2
+    assert _order(env.pg, "mst") == ["s1", "s3", "m1", "s2", "m2"]
+    assert _col(env.pg, "mst", "needs_republish") is True
+
+
+def test_append_top_all_duplicates_changes_nothing(env) -> None:
+    env.playlist("mst", ["m1", "m2"], master=True, published=True)
+    assert _append(env, ["m2"], placement="top").added_track_ids == []
+    assert _order(env.pg, "mst") == ["m1", "m2"]
+    assert _col(env.pg, "mst", "needs_republish") is False
 
 
 def test_merge_empty_source_completes_source(env) -> None:

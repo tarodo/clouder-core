@@ -6422,8 +6422,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Append a track to the playlist.
-         * @description Track must be in the user's scope (category or triage block). Adds at the end of the playlist; idempotent on duplicate add.
+         * Add tracks to the playlist.
+         * @description Tracks must be in the user's scope (category or triage block). Added as one block, in the given order, at the end of the playlist (`placement: bottom`, default) or at its top (`placement: top`). Tracks already in the playlist are skipped and keep their position.
          */
         post: {
             parameters: {
@@ -6438,17 +6438,23 @@ export interface paths {
                 content: {
                     /**
                      * @example {
-                     *       "track_id": "11111111-1111-1111-1111-111111111111"
+                     *       "track_ids": [
+                     *         "11111111-1111-1111-1111-111111111111"
+                     *       ]
                      *     }
                      */
                     "application/json": {
-                        /** Format: uuid */
-                        track_id: string;
+                        track_ids: string[];
+                        /**
+                         * @default bottom
+                         * @enum {string}
+                         */
+                        placement?: "top" | "bottom";
                     };
                 };
             };
             responses: {
-                /** @description Track appended. */
+                /** @description Tracks added. */
                 201: {
                     headers: {
                         [name: string]: unknown;
@@ -6860,7 +6866,7 @@ export interface paths {
         put?: never;
         /**
          * Merge a playlist's tracks into a master playlist.
-         * @description Appends tracks of the source playlist missing from the master (duplicates are skipped). Source must not be a master; target must be a master (422 `invalid_state` otherwise).
+         * @description Copies tracks of the source playlist missing from the master to its top (`placement: top`, default) or end (`placement: bottom`); duplicates are skipped and keep their position. Source must not be a master; target must be a master (422 `invalid_state` otherwise).
          */
         post: {
             parameters: {
@@ -6881,6 +6887,11 @@ export interface paths {
                     "application/json": {
                         /** Format: uuid */
                         master_playlist_id: string;
+                        /**
+                         * @default top
+                         * @enum {string}
+                         */
+                        placement?: "top" | "bottom";
                     };
                 };
             };

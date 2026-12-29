@@ -98,7 +98,8 @@ Admin-only routes:
 
 A playlist can be a **master** (`is_master`, set at create or via `PATCH`): one permanent playlist per theme that listeners follow once. Unmarking is refused while it holds more than 1000 tracks.
 
-- **Merge** (`POST /playlists/{id}/merge`, "Merge into master" on a regular playlist's page) is a one-shot copy of the source's tracks to the top of the master. Tracks already in the master are skipped (reported as duplicates) and the source becomes `completed`. Masters stay `active` (no status toggle) and are never a merge source.
+- **Merge** (`POST /playlists/{id}/merge`, "Merge into master" on a regular playlist's page) is a one-shot copy of the source's tracks to the top (default) or bottom of the master, chosen in the confirm dialog (`placement`). Tracks already in the master are skipped (reported as duplicates) and the source becomes `completed`. Masters stay `active` (no status toggle) and are never a merge source.
+- **Add tracks** (`POST /playlists/{id}/tracks`) takes the same `placement`; the modal shows the choice on a master only and defaults to the bottom. Spotify import and the player's one-tap playlist buttons always add to the bottom.
 - **Cap:** 5000 tracks for a master, 1000 for a regular playlist.
 - **Publish** syncs by delta instead of replacing. Spotify: a planner emits the minimum remove/move/insert ops, so unchanged tracks keep their "date added". YouTube Music: new items are inserted at their position. A first publish still creates the playlist. Local Spotify files are never removed from the remote playlist. Re-publish asks for confirmation (`confirm_overwrite`); the dialog says the playlist is updated to match.
 - **Track list** is paged by 200 (`PlaylistTracksList`); a drag is a single-track move (`POST /playlists/{id}/tracks/move`), not a full reorder.

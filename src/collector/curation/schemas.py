@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .playlists_service import TrackPlacement
+
 YT_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 
@@ -133,6 +135,7 @@ class PatchPlaylistIn(BaseModel):
 class AddTracksIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     track_ids: list[str] = Field(..., min_length=1, max_length=1000)
+    placement: TrackPlacement = "bottom"
 
 
 class ReorderPlaylistTracksIn(BaseModel):
@@ -143,6 +146,7 @@ class ReorderPlaylistTracksIn(BaseModel):
 class MergeIntoMasterIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     master_playlist_id: str = Field(..., min_length=1)
+    placement: TrackPlacement = "top"
 
 
 class MoveTrackIn(BaseModel):

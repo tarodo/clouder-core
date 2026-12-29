@@ -4668,10 +4668,12 @@ ROUTES: list[dict[str, Any]] = [
         "method": "post",
         "path": "/playlists/{id}/tracks",
         "auth": AUTH,
-        "summary": "Append a track to the playlist.",
+        "summary": "Add tracks to the playlist.",
         "description": (
-            "Track must be in the user's scope (category or triage block). "
-            "Adds at the end of the playlist; idempotent on duplicate add."
+            "Tracks must be in the user's scope (category or triage block). "
+            "Added as one block, in the given order, at the end of the playlist "
+            "(`placement: bottom`, default) or at its top (`placement: top`). "
+            "Tracks already in the playlist are skipped and keep their position."
         ),
         "parameters": [
             {
@@ -4687,16 +4689,28 @@ ROUTES: list[dict[str, Any]] = [
                 "application/json": {
                     "schema": {
                         "type": "object",
-                        "required": ["track_id"],
-                        "properties": {"track_id": {"type": "string", "format": "uuid"}},
+                        "required": ["track_ids"],
+                        "properties": {
+                            "track_ids": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": 1000,
+                                "items": {"type": "string", "format": "uuid"},
+                            },
+                            "placement": {
+                                "type": "string",
+                                "enum": ["top", "bottom"],
+                                "default": "bottom",
+                            },
+                        },
                         "additionalProperties": False,
                     }
                 }
             },
         },
-        "request_example": {"track_id": "11111111-1111-1111-1111-111111111111"},
+        "request_example": {"track_ids": ["11111111-1111-1111-1111-111111111111"]},
         "responses": {
-            "201": _make_response(201, "Track appended.", {"type": "object"}),
+            "201": _make_response(201, "Tracks added.", {"type": "object"}),
             "400": _error(400, "validation_error."),
             "404": _error(404, "playlist_not_found or track_not_in_user_scope."),
             **COMMON_AUTH_ERRORS,
@@ -4783,8 +4797,9 @@ ROUTES: list[dict[str, Any]] = [
         "auth": AUTH,
         "summary": "Merge a playlist's tracks into a master playlist.",
         "description": (
-            "Appends tracks of the source playlist missing from the master "
-            "(duplicates are skipped). Source must not be a master; target "
+            "Copies tracks of the source playlist missing from the master to its "
+            "top (`placement: top`, default) or end (`placement: bottom`); "
+            "duplicates are skipped and keep their position. Source must not be a master; target "
             "must be a master (422 `invalid_state` otherwise)."
         ),
         "parameters": [
@@ -4804,6 +4819,11 @@ ROUTES: list[dict[str, Any]] = [
                         "required": ["master_playlist_id"],
                         "properties": {
                             "master_playlist_id": {"type": "string", "format": "uuid"},
+                            "placement": {
+                                "type": "string",
+                                "enum": ["top", "bottom"],
+                                "default": "top",
+                            },
                         },
                         "additionalProperties": False,
                     }

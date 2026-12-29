@@ -9,8 +9,12 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from typing import Literal
 
 from . import InvalidSpotifyRefError, OrderMismatchError, ValidationError
+
+# Where newly added tracks land in a playlist.
+TrackPlacement = Literal["top", "bottom"]
 
 MAX_NAME_LENGTH = 100
 MAX_DESCRIPTION_LENGTH = 300
