@@ -100,6 +100,13 @@ module "role_curation" {
       ]
     },
     {
+      sid       = "PublicPageFiles"
+      actions   = ["s3:PutObject", "s3:DeleteObject"]
+      resources = ["${aws_s3_bucket.public_page.arn}/*"]
+    },
+    { sid = "ListPublicPage", actions = ["s3:ListBucket"], resources = [aws_s3_bucket.public_page.arn] },
+    { sid = "RefreshPublicPage", actions = ["cloudfront:CreateInvalidation"], resources = [aws_cloudfront_distribution.public_page.arn] },
+    {
       sid     = "OAuthClientParameters"
       actions = ["ssm:GetParameter"]
       resources = [for p in compact([

@@ -25,6 +25,7 @@ BOUNDARY = "arn:aws:iam::*:policy/clouder-role-boundary"
 # policy writes only roles, so a new one must fail here before it fails a deploy.
 EXACT = {"aws_vpc": "ec2", "aws_iam_policy": "iam"}
 PREFIX = {
+    "aws_acm_": "acm",
     "aws_apigatewayv2_": "apigateway",
     "aws_athena_": "athena",
     "aws_budgets_": "budgets",
@@ -42,6 +43,7 @@ PREFIX = {
     "aws_kinesis_firehose_": "firehose",
     "aws_kms_": "kms",
     "aws_lambda_": "lambda",
+    "aws_route53_": "route53",
     "aws_route_table": "ec2",  # and its associations
     "aws_s3_": "s3",
     "aws_scheduler_": "scheduler",

@@ -31,6 +31,9 @@ resource "aws_lambda_function" "curation" {
       SPOTIFY_OAUTH_REDIRECT_URI                = coalesce(var.spotify_oauth_redirect_uri, "https://${aws_cloudfront_distribution.frontend.domain_name}/auth/return")
       YTMUSIC_OAUTH_CLIENT_ID_SSM_PARAMETER     = var.ytmusic_client_id_ssm_parameter
       YTMUSIC_OAUTH_CLIENT_SECRET_SSM_PARAMETER = var.ytmusic_client_secret_ssm_parameter
+      PUBLIC_PAGE_BUCKET                        = aws_s3_bucket.public_page.bucket
+      PUBLIC_PAGE_DISTRIBUTION_ID               = aws_cloudfront_distribution.public_page.id
+      PUBLIC_PAGE_URL                           = local.public_page_url
       LOG_LEVEL                                 = "INFO"
     })
   }

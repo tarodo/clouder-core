@@ -133,3 +133,8 @@ output "gha_plan_role_arn" {
   description = "Read-only role for terraform plan in pull requests (GitHub secret AWS_PLAN_ROLE_ARN)"
   value       = aws_iam_role.gha_plan.arn
 }
+
+output "public_page_url" {
+  description = "Address of the public page (docs/ops/deploy.md)."
+  value       = local.public_page_url
+}

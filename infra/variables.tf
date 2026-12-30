@@ -802,3 +802,9 @@ variable "github_repository" {
   type        = string
   default     = "tarodo/clouder-core"
 }
+
+variable "public_page_domain" {
+  description = "Bare domain of the public page (its Route 53 zone must exist). Empty = the page answers on *.cloudfront.net. The deploy role needs acm and route53 before this is set (infra/bootstrap/README.md)."
+  type        = string
+  default     = ""
+}

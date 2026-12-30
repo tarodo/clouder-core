@@ -5,6 +5,7 @@
       "Sid": "ServicesTerraformManages",
       "Effect": "Allow",
       "Action": [
+        "acm:*",
         "apigateway:*",
         "athena:*",
         "budgets:*",
@@ -20,6 +21,7 @@
         "lambda:*",
         "logs:*",
         "rds:*",
+        "route53:*",
         "s3:*",
         "scheduler:*",
         "secretsmanager:*",
