@@ -228,15 +228,15 @@ In the curation Lambda, admin only (403 `admin_required`, as elsewhere):
 
 | Route | Does |
 |---|---|
-| `GET /admin/public-page` | Settings, page URL, last update, unsaved-to-site flag, problems and warnings |
+| `GET /admin/public-page` | Settings, episodes, next number, page URL, last update, "changed since" flag, problems and warnings |
 | `PUT /admin/public-page` | Saves settings |
 | `POST /admin/public-page/preview` | Builds to a temporary address, returns its URL |
 | `POST /admin/public-page/publish` | Checks, builds, publishes, returns the URL |
 | `PUT /playlists/{id}/episode` | Marks or edits an episode |
 | `DELETE /playlists/{id}/episode` | Unmarks it |
 
-`GET /playlists/{id}` gains `episode` (object or null). Each route needs the usual
-three places: `_ROUTE_TABLE`, `scripts/generate_openapi.py`, and a route list in
+The playlist page finds its episode in that list, so `GET /playlists/{id}` doesn't
+change. Each route needs the usual three places: `_ROUTE_TABLE`, `scripts/generate_openapi.py`, and a route list in
 `infra/`.
 
 ### Building the page
@@ -254,9 +254,9 @@ three places: `_ROUTE_TABLE`, `scripts/generate_openapi.py`, and a route list in
   escaped too.
 - The search data for all episodes is a separate file, loaded when the search field
   gets focus, so the page doesn't grow with every episode.
-- Covers are copied from YouTube once per video id (largest available size, falling
-  back to smaller ones). If a cover can't be fetched, publishing stops with a clear
-  message.
+- Covers are copied from YouTube at every publish (largest available size, falling
+  back to smaller ones), so a cover replaced on YouTube reaches the page. If a cover
+  can't be fetched, publishing stops with a clear message.
 - After the page's code changes in a deploy, the site changes only when the owner
   presses "Update page". `docs/ops/deploy.md` says so.
 
