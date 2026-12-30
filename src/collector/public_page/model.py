@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -23,6 +24,7 @@ _SOCIAL_HOSTS = {
 SOCIALS = tuple(_SOCIAL_HOSTS)
 INK = "#0c0c0c"  # the record and the letters on a sleeve
 _MIN_CONTRAST = 4.5
+_MAX_AVATAR_BYTES = 100_000
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,7 @@ class PageData:
     socials: dict[str, str]
     themes: tuple[Theme, ...]
     episodes: tuple[Episode, ...]  # newest first
+    avatar: str | None = None  # base64 JPEG; None = the portrait shipped with the page
 
 
 def parse_youtube_id(value: str) -> str | None:
@@ -156,6 +159,20 @@ class PageSettingsIn(_Input):
     tagline: TextIn
     socials: dict[str, str]
     themes: list[ThemeIn | None] = Field(min_length=THEME_SLOTS, max_length=THEME_SLOTS)
+    avatar: str | None = None
+
+    @field_validator("avatar")
+    @classmethod
+    def _small_jpeg(cls, value: str | None) -> str | None:
+        if not value:
+            return None
+        try:
+            image = base64.b64decode(value, validate=True)
+        except ValueError:
+            image = b""
+        if not image.startswith(b"\xff\xd8\xff") or len(image) > _MAX_AVATAR_BYTES:
+            raise ValueError("The avatar must be a JPEG of at most 100 KB.")
+        return value
 
     @field_validator("socials")
     @classmethod

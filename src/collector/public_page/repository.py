@@ -245,6 +245,7 @@ class PublicPageRepository:
             socials=settings.get("socials", {}),
             themes=tuple(t for t in themes if t),
             episodes=episodes,
+            avatar=settings.get("avatar"),
         )
 
     def _theme(self, user_id: str, theme: dict[str, Any]) -> Theme | None:

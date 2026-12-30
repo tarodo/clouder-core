@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 from datetime import date
 
@@ -110,6 +111,18 @@ def test_valid_settings_pass() -> None:
 def test_bad_settings_are_refused(over: dict) -> None:
     with pytest.raises(ValidationError):
         PageSettingsIn.model_validate(_settings(**over))
+
+
+def test_avatar_is_a_small_jpeg() -> None:
+    def jpeg(size: int) -> str:
+        return base64.b64encode(b"\xff\xd8\xff" + b"x" * size).decode()
+
+    assert PageSettingsIn.model_validate(_settings()).avatar is None
+    assert PageSettingsIn.model_validate(_settings(avatar=jpeg(10))).avatar == jpeg(10)
+    svg = base64.b64encode(b"<svg onload=alert(1)>").decode()
+    for bad in (svg, "not base64!", jpeg(100_000)):
+        with pytest.raises(ValidationError):
+            PageSettingsIn.model_validate(_settings(avatar=bad))
 
 
 def _episode_in(**over) -> dict:

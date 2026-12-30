@@ -16,6 +16,7 @@ ignore = ["B904", "B905", "UP042"]
 "src/collector/*/prompts/**" = ["RUF001", "RUF002"]  # LLM prompt text uses typographic characters on purpose
 "src/collector/public_page/**" = ["RUF001"]  # the page speaks Russian and English
 "tests/**/test_public_page_*.py" = ["RUF001"]
+"scripts/preview_public_page.py" = ["RUF001"]
 
 [tool.mypy]
 python_version = "3.12"

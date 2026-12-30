@@ -142,8 +142,8 @@ with no path). The CLOUDER app stays on its current address.
 
 ### Once: page settings
 
-New admin page `/admin/public-page` with: tagline RU/EN, four social URLs, and
-three theme slots. A slot has a master playlist (picked from masters), a short
+New admin page `/admin/public-page` with: avatar, tagline RU/EN, four social URLs,
+and three theme slots. A slot has a master playlist (picked from masters), a short
 name for the sleeve, a colour, and a description RU/EN. An empty slot is not shown.
 
 Starting content, approved by the owner:
@@ -156,10 +156,11 @@ Starting content, approved by the owner:
 
 Tagline: "Лучший DnB недели" / "The best DnB of the week".
 
-The avatar is the portrait from the approved mockup,
-`clouder-social/renders/drop/profile/instagram/Roman-45-Clouder.png`, resized and
-stored next to the page template **(call)**; it changes rarely enough to go through
-a deploy. (The committed mockup shows a plain circle instead.)
+The owner changes the avatar on this page (owner, 2026-12-30). The browser crops
+and shrinks the picked image to a 192 px JPEG and it is stored in the settings
+**(call)**, so there is no separate upload. Until one is picked the page shows the
+portrait from the approved mockup, which ships with the page template. (The
+committed mockup shows a plain circle instead.)
 
 ### Every week: an episode
 

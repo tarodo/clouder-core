@@ -231,7 +231,7 @@ def test_load_gathers_the_whole_page(env) -> None:
     )
     b = env.track("Vostok", mix="Original Mix", ms=None)
     red, gone = env.playlist(master=True), env.playlist(master=True)
-    env.repo.save_settings(env.uid, _settings(red, gone), _NOW)
+    env.repo.save_settings(env.uid, _settings(red, gone) | {"avatar": "/9j/"}, _NOW)
     env.pg.execute("UPDATE playlists SET deleted_at = now() WHERE id = :id", {"id": gone})
     env.repo.save_episode(env.uid, env.playlist(tracks=(a,)), _episode(2), _NOW)
     env.repo.save_episode(env.uid, env.playlist(tracks=(b, a)), _episode(3), _NOW)
@@ -241,7 +241,7 @@ def test_load_gathers_the_whole_page(env) -> None:
 
     assert [t.playlist_id for t in data.themes] == [red]
     assert data.themes[0].spotify_playlist_id == "sp-pl"
-    assert data.tagline.ru == "Лучший DnB недели"
+    assert data.tagline.ru == "Лучший DnB недели" and data.avatar == "/9j/"
     assert [e.number for e in data.episodes] == [3, 2, 1]
     newest = data.episodes[0]
     assert [t.title for t in newest.tracks] == ["Vostok", "Blackout (Futurebound Remix)"]
