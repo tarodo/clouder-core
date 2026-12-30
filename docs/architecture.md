@@ -47,6 +47,7 @@ flowchart LR
     end
 
     DB[("RDS PostgreSQL 16<br/>db.t4g.small · TLS + IAM")]
+    PUB["Public page<br/>S3 + CloudFront"]
     BP[["Beatport API"]]
     VENDORS[["Spotify · YouTube Music · YouTube Data API<br/>Gemini · OpenAI · Tavily · DeepSeek"]]
 
@@ -63,6 +64,7 @@ flowchart LR
     CAPI -->|SQS| LEN
     CUR -->|SQS| VMW & DSP & CMT
     CUR -->|publish| VENDORS
+    CUR -->|Update page| PUB
     DSP -->|SQS| LEN & CMT
     SPW & VMW & LEN & CMT --> VENDORS
     SPW & VMW & LEN & CMT --> DB
@@ -87,7 +89,7 @@ All functions share one Python package (`src/collector/`); each has its own entr
 | Function | Entry module | Trigger | Purpose |
 |---|---|---|---|
 | `collector-api` | `collector.handler` | API Gateway | Admin ingest, catalog reads, the curation funnel (from PostgreSQL), admin endpoints (coverage, enrichment, auto-ingest settings) |
-| `curation` | `collector.curation_handler` | API Gateway | Triage, categories, playlists, tags, publishing to Spotify / YouTube Music |
+| `curation` | `collector.curation_handler` | API Gateway | Triage, categories, playlists, tags, publishing to Spotify / YouTube Music, building the public page |
 | `auth-handler` | `collector.auth_handler` | API Gateway | Spotify OAuth (PKCE) login, callback, refresh-token rotation |
 | `auth-authorizer` | `collector.auth_authorizer` | API Gateway authorizer | Validates the CLOUDER JWT on every protected route; on `/v1/analysis/*` (its own authorizer resource) only the analyzer's service token |
 | `analytics-api` | `collector.analytics_handler` | API Gateway | Listening and time-per-track analytics from Athena |
@@ -114,6 +116,7 @@ All functions share one Python package (`src/collector/`); each has its own entr
 - **Search and enrichment.** Spotify ISRC lookup with a metadata fallback, YouTube Music matching with a human review queue, and multi-vendor LLM research on labels and artists (Gemini, OpenAI, Tavily + DeepSeek). See [`docs/data/search-and-enrichment.md`](data/search-and-enrichment.md), [`docs/data/entity-resolution.md`](data/entity-resolution.md), ADR-0016 and ADR-0017.
 - **Audio analysis.** An external worker, clouder-analyzer (private repo, runs on the owner's GPU PC), claims tracks that have a matched video over `POST /v1/analysis/claim`, analyzes them and posts results to `POST /v1/analysis/results`. How it obtains the audio is its own concern, not part of the contract ([ADR-0030](adr/0030-analyzer-black-box.md)). It works in 6-hour batches: one pass claims about 1,500 tracks under a 12 h lease, keeps the results on the PC's disk and posts them at the end. These routes sit behind their own authorizer and accept only a service token. Results land in `track_analyses`, one row per track and analyzer. The AI badge in track lists and players reads "AI" and its color gives the level from `ai_lofcz` ([lofcz/ai-music-detector](https://github.com/lofcz/ai-music-detector), MIT) and `ai_deezer` (Deezer's detector): both flag → red, only lofcz → orange, only Deezer → yellow, none → no badge. The earlier `ai_detect` (ArtifactNet) rows stay as a second opinion and drive nothing. See [`docs/superpowers/specs/2026-10-15-track-analysis-api-design.md`](superpowers/specs/2026-10-15-track-analysis-api-design.md).
 - **Curation.** The SPA's tap-to-assign UX moves tracks from triage buckets into per-user categories and playlists. Optimistic shrink keeps the cursor stable. Buckets still being sorted (NEW, OLD, NOT, UNCLASSIFIED, FAV) play the suggestion model's keeps first, then its discards, surest first, then unscored tracks; the order shifts as predictions land. A category's staging and DISCARD list the latest move first. The suggested buttons light from the same prediction; a `keep_score` within 0.05 of the model's keep threshold is `unsure` and lights its first category and DISCARD both pale. Each `track_categorized` carries `suggestion` (`first` / `second` / `unsure` / `unlit`) when buttons were lit. Labels and artists carry an AI reputation level (1–3, share of their detector-checked tracks that are flagged), shown as a monochrome badge next to their names; a block can send their tracks to NOT from a chosen level at creation (`docs/data/data-model.md`). See [`docs/frontend/features.md`](frontend/features.md) and ADR-0010, ADR-0012.
+- **Public page.** One public address with the theme playlists, the latest episode and its tracks. Static files in their own bucket and distribution, built by the curation Lambda when the admin presses "Update page"; nothing runs and the database is not read when a visitor opens it. See [ADR-0033](adr/0033-static-public-page.md) and [`docs/ops/deploy.md`](ops/deploy.md#public-page).
 - **Playback.** Spotify Web Playback SDK is lazy-loaded on the first play. The CLOUDER auth refresh stream bundles a Spotify access token; the SPA keeps it in memory only. See [`docs/frontend/playback.md`](frontend/playback.md) and ADR-0011, ADR-0013.
 - **Analytics lakehouse.** Telemetry lands in bronze through Firehose; a nightly dbt build on Athena turns it and the catalog snapshots into Iceberg silver/gold (deduplicated events, SCD2 track history, plays). The Home cards read silver history plus the live bronze tail. See [`docs/data/lakehouse.md`](data/lakehouse.md).
 - **Data quality.** A nightly Lambda runs eleven SQL checks (freshness, volume, completeness, integrity, plausibility) with SLOs. See [`docs/data/data-quality.md`](data/data-quality.md) and ADR-0023.

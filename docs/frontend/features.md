@@ -42,6 +42,7 @@ Route tree summary:
 | `/admin` | `AdminLayout` | `requireAuth` + `requireAdmin` |
 | `/admin/coverage` | `AdminCoveragePage` | — |
 | `/admin/spotify-not-found` | `AdminSpotifyNotFoundPage` | — |
+| `/admin/public-page` | `AdminPublicPage` | — |
 | `*` | `NotFoundPage` | — |
 
 `CategoryDetailPage` has no player page of its own: on desktop the player sits beside the list, on a phone (`CategoryPlayerPanel phone`) above it once a track plays, as a compact card with buttons that move the track to another category of the style or take it out. A tap on a track scrolls the player under the app header; an auto-advance leaves the scroll alone.
@@ -103,3 +104,7 @@ A playlist can be a **master** (`is_master`, set at create or via `PATCH`): one 
 - **Cap:** 5000 tracks for a master, 1000 for a regular playlist.
 - **Publish** syncs by delta instead of replacing. Spotify: a planner emits the minimum remove/move/insert ops, so unchanged tracks keep their "date added". YouTube Music: new items are inserted at their position. A first publish still creates the playlist. Local Spotify files are never removed from the remote playlist. Re-publish asks for confirmation (`confirm_overwrite`); the dialog says the playlist is updated to match.
 - **Track list** is paged by 200 (`PlaylistTracksList`); a drag is a single-track move (`POST /playlists/{id}/tracks/move`), not a full reorder.
+
+## Public page
+
+Admin only (`features/publicPage/`). `/admin/public-page` edits the page's settings: portrait (cut to a 192 px JPEG in the browser and stored in the settings), taglines, social links, themes. A regular playlist's page has **Make an episode**, which opens a window with the episode's number, date, titles and video. Both places show what blocks publishing, **Preview** and **Update page**; the page itself changes only on Update ([ADR-0033](../adr/0033-static-public-page.md)).

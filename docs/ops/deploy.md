@@ -109,6 +109,27 @@ Then bump `version` in `frontend/package.json` to match (nothing reads it at run
 
 CloudFront distribution and S3 bucket are managed in `infra/frontend.tf`.
 
+## Public page
+
+The page ([ADR-0033](../adr/0033-static-public-page.md)) is not part of the pipeline. Terraform owns its bucket and distribution (`infra/public_page.tf`), the curation Lambda writes its files.
+
+- **After a release that changes the page** (`src/collector/public_page/`), open `/admin/public-page`, check **Preview**, press **Update page**. Until then visitors see the old version.
+- **Address:** `terraform output public_page_url`. Without `var.public_page_domain` it is the distribution's own `*.cloudfront.net` name.
+- **Look at it locally:** `PYTHONPATH=src .venv/bin/python scripts/preview_public_page.py /tmp/page --serve 8000`; its browser tests are `cd frontend && pnpm test:public-page`.
+
+### Connecting a domain
+
+1. Buy it in Route 53 (by hand: the deploy role cannot). That also creates the hosted zone Terraform looks up.
+2. As the owner, apply the current deploy-role policy, which allows `acm` and `route53`. IAM keeps five versions of a policy; delete an old one if the limit is hit.
+   ```bash
+   ACCT=$(aws sts get-caller-identity --query Account --output text)
+   aws iam create-policy-version --set-as-default \
+     --policy-arn "arn:aws:iam::$ACCT:policy/github-actions-terraform-deploy" \
+     --policy-document file://infra/bootstrap/deploy-role-policy.json
+   ```
+3. Set `public_page_domain` in `infra/prod.tfvars` and merge. The deploy issues the certificate, waits for its DNS validation (minutes) and points the domain and `www.` at the distribution.
+4. Press **Update page**: link previews carry the absolute address, so the pages must be built again.
+
 ## GitHub Secrets
 
 Credentials — the vendor keys, the Beatport login and the deploy role — are scoped to the **`production` environment**. Terraform inputs that are not credentials are repo-root secrets, because the pull-request plan must see the same values as the deploy; Terraform marks the email and the budget `sensitive`, so no plan prints them. Workflows pass secrets to shell steps only through `env`.

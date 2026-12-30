@@ -258,6 +258,10 @@ PK `(category_id, track_id)`. `source_triage_block_id` is set when the track was
 
 `playlist_tracks`: ordered membership. `position` has a deferrable unique constraint on `(playlist_id, position)` to allow bulk reorder within a transaction.
 
+### public_pages / playlist_episodes
+
+The public page ([ADR-0033](../adr/0033-static-public-page.md), migration 56). `public_pages`: one row for the whole installation (`uq_public_pages_singleton`), the page's `settings` as JSON (tagline, portrait, social links, up to three masters with their texts), plus the digest and time of the last publish. `playlist_episodes`: marks a playlist as a numbered episode (`number` unique per user, date, titles in two languages, `youtube_video_id`); goes away with its playlist.
+
 ### Vendor match tables
 
 `vendor_track_map` — PK `(clouder_track_id, vendor)`. One row per track per vendor. Idempotent upsert. `match_type`: `isrc`, `fuzzy`, `manual`. See `search-and-enrichment.md`.

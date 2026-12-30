@@ -63,3 +63,4 @@ Trade-offs accepted. What becomes harder. Cross-references to topical docs.
 | 0030 | [The analyzer is a black box behind its contract](0030-analyzer-black-box.md) |
 | 0031 | [One play rule in two engines, pinned by a shared contract test](0031-play-rule-contract.md) |
 | 0032 | [RDS PostgreSQL with a direct driver (supersedes ADR-0001)](0032-rds-postgres-direct-driver.md) |
+| 0033 | [The public page is static files built by a button](0033-static-public-page.md) |

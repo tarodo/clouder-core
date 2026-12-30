@@ -14,6 +14,8 @@ CLOUDER stores only what a signed-in DJ needs to curate and publish tracks. Ever
 | PostgreSQL automated backups | All of the above | Point-in-time recovery | 7 days |
 | Aurora cluster `clouder-prod-aurora` (paused rollback standby, [ADR-0032](adr/0032-rds-postgres-direct-driver.md)) | All of the above, as of the move to RDS (2026-12) | Rollback | Until the owner deletes the cluster |
 | S3 raw bucket `covers/<user_id>/` | Playlist cover images the user uploaded | Playlist covers | Until the user is deleted (every version is removed) |
+| PostgreSQL `public_pages`, `playlist_episodes` | What the owner shows on the public page: portrait, tagline, social profile links, episodes | The public page ([ADR-0033](adr/0033-static-public-page.md)) | Until the user is deleted |
+| S3 public page bucket | The same, as published files anyone can open | The public page | Until the next update replaces it; not reached by the deletion script (below) |
 | S3 feature bucket `models/<user_id>/` | The user's triage-suggestion models (`.npz`), trained on their keep / discard decisions per style | Suggested buttons in triage | Until the user is deleted (every version is removed); older models of the same user stay until then |
 | S3 lake `bronze/events/` (Firehose, Parquet) | Pseudonymous telemetry: user id, session id, event, track, timestamps — no name, email or IP | Listening analytics on the Home cards | 400 days (lifecycle rule; infrequent access after 90) |
 | S3 lake `bronze/_errors/` | Records Firehose could not convert (may include the same pseudonymous fields) | Debugging a delivery | 30 days |
@@ -22,6 +24,8 @@ CLOUDER stores only what a signed-in DJ needs to curate and publish tracks. Ever
 | CloudWatch Logs | `user_id` in structured Lambda logs; client IP in API Gateway access logs | Debugging and incident response | 30 days (14 for the analytics API) |
 | SSM Parameter Store | App secrets only (OAuth client credentials, signing keys) | Configuration | — no per-user data |
 | Browser `localStorage` | Last selected style and playback device id | UI convenience | Until the user clears it; no tokens are ever stored (see [frontend/auth.md](frontend/auth.md)) |
+
+**Visitors of the public page** are not tracked: it sets no cookies, has no analytics and keeps no access logs. YouTube's player loads from `youtube-nocookie.com` only when a visitor presses play; from then on Google's terms apply.
 
 Public YouTube comments collected for tracks (`external_comments`) belong to third-party commenters, not to CLOUDER users, and are not affected by deleting a user.
 
@@ -49,6 +53,7 @@ Each step can be run again: after a partial failure, run the script again.
 - **PostgreSQL backups** keep the user for up to 7 days, until they age out.
 - **The Aurora standby** keeps a user who existed at the move to RDS until the cluster is deleted; the script does not reach it.
 - **Bronze telemetry** keeps the raw, pseudonymous events for up to 400 days. Once the `users` row is gone, nothing links the user id to a person, and every table built from bronze excludes it (the tombstone).
+- **The public page** stays online if the deleted user owned it. Empty its bucket (`aws s3 rm s3://clouder-prod-public-page --recursive`) and invalidate the distribution.
 - **Catalog snapshots** keep the user's categories for up to 14 days.
 - **CloudWatch Logs** expire after 30 days.
 - **Signed-in sessions.** An access token already issued stays valid for up to 30 minutes. The refresh token stops working at once, because its session row is gone.

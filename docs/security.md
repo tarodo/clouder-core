@@ -34,7 +34,9 @@ GitHub Actions ──OIDC──▶ AWS (Terraform, Lambda code, SSM)
 | Forged or expired JWT | A Lambda authorizer verifies the HS256 signature, expiry and claims on every protected route; access tokens live 30 minutes. Admin routes also check the `is_admin` claim in the handler. |
 | One user reading another's data | Every overlay query is scoped by the authorizer's `user_id`, never by a client-supplied id. Cover uploads use 5-minute presigned PUT URLs under `covers/<user_id>/`; confirm checks the prefix and the size (256 KB). |
 | Abuse, scraping, cost attacks | API Gateway stage throttling (100 rps, burst 200), JSON access logs, Lambda timeouts. The SPA reaches the API through its own CloudFront origin and API Gateway sends no CORS headers, so a page on another origin cannot call the API from a browser. |
-| Clickjacking, MIME sniffing, downgrade | CloudFront response headers: HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`; Content-Security-Policy in report-only mode. |
+| Clickjacking, MIME sniffing, downgrade | CloudFront response headers: HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`; Content-Security-Policy in report-only mode. The public page has the same headers with its CSP enforced. |
+
+**The public page** ([ADR-0033](adr/0033-static-public-page.md)) is outside this boundary: static files on their own domain, no login, no cookies, no call to the API. Everything on it is escaped when it is built, and its enforced CSP allows its own files plus YouTube's player frame. Previews of unpublished episodes sit at a random address for a day: hard to guess, not secret.
 
 ### 2. Lambda ↔ data stores
 
@@ -44,7 +46,7 @@ GitHub Actions ──OIDC──▶ AWS (Terraform, Lambda code, SSM)
 | SQL injection | All SQL takes bind parameters (`:name` placeholders, bound by `PgClient`). Identifiers built at runtime (user deletion) come from the Postgres catalog, never from input. Athena date literals are validated before they are inlined ([CLAUDE.md gotcha 13](../CLAUDE.md)). |
 | Leaking OAuth tokens from the database | Vendor tokens are encrypted with a per-row data key under a KMS key with rotation on; a database dump without `kms:Decrypt` is useless. |
 | Secrets in logs | Structured logs pass through an allow-list of field names (`ALLOWED_LOG_FIELDS`); anything else is dropped. `bp_token` and OAuth tokens are never logged or persisted. |
-| Public buckets | Every bucket has a public access block; the SPA bucket is reachable only through CloudFront (OAC). |
+| Public buckets | Every bucket has a public access block; the SPA and public page buckets are reachable only through CloudFront (OAC). |
 | A public database endpoint | The Lambdas run outside the VPC, so the RDS instance is publicly accessible and its security group allows 5432 from anywhere. It accepts only TLS (`rds.force_ssl=1`; clients verify the certificate). The runtime and migration roles log in only with IAM tokens their Lambda role signs; the master password is RDS-managed and rotated every 7 days ([ops/postgres.md](ops/postgres.md#network-and-tls)). |
 | Losing data to a mistake | Database deletion protection, 7-day point-in-time restore, final snapshot; versioned raw bucket. See [ops/failure-modes.md](ops/failure-modes.md). |
 
