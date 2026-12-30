@@ -9,8 +9,10 @@ from typing import Any
 
 from ..logging_utils import log_event
 from . import (
+    AdminRequiredError,
     CurationError,
     InactiveStagingFinalizeError,
+    PublicPageNotReadyError,
     TrackNotInUserScopeError,
     TracksNotInSourceError,
     ValidationError,
@@ -91,6 +93,8 @@ def _curation_error_response(exc: CurationError, correlation_id: str) -> dict[st
         payload["not_in_source"] = list(exc.not_in_source)
     elif isinstance(exc, TrackNotInUserScopeError):
         payload["missing_track_ids"] = list(exc.missing_track_ids)
+    elif isinstance(exc, PublicPageNotReadyError):
+        payload["problems"] = list(exc.problems)
     return _json_response(exc.http_status, payload, correlation_id)
 
 
@@ -105,6 +109,13 @@ def _user_id_or_none(event: Mapping[str, Any]) -> str | None:
                 if isinstance(uid, str) and uid:
                     return uid
     return None
+
+
+def _require_admin(event: Mapping[str, Any]) -> None:
+    rc = event.get("requestContext") or {}
+    ctx = (rc.get("authorizer") or {}).get("lambda") or {}
+    if not bool(ctx.get("is_admin")):
+        raise AdminRequiredError
 
 
 def _parse_body(event: Mapping[str, Any]) -> Mapping[str, Any]:

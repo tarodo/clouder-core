@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from collector.public_page.publish import create_default_publisher
+from collector.public_page.repository import create_default_public_page_repository
+from collector.settings import get_public_page_settings
+
 from .categories_repository import (
     create_default_categories_repository,
 )
@@ -44,6 +48,19 @@ def _comments_factory() -> Any:
 
 def _playlists_factory() -> Any:
     return create_default_playlists_repository()
+
+
+def _public_page_factory() -> Any:
+    return create_default_public_page_repository()
+
+
+def _public_page_publisher(repo: Any) -> Any:
+    return create_default_publisher(repo)
+
+
+def _public_page_url() -> str | None:
+    url = get_public_page_settings().url
+    return f"{url.rstrip('/')}/" if url else None
 
 
 def _build_s3_storage():

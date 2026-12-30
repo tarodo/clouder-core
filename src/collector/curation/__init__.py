@@ -265,6 +265,19 @@ class YtmusicNotFoundError(YtmusicApiError):
     error_code = "ytmusic_not_found"
 
 
+class AdminRequiredError(CurationError):
+    error_code = "admin_required"
+    http_status = 403
+
+    def __init__(self) -> None:
+        super().__init__("Admin privileges required")
+
+
+class EpisodeNotFoundError(CurationError):
+    error_code = "episode_not_found"
+    http_status = 404
+
+
 class PublicPageOwnedError(CurationError):
     """The one public page belongs to another admin."""
 
