@@ -176,3 +176,8 @@ def test_digest_is_stable_and_follows_content_and_design() -> None:
         ),
     )
     assert page_digest(data, "design-1") != page_digest(renamed, "design-1")
+    unseen = dataclasses.replace(
+        data,
+        episodes=(dataclasses.replace(episode, needs_republish=True, playlist_name="Renamed"),),
+    )
+    assert page_digest(data, "design-1") == page_digest(unseen, "design-1")

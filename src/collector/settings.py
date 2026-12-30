@@ -258,6 +258,18 @@ class CommentCollectionWorkerSettings(_SettingsBase):
     youtube_api_key: str = Field(default="")
 
 
+class PublicPageSettings(_SettingsBase):
+    """The static public site (ADR-0033)."""
+
+    bucket: str = Field(default="", alias="PUBLIC_PAGE_BUCKET")
+    distribution_id: str = Field(default="", alias="PUBLIC_PAGE_DISTRIBUTION_ID")
+    url: str = Field(default="", alias="PUBLIC_PAGE_URL")
+
+    @property
+    def is_configured(self) -> bool:
+        return bool(self.bucket and self.distribution_id and self.url)
+
+
 @functools.lru_cache
 def get_api_settings() -> ApiSettings:
     return ApiSettings()
@@ -354,3 +366,8 @@ def reset_settings_cache() -> None:
     from collector import secrets as _secrets_module
 
     _secrets_module.reset_cache()
+
+
+@functools.lru_cache
+def get_public_page_settings() -> PublicPageSettings:
+    return PublicPageSettings()

@@ -251,6 +251,18 @@ def test_load_gathers_the_whole_page(env) -> None:
     assert data.episodes[2].tracks == () and data.episodes[2].youtube_video_id is None
 
 
+def test_changes_waiting_in_either_service_are_seen(env) -> None:
+    pid = env.playlist()
+    env.repo.save_episode(env.uid, pid, _episode(3), _NOW)
+    assert env.repo.load(env.uid).episodes[0].needs_republish is False
+    env.pg.execute(
+        "UPDATE playlists SET ytmusic_needs_republish = TRUE WHERE id = :id", {"id": pid}
+    )
+    assert env.repo.load(env.uid).episodes[0].needs_republish is True
+    env.pg.execute("UPDATE playlists SET ytmusic_playlist_id = NULL WHERE id = :id", {"id": pid})
+    assert env.repo.load(env.uid).episodes[0].needs_republish is False
+
+
 def test_load_without_settings_has_no_themes(env) -> None:
     data = env.repo.load(env.uid)
     assert data.themes == () and data.episodes == () and data.socials == {}

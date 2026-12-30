@@ -6,7 +6,7 @@ import base64
 import hashlib
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from urllib.parse import parse_qs, urlsplit
 
@@ -109,7 +109,12 @@ def track_title(title: str, mix_name: str | None) -> str:
 
 
 def page_digest(data: PageData, design: str) -> str:
-    """Changes when the content or the page's own code (`design`) does."""
+    """Changes when what the page shows, or the page's own code (`design`), does."""
+    data = replace(  # without what the page doesn't show
+        data,
+        themes=tuple(replace(t, needs_republish=False) for t in data.themes),
+        episodes=tuple(replace(e, needs_republish=False, playlist_name="") for e in data.episodes),
+    )
     content = json.dumps(asdict(data), default=str, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(f"{design}\n{content}".encode()).hexdigest()
 

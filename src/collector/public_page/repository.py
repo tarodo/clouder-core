@@ -23,10 +23,14 @@ from collector.settings import get_data_api_settings
 
 from .model import Episode, EpisodeIn, PageData, Text, Theme, Track, track_title
 
-_EPISODES_SQL = """
+# Changes made in CLOUDER that a linked playlist doesn't have yet.
+_DRIFT_SQL = """(p.spotify_playlist_id IS NOT NULL AND p.needs_republish
+        OR p.ytmusic_playlist_id IS NOT NULL AND p.ytmusic_needs_republish) AS needs_republish"""
+
+_EPISODES_SQL = f"""
 SELECT e.playlist_id, p.name AS playlist_name, e.number, e.episode_date, e.title_ru, e.title_en,
        e.picked_from, e.youtube_video_id, p.spotify_playlist_id, p.ytmusic_playlist_id,
-       p.needs_republish,
+       {_DRIFT_SQL},
        (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = e.playlist_id) AS track_count
 FROM playlist_episodes e
 JOIN playlists p ON p.id = e.playlist_id AND p.deleted_at IS NULL
@@ -264,8 +268,8 @@ class PublicPageRepository:
 
     def _playlist(self, user_id: str, playlist_id: str) -> dict[str, Any] | None:
         rows = self._data_api.execute(
-            "SELECT is_master, spotify_playlist_id, ytmusic_playlist_id, needs_republish"
-            " FROM playlists WHERE id = :id AND user_id = :user_id AND deleted_at IS NULL",
+            f"SELECT p.is_master, p.spotify_playlist_id, p.ytmusic_playlist_id, {_DRIFT_SQL}"
+            " FROM playlists p WHERE p.id = :id AND p.user_id = :user_id AND p.deleted_at IS NULL",
             {"id": playlist_id, "user_id": user_id},
         )
         return rows[0] if rows else None
