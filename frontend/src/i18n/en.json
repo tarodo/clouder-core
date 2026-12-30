@@ -1393,5 +1393,74 @@
         "save_failed": "Could not save your styles. Try again."
       }
     }
+  },
+  "public_page": {
+    "title": "Public page",
+    "subtitle": "One page with the themes, the new episode and every track. It changes only when you press Update page.",
+    "preview": "Preview",
+    "open_preview": "Open the preview",
+    "update": "Update page",
+    "updated": "The page is updated.",
+    "save": "Save",
+    "save_first": "Save first",
+    "changed": "Changes aren't on the page yet",
+    "last_update": "Last update: {{when}}",
+    "never_published": "Not published yet",
+    "problems": "Fix before updating",
+    "warnings": "Worth a look",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "load": "Couldn't load the page's settings."
+    },
+    "episodes": {
+      "title": "Episodes",
+      "empty": "No episodes yet. Open a playlist and press “Make an episode”.",
+      "tracks_one": "{{count}} track",
+      "tracks_other": "{{count}} tracks"
+    },
+    "episode": {
+      "button": "Make an episode",
+      "button_marked": "Episode {{number}}",
+      "window": "Episode on the public page",
+      "number": "Number",
+      "number_invalid": "From 1",
+      "date": "Date",
+      "picked_from": "Picked from, tracks",
+      "title_ru": "Title, Russian",
+      "title_en": "Title, English",
+      "youtube": "YouTube video",
+      "youtube_invalid": "Paste a link to a YouTube video",
+      "required": "Fill this in",
+      "add": "Add to the page",
+      "saved": "Episode saved.",
+      "removed": "No longer an episode.",
+      "remove": "Remove from the page",
+      "remove_body": "The page drops this episode at the next update. The playlist stays.",
+      "delete_playlist": "This is episode {{number}} of the public page. The page drops it at the next update."
+    },
+    "settings": {
+      "saved": "Settings saved.",
+      "required": "Fill this in",
+      "avatar": "Avatar",
+      "avatar_pick": "Choose a picture",
+      "avatar_reset": "Back to the default",
+      "avatar_own": "Cropped to a square.",
+      "avatar_default": "The default portrait is on the page.",
+      "avatar_failed": "Couldn't read this picture. Try a JPEG or PNG.",
+      "tagline_ru": "Tagline, Russian",
+      "tagline_en": "Tagline, English",
+      "socials": "Social profiles",
+      "socials_hint": "Full links. An empty one isn't shown.",
+      "themes": "Themes",
+      "themes_hint": "Up to three master playlists in the first row. An empty slot isn't shown.",
+      "slot": "Playlist {{number}}",
+      "slot_empty": "Empty",
+      "name": "Name on the sleeve",
+      "two_words": "One or two words",
+      "color": "Colour",
+      "color_invalid": "A colour like #ff4527",
+      "description_ru": "Description, Russian",
+      "description_en": "Description, English"
+    }
   }
 }

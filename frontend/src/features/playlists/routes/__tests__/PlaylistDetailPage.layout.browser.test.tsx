@@ -11,7 +11,10 @@ import { PlaylistDetailPage } from '../PlaylistDetailPage';
 
 // No msw in the browser runner: the API comes from a mocked api/client.
 const { apiMock } = vi.hoisted(() => ({ apiMock: vi.fn() }));
-vi.mock('../../../../api/client', () => ({ api: apiMock }));
+vi.mock('../../../../api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../../api/client')>()),
+  api: apiMock,
+}));
 
 const playback = vi.hoisted(() => ({
   controls: {

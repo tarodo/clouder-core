@@ -158,6 +158,20 @@ export function sampleYoutubeReview(styleId: number, weekYear: number, weekNumbe
   return { style_name, week_year: weekYear, week_number: weekNumber, tracks };
 }
 
+/** Nothing published in the demo: the admin page opens with its suggestions. */
+export function samplePublicPage() {
+  return {
+    settings: null,
+    episodes: [],
+    next_number: 1,
+    url: null,
+    last_published_at: null,
+    changed: false,
+    problems: [{ code: 'no_episode', message: 'There is no episode yet: mark a playlist as one.' }],
+    warnings: [],
+  };
+}
+
 export function sampleAutoIngest() {
   // Today's three random runs: the first went 4 hours ago, two are ahead.
   const at = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();

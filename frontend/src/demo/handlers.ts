@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { DemoDb, DemoError, type LibraryQuery } from './db';
 import {
   sampleAutoIngest,
+  samplePublicPage,
   sampleCoverage,
   sampleSuggestionModels,
   sampleYoutubeReview,
@@ -312,6 +313,7 @@ export function demoRoutes(db: DemoDb, origin: string): DemoRoute[] {
       path: '/admin/youtube/review/:track_id',
       resolve: ({ param, body }) => ({ track_id: param('track_id'), action: body.action }),
     },
+    { method: 'get', path: '/admin/public-page', resolve: () => samplePublicPage() },
     { method: 'get', path: '/admin/auto-ingest', resolve: () => sampleAutoIngest() },
     {
       method: 'get',

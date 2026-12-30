@@ -53,6 +53,8 @@ vi.mock('../../../playback/usePlayback', () => ({
 }));
 
 import { PlaylistDetailPage, toPlaybackTrack } from '../PlaylistDetailPage';
+import { AuthContext, type AuthContextValue } from '../../../../auth/AuthProvider';
+import { episode, pageState } from '../../../publicPage/components/__tests__/fixtures';
 import { testTheme } from '../../../../test/theme';
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -228,6 +230,63 @@ describe('PlaylistDetailPage — paging', () => {
     );
     expect(await screen.findByText('Test Track')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Load more/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('the public page on a playlist', () => {
+  const auth = (isAdmin: boolean): AuthContextValue => ({
+    state: {
+      status: 'authenticated',
+      user: {
+        id: 'u1',
+        spotify_id: 's',
+        display_name: 'N',
+        is_admin: isAdmin,
+        ytmusic_connected: false,
+      },
+      expiresAt: 0,
+      spotifyAccessToken: null,
+    },
+    signIn: () => {},
+    signOut: async () => {},
+    refresh: async () => true,
+  });
+
+  function show(isAdmin: boolean, playlist: object = seedPlaylist) {
+    let asked = 0;
+    server.use(
+      http.get('http://localhost/playlists/p1', () => HttpResponse.json(playlist)),
+      http.get('http://localhost/admin/public-page', () => {
+        asked += 1;
+        return HttpResponse.json(pageState({ episodes: [episode()] }));
+      }),
+    );
+    render(
+      <AuthContext.Provider value={auth(isAdmin)}>
+        <Wrapper>
+          <PlaylistDetailPage />
+        </Wrapper>
+      </AuthContext.Provider>,
+    );
+    return () => asked;
+  }
+
+  it('is there for an admin, and deleting an episode mentions it', async () => {
+    show(true, { ...seedPlaylist, is_master: false });
+    expect(await screen.findByRole('button', { name: 'Episode 03' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Playlist actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /delete/i }));
+    expect(await screen.findByText(/This is episode 03 of the public page/)).toBeInTheDocument();
+  });
+
+  it.each([
+    ['another user', false, false],
+    ['a master playlist', true, true],
+  ])('is absent for %s', async (_who, isAdmin, isMaster) => {
+    const asked = show(isAdmin, { ...seedPlaylist, is_master: isMaster });
+    expect(await screen.findByText('Test Track')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /episode/i })).not.toBeInTheDocument();
+    expect(asked()).toBe(0);
   });
 });
 
