@@ -41,6 +41,7 @@ DEPLOYED = {
     "migration_aurora_auth_mode": '"iam"',
     "enable_secretsmanager_vpc_endpoint": "false",
     "db_backend": '"postgres"',
+    "public_page_domain": '"cloudermusic.com"',
 }
 
 
