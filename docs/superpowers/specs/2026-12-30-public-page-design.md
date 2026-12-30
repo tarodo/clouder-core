@@ -127,8 +127,8 @@ checked.
 
 ### Addresses
 
-The page sits at the root of its own domain (`clouder.fm`, not
-`clouder.fm/playlist`). The CLOUDER app stays on its current address.
+The page sits at the root of its own domain (`cloudermusic.com`,
+with no path). The CLOUDER app stays on its current address.
 
 - `/` shows the episode with the highest number.
 - `/3` shows episode 3 in the same layout. "Past episodes" becomes "Other
@@ -297,10 +297,10 @@ removed by an S3 lifecycle rule after a day.
 
 ### Domain
 
-Working choice: `clouderdnb.com` ($16 a year in Route 53, available on 2026-12-30).
-`clouder.fm` ($122) is the owner's alternative. The owner decides and buys it
-before launch, because the address goes into profiles and videos. Buying in Route
-53 creates the DNS zone.
+`cloudermusic.com` (owner, 2026-12-30): $16 a year in Route 53, available on that
+date. The owner buys it before launch, because the address goes into profiles and
+videos. Buying in Route 53 creates the DNS zone. `clouder.fm` is reserved in the
+owner's plans for the main platform and is not used here.
 
 ## Launch
 
