@@ -119,13 +119,16 @@ checked.
 ### Languages
 
 - Both languages are in the same HTML **(call)**. The first visit picks Russian
-  when the browser's preferred language is `ru`, `uk`, `be` or `kk`, otherwise
-  English. The switch is remembered in `localStorage`.
+  when the browser's preferred language is Russian (`ru`, `ru-*`), otherwise
+  English (owner). The switch is remembered in `localStorage`.
 - Without JavaScript the page is English, with the full tracklist and all links.
 - Link-preview text is English, because a preview has one language and Reels
   viewers are the ones outside Russian.
 
 ### Addresses
+
+The page sits at the root of its own domain (`clouder.fm`, not
+`clouder.fm/playlist`). The CLOUDER app stays on its current address.
 
 - `/` shows the episode with the highest number.
 - `/3` shows episode 3 in the same layout. "Past episodes" becomes "Other
