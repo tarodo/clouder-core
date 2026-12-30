@@ -1,6 +1,6 @@
 # Public page: design
 
-Date: 2026-12-30. Status: draft, waiting for the owner's approval.
+Date: 2026-12-30. Status: approved by the owner 2026-12-30.
 Mockup (look approved by the owner 2026-12-30): `2026-12-30-public-page-mockup.html`.
 
 Items marked **(call)** are the author's decisions, not the owner's words. The
