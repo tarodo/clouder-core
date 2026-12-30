@@ -633,6 +633,48 @@ class PlaylistTrack(Base):
     added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class PublicPage(Base):
+    """Settings of the one public page; `singleton` allows a single row."""
+
+    __tablename__ = "public_pages"
+    __table_args__ = (
+        UniqueConstraint("singleton", name="uq_public_pages_singleton"),
+        CheckConstraint("singleton", name="ck_public_pages_singleton"),
+    )
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    singleton: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    settings: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'"))
+    published_digest: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PlaylistEpisode(Base):
+    """A playlist shown on the public page as an episode."""
+
+    __tablename__ = "playlist_episodes"
+    __table_args__ = (
+        UniqueConstraint("user_id", "number", name="uq_playlist_episodes_user_number"),
+        CheckConstraint("number > 0", name="ck_playlist_episodes_number"),
+    )
+
+    playlist_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("playlists.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), nullable=False)
+    number: Mapped[int] = mapped_column(Integer, nullable=False)
+    episode_date: Mapped[date_type] = mapped_column(Date, nullable=False)
+    title_ru: Mapped[str] = mapped_column(Text, nullable=False)
+    title_en: Mapped[str] = mapped_column(Text, nullable=False)
+    picked_from: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    youtube_video_id: Mapped[str | None] = mapped_column(String(11), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class UserImportedTrack(Base):
     __tablename__ = "user_imported_tracks"
     __table_args__ = (Index("idx_user_imported_tracks_user", "user_id"),)

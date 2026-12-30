@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 
 from ..repositories import ClouderRepository, UpsertVendorMatchCmd
 from . import (
+    InvalidStateError,
     PlaylistLimitReachedError,
     PlaylistNameConflictError,
     PlaylistNotFoundError,
@@ -341,6 +342,13 @@ class PlaylistsRepository(PlaylistOrderingMixin):
         needs_republish=TRUE. Status flips alone do NOT trigger drift —
         status is organizational, not Spotify-visible.
         """
+        if is_master and self._data_api.execute(
+            "SELECT 1 AS ok FROM playlist_episodes WHERE playlist_id = :id AND user_id = :user_id",
+            {"id": playlist_id, "user_id": user_id},
+        ):
+            raise InvalidStateError(
+                "This playlist is an episode on the public page — unmark it there first"
+            )
         if is_master is False:
             cnt_rows = self._data_api.execute(
                 "SELECT COUNT(*) AS cnt FROM playlist_tracks pt JOIN playlists p "
@@ -415,9 +423,14 @@ class PlaylistsRepository(PlaylistOrderingMixin):
     def soft_delete(self, *, user_id: str, playlist_id: str, now: datetime) -> bool:
         rows = self._data_api.execute(
             """
-            UPDATE playlists SET deleted_at = :now, updated_at = :now
-            WHERE id = :id AND user_id = :user_id AND deleted_at IS NULL
-            RETURNING id
+            WITH gone AS (
+                UPDATE playlists SET deleted_at = :now, updated_at = :now
+                WHERE id = :id AND user_id = :user_id AND deleted_at IS NULL
+                RETURNING id
+            ), freed AS (  -- a deleted playlist must not keep its episode number
+                DELETE FROM playlist_episodes WHERE playlist_id IN (SELECT id FROM gone)
+            )
+            SELECT id FROM gone
             """,
             {"id": playlist_id, "user_id": user_id, "now": now},
         )
