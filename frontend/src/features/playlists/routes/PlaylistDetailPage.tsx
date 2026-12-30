@@ -35,8 +35,12 @@ import { ApiError } from '../../../api/error';
 import { EmptyState } from '../../../components/EmptyState';
 import { PageSkeleton } from '../../../components/PageSkeleton';
 import { PageCrumbs } from '../../../components/PageCrumbs';
+import { useIsAdmin } from '../../../auth/useIsAdmin';
+import { EpisodeButton } from '../../publicPage/components/EpisodeButton';
+import { usePublicPage } from '../../publicPage/hooks/usePublicPage';
 import { usePlayback } from '../../playback/usePlayback';
 import type { PlaybackTrack } from '../../playback/lib/types';
+import { DeletePlaylistBody } from '../components/DeletePlaylistBody';
 import { usePlaylistDetail } from '../hooks/usePlaylistDetail';
 import { usePlaylistTracks } from '../hooks/usePlaylistTracks';
 import { usePatchPlaylist } from '../hooks/usePatchPlaylist';
@@ -90,6 +94,10 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
   const deleteMut = useDeletePlaylist();
   const removeTrackMut = useRemoveTrackFromPlaylist();
   const { move } = useMovePlaylistTrack(id);
+  const isAdmin = useIsAdmin();
+  // Fails for an admin who doesn't own the page: then nothing about it is shown.
+  const publicPage = usePublicPage(isAdmin && detailQ.data?.is_master === false).data;
+  const episode = publicPage?.episodes.find((e) => e.playlist_id === id);
   const playback = usePlayback();
   const theme = useMantineTheme();
   const isDesktop = useMediaQuery(`(min-width: ${theme.breakpoints.md})`);
@@ -166,7 +174,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
     const p = detailQ.data;
     modals.openConfirmModal({
       title: t('playlists.detail.delete_cta'),
-      children: p.name,
+      children: <DeletePlaylistBody name={p.name} episode={episode} />,
       labels: { confirm: t('playlists.detail.delete_cta'), cancel: t('playlists.form.cancel') },
       confirmProps: { color: 'red' },
       onConfirm: async () => {
@@ -298,6 +306,9 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
             <PublishButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
             <PublishYtMusicButton playlist={playlist} trackIds={tracks.map((t) => t.track_id)} />
             <MergeIntoMasterButton playlist={playlist} />
+            {publicPage && !playlist.is_master ? (
+              <EpisodeButton playlistId={playlist.id} page={publicPage} />
+            ) : null}
             <CopyPlaylistButton playlistId={playlist.id} trackCount={tracks.length} />
             {playlist.spotify_playlist_id ? (
               <Tooltip label={t('playlists.detail.open_spotify')} withinPortal>

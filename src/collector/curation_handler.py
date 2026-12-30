@@ -18,6 +18,7 @@ from .curation.deps import (
     _categories_factory,
     _comments_factory,
     _playlists_factory,
+    _public_page_factory,
     _tags_factory,
     _triage_factory,
 )
@@ -63,6 +64,14 @@ from .curation.routes_playlists import (
     _handle_remove_playlist_track,
     _handle_reorder_playlist_tracks,
     _handle_resolve_match,
+)
+from .curation.routes_public_page import (
+    _handle_delete_episode,
+    _handle_get_public_page,
+    _handle_preview_public_page,
+    _handle_publish_public_page,
+    _handle_save_episode,
+    _handle_save_public_page,
 )
 from .curation.routes_tags import (
     _handle_add_track_tag,
@@ -228,4 +237,10 @@ _ROUTE_TABLE: dict[str, tuple[Callable[..., dict[str, Any]], Callable[[], Any]]]
         _handle_export_playlist,
         _playlists_factory,
     ),
+    "GET /admin/public-page": (_handle_get_public_page, _public_page_factory),
+    "PUT /admin/public-page": (_handle_save_public_page, _public_page_factory),
+    "POST /admin/public-page/preview": (_handle_preview_public_page, _public_page_factory),
+    "POST /admin/public-page/publish": (_handle_publish_public_page, _public_page_factory),
+    "PUT /playlists/{id}/episode": (_handle_save_episode, _public_page_factory),
+    "DELETE /playlists/{id}/episode": (_handle_delete_episode, _public_page_factory),
 }

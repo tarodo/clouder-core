@@ -11,6 +11,8 @@ import { http, HttpResponse } from 'msw';
 import { server } from '../../../../test/setup';
 import { tokenStore } from '../../../../auth/tokenStore';
 import { PlaylistsListPage } from '../PlaylistsListPage';
+import { AuthContext } from '../../../../auth/AuthProvider';
+import { authValue, episode, pageState } from '../../../publicPage/components/__tests__/fixtures';
 import { testTheme } from '../../../../test/theme';
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -121,6 +123,44 @@ describe('PlaylistsListPage', () => {
     await waitFor(() => expect(screen.getByText('Saturday techno')).toBeInTheDocument());
     // the lock icon lived in a "Public" column that is now removed entirely
     expect(screen.queryByRole('columnheader', { name: /public/i })).toBeNull();
+  });
+});
+
+describe('deleting a playlist that is an episode', () => {
+  function show(isAdmin: boolean) {
+    let asked = 0;
+    server.use(
+      http.get('http://localhost/admin/public-page', () => {
+        asked += 1;
+        return HttpResponse.json(pageState({ episodes: [episode()] }));
+      }),
+    );
+    render(
+      <AuthContext.Provider value={authValue(isAdmin)}>
+        <Wrapper>
+          <PlaylistsListPage />
+        </Wrapper>
+      </AuthContext.Provider>,
+    );
+    return () => asked;
+  }
+
+  async function openDelete() {
+    await userEvent.click(await screen.findByRole('button', { name: /actions/i }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /delete/i }));
+    return screen.findByRole('dialog');
+  }
+
+  it('says that the public page drops it', async () => {
+    const asked = show(true);
+    await waitFor(() => expect(asked()).toBe(1));
+    expect(await within(await openDelete()).findByText(/episode 03 of the public page/)).toBeVisible();
+  });
+
+  it('asks nothing about the page for a regular user', async () => {
+    const asked = show(false);
+    expect(within(await openDelete()).queryByText(/public page/)).toBeNull();
+    expect(asked()).toBe(0);
   });
 });
 

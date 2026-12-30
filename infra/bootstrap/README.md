@@ -8,7 +8,7 @@ The policy of `github-actions-terraform`, the role every deploy assumes (only th
 
 **What it allows**
 
-- **Services:** 23 AWS services Terraform manages (all actions) and `sts:GetCallerIdentity`. The list comes from 90 days of IAM "service last accessed" data for the role (2026-10-11; there is no CloudTrail trail, so IAM Access Analyzer cannot generate a policy). `tests/unit/test_deploy_role_policy.py` maps every Terraform resource type to its IAM namespace, so a new service fails the pull request, not the deploy.
+- **Services:** 25 AWS services Terraform manages (all actions) and `sts:GetCallerIdentity`. The list comes from 90 days of IAM "service last accessed" data for the role (2026-10-11; there is no CloudTrail trail, so IAM Access Analyzer cannot generate a policy). `tests/unit/test_deploy_role_policy.py` maps every Terraform resource type to its IAM namespace, so a new service fails the pull request, not the deploy.
 - **IAM:** writes only on `clouder-prod-*` **roles** (every role Terraform creates is named that way; the test checks it), plus IAM reads and service-linked roles. No IAM policy is writable.
 
 **What it refuses**
@@ -23,6 +23,8 @@ The policy of `github-actions-terraform`, the role every deploy assumes (only th
 **Checked with the IAM policy simulator** (2026-10-11). Of the 160 actions the role performed in 90 days, 149 are allowed with the boundary on the roles; the 11 refused are ECR actions, unused since July. Refused as intended: a role without the boundary, removing or changing the boundary, attaching AdministratorAccess, changing its own role or policy, `sts:AssumeRole`. A project role given `*:*` inline stays inside the boundary: `iam:AttachRolePolicy` and `iam:CreateUser` are denied, S3 and Scheduler work.
 
 **Known trap:** `enable_secretsmanager_vpc_endpoint = true` (off in production) creates an interface endpoint with private DNS, which likely also needs `route53:AssociateVPCWithHostedZone`; add it before turning the flag on.
+
+**`acm` and `route53`** (added 2026-12-30) are only for the public page's own domain, `var.public_page_domain`: its certificate and DNS records. Buying or transferring a domain is a different namespace, `route53domains`, and stays out. Apply the new policy version (last command below) before setting the variable.
 
 ### Apply, verify, roll back (owner)
 

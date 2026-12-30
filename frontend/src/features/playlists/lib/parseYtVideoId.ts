@@ -12,7 +12,8 @@ export function parseYtVideoId(input: string): string | null {
       return ID_RE.test(id) ? id : null;
     }
     if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'm.youtube.com') {
-      const v = u.searchParams.get('v');
+      const path = /^\/(?:shorts|live|embed)\/([^/]+)\/?$/.exec(u.pathname);
+      const v = path ? path[1]! : u.searchParams.get('v');
       return v && ID_RE.test(v) ? v : null;
     }
   } catch {

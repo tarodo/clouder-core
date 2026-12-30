@@ -20,6 +20,7 @@
     "format": "prettier --write src",
     "test": "NODE_OPTIONS=--no-experimental-webstorage vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
+    "test:public-page": "vitest run --config vitest.public-page.config.ts",
     "test:watch": "NODE_OPTIONS=--no-experimental-webstorage vitest",
     "test:coverage": "NODE_OPTIONS=--no-experimental-webstorage vitest run --coverage",
     "api:types": "openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.d.ts",

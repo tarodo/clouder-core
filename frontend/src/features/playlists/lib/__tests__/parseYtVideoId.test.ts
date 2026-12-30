@@ -11,6 +11,13 @@ describe('parseYtVideoId', () => {
   it('parses youtu.be short url', () => {
     expect(parseYtVideoId('https://youtu.be/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
   });
+  it('parses shorts, live and embed urls', () => {
+    for (const kind of ['shorts', 'live', 'embed']) {
+      expect(parseYtVideoId(`https://www.youtube.com/${kind}/dQw4w9WgXcQ?feature=share`)).toBe(
+        'dQw4w9WgXcQ',
+      );
+    }
+  });
   it('accepts a bare 11-char id', () => {
     expect(parseYtVideoId('dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
   });

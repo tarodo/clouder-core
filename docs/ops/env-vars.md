@@ -23,6 +23,14 @@ Secrets are cached per container via `lru_cache` in `src/collector/settings.py`.
 
 Also applies to: `clouder-prod-canonicalization-worker`, `clouder-prod-backfill`, `clouder-prod-curation` (shared database / SQS vars only).
 
+`clouder-prod-curation` also has the public page's own (`infra/curation.tf`, [ADR-0033](../adr/0033-static-public-page.md)); while the bucket is unset the page's preview and update answer "not set up":
+
+| Name | Type | Default | Source / Purpose |
+|------|------|---------|-----------------|
+| `PUBLIC_PAGE_BUCKET` | string | — | Bucket the page's files are written to |
+| `PUBLIC_PAGE_DISTRIBUTION_ID` | string | — | CloudFront distribution to invalidate after an update |
+| `PUBLIC_PAGE_URL` | string | — | The page's address, used in its links and link previews |
+
 ---
 
 ## Database connection (every DB Lambda)

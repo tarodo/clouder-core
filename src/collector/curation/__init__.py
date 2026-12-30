@@ -263,3 +263,54 @@ class YtmusicNotFoundError(YtmusicApiError):
     """ytmusicapi reported the playlist does not exist (orphan recreate path)."""
 
     error_code = "ytmusic_not_found"
+
+
+class AdminRequiredError(CurationError):
+    error_code = "admin_required"
+    http_status = 403
+
+    def __init__(self) -> None:
+        super().__init__("Admin privileges required")
+
+
+class EpisodeNotFoundError(CurationError):
+    error_code = "episode_not_found"
+    http_status = 404
+
+
+class PublicPageOwnedError(CurationError):
+    """The one public page belongs to another admin."""
+
+    error_code = "public_page_owned"
+    http_status = 403
+
+    def __init__(self) -> None:
+        super().__init__("The public page belongs to another admin.")
+
+
+class EpisodeNumberTakenError(CurationError):
+    error_code = "episode_number_taken"
+    http_status = 409
+
+
+class PublicPageNotConfiguredError(CurationError):
+    error_code = "public_page_not_configured"
+    http_status = 503
+
+
+class PublicPageBuildError(CurationError):
+    """A cover or an upload failed; the live page was not switched."""
+
+    error_code = "public_page_build_failed"
+    http_status = 502
+
+
+class PublicPageNotReadyError(CurationError):
+    """Something on the page would be missing or broken; nothing was published."""
+
+    error_code = "public_page_not_ready"
+    http_status = 422
+
+    def __init__(self, problems: list[dict[str, str]]) -> None:
+        super().__init__("The page is not ready to publish.")
+        self.problems = problems

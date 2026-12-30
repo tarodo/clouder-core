@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!-- Approved mockup for 2026-12-30-public-page-design.md. Throwaway code: a look-and-behaviour reference, not a source to copy. Serve over http (YouTube embeds refuse file://). -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>CLOUDER: полка, четвёртая версия</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@1,900&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e9e9e7;color:#141414;font:15px/1.45 Geist,system-ui,sans-serif;padding:20px}
+.tool{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.tool button{font:500 14px Geist,sans-serif;padding:9px 16px;border-radius:9px;border:1px solid #bbb;background:#fff;color:#141414;cursor:pointer}
+.tool button.on{background:#141414;color:#fff;border-color:#141414}
+.frame{margin:0 auto;background:#141a22;color:#eef2f6;overflow:hidden;display:flex;flex-direction:column;container-type:inline-size;transition:none}
+.phone .frame{width:390px;max-width:100%;height:812px;border-radius:34px;border:8px solid #141414}
+.desk .frame{width:100%;max-width:1240px;height:calc(100vh - 100px);min-height:600px;border-radius:12px}
+.scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a4655 transparent}
+.wrap{max-width:1080px;margin:0 auto;padding-bottom:36px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #dcff00;outline-offset:2px}
+
+.hd{display:grid;grid-template-columns:48px 1fr auto;align-items:center;column-gap:12px;row-gap:10px;padding:18px 12px 2px 18px}
+.ava{background:#ff6a13}
+.hd .ava{width:48px;height:48px;border-radius:50%}
+.hd b{font-size:19px;font-weight:600;line-height:1.2}
+.hd p{color:#a9b4c1;font-size:14px;grid-column:1/3}
+.lng{background:none;border:0;height:44px;min-width:44px;cursor:pointer;font-weight:500;font-size:14px;color:#a9b4c1;justify-self:end;margin:-10px 0}
+.soc{display:flex}.soc a{width:42px;height:44px;display:grid;place-items:center}.soc svg{width:21px;height:21px;fill:#eef2f6}.soc a:hover svg{fill:#dcff00}
+
+.shelf{display:flex;gap:14px;overflow-x:auto;padding:18px;scroll-snap-type:x mandatory;scroll-padding:18px;scrollbar-width:none}
+.rec{display:flex;flex-direction:column;flex:0 0 226px;scroll-snap-align:start;min-width:0}
+.sl{height:226px;border-radius:6px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;background:var(--c)}
+.sl{--r:100px;--dx:56px;--dy:56px}
+.cut{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px;clip-path:circle(var(--r) at calc(100% - var(--dx)) var(--dy))}
+.sl .cut .poster{color:var(--c)}
+.sl i{position:absolute;width:calc(var(--r)*2);height:calc(var(--r)*2);border-radius:50%;right:calc(var(--dx) - var(--r));top:calc(var(--dy) - var(--r));background:radial-gradient(circle,#0c0c0c 0 5px,var(--c) 6px 34px,transparent 35px),repeating-radial-gradient(circle,#0c0c0c 0 3px,#2a2a2a 3px 4px)}
+.poster{font-family:"Fira Sans Extra Condensed",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.88}
+.sl .poster{position:relative;font-size:46px;color:#0c0c0c}
+.rec p{flex:1;font-size:14px;color:#a9b4c1;margin:9px 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{height:44px;border-radius:22px;background:#2a3441;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;white-space:nowrap}
+.btn:hover{background:#364354}
+.btn.hi{background:#eef2f6;color:#141a22}
+.btn.hi:hover{background:#fff}
+
+.ep{padding:12px 18px 0}
+.cover{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;border:0;background:#000;padding:0;cursor:pointer}
+.cover span{position:absolute;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:#dcff00;display:grid;place-items:center}.cover span svg{width:26px;fill:#141a22}.cover iframe{width:100%;height:100%;border:0;display:block}
+.cover img{display:block;width:100%}
+.ep h2{font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin-top:16px}
+.ep .m{color:#a9b4c1;font-size:14px;margin:3px 0 14px}
+.lab{font-size:14px;color:#a9b4c1;margin:16px 0 8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.find{position:sticky;top:0;z-index:3;background:#141a22;padding:14px 0 10px;margin-top:22px}
+.find label{display:block;font-size:19px;font-weight:600;margin-bottom:10px}
+.find input{width:100%;height:48px;border-radius:12px;border:1px solid #3a4655;background:#1e2732;color:#eef2f6;font:16px Geist,sans-serif;padding:0 14px}
+.find input::placeholder{color:#a9b4c1}
+.tr{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #263040;padding:9px 0;min-height:60px}
+button.tr{cursor:pointer}
+.tr .pl{width:44px;height:44px;border-radius:50%;background:#2a3441;display:grid;place-items:center}
+.tr .pl svg{width:18px;height:18px;fill:#eef2f6}
+button.tr:hover .pl{background:#364354}
+.tr.on .pl{background:#dcff00}.tr.on .pl svg{fill:#141a22}
+.tr.on b{color:#dcff00}
+.tr b{font-weight:500;display:block;line-height:1.3}
+.tr small{color:#a9b4c1;font-size:14px}
+.tr em{font-style:normal;color:#a9b4c1;font-size:13px}
+.none{padding:22px 0;color:#a9b4c1}
+.all{width:100%;margin-top:12px;border:0;cursor:pointer}
+
+.old{padding:30px 18px 0}
+.old h3{font-size:19px;font-weight:600;margin-bottom:10px}
+.old .g{display:grid;gap:12px}
+.old a{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}
+.old .th{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#ff6a13;color:#141a22;display:grid;place-items:center;font-size:36px}
+.old .th img{width:100%;display:block}
+.old b{font-weight:500;display:block}.old small{color:#a9b4c1;font-size:14px}
+
+.player{display:none;background:#1e2732;border-top:1px solid #3a4655;padding:10px;gap:12px;align-items:stretch}
+.player.open{display:flex}
+.vid{width:200px;height:200px;flex:none;border-radius:8px;overflow:hidden;background:#000}
+.vid iframe{width:100%;height:100%;border:0;display:block}
+.now{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.now .t{flex:1;min-height:0;overflow:hidden}
+.now .t b{font-weight:600;font-size:16px;line-height:1.2;display:block;padding-right:34px}
+.now .t small{color:#a9b4c1;font-size:14px}
+.now .x{position:absolute;right:0;top:-6px;width:36px;height:36px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer}
+.now .t{position:relative;overflow:visible}
+
+@container (min-width:760px){
+  .hd{padding:26px 12px 6px 24px}
+  .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:20px 24px;overflow:visible}
+  .sl{height:250px;--r:125px;--dx:33px;--dy:55px}
+  .sl .poster{font-size:58px}
+  .ep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;padding:20px 24px 0;align-items:start}
+  .find{margin-top:0;padding-top:0}
+  .old{padding:36px 24px 0}.old .g{grid-template-columns:1fr 1fr}
+  .player{justify-content:center;padding:12px 24px}
+  .vid{width:356px}.now{flex:0 1 420px}
+}
+</style>
+</head>
+<body class="phone">
+<div class="tool" role="group" aria-label="Размер макета"><button class="on" data-v="phone">Телефон</button><button data-v="desk">Компьютер</button></div>
+<div class="frame">
+<div class="scr"><div class="wrap">
+  <header class="hd"><span class="ava"></span><b>CLOUDER</b><nav class="soc" aria-label="Соцсети"><a href="https://www.youtube.com/@cLoudER_Roman" target="_blank" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="#" target="_blank" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a href="#" target="_blank" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="#" target="_blank" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></nav><p data-ru="Лучший DnB недели" data-en="The best DnB of the week">Лучший DnB недели</p><button class="lng" id="lng" aria-label="Switch to English">EN</button></header>
+
+  <section class="shelf" aria-label="Плейлисты">
+    <div class="rec" style="--c:#ff4527"><div class="sl"><i></i><div class="poster">Red<br>Shift</div><div class="cut" aria-hidden="true"><div class="poster">Red<br>Shift</div></div></div><p data-ru="Нейрофанк, jump up и dancefloor. Дропы, после которых перематываешь трек назад." data-en="Neurofunk, jump up and dancefloor. Drops that make me rewind the track.">Нейрофанк, jump up и dancefloor. Дропы, после которых перематываешь трек назад.</p><div class="two"><a class="btn hi" target="_blank" href="https://open.spotify.com/playlist/0wCzkYB3qZV7VECm29xs4N">Spotify</a><a class="btn" target="_blank" href="https://music.youtube.com/playlist?list=PLTFAZg6BtIYg">YT Music</a></div></div>
+    <div class="rec" style="--c:#7fd0ff"><div class="sl"><i></i><div class="poster">Cloud<br>Drift</div><div class="cut" aria-hidden="true"><div class="poster">Cloud<br>Drift</div></div></div><p data-ru="Тёплый liquid с соулом, джазом и лёгкой грустью. С него я бы начал сет на закате." data-en="Warm liquid with soul, jazz and a little melancholy. Where my sunset set would start.">Тёплый liquid с соулом, джазом и лёгкой грустью. С него я бы начал сет на закате.</p><div class="two"><a class="btn hi" target="_blank" href="https://open.spotify.com/playlist/0kJI0GzjsJOVpbsW1LynX1">Spotify</a><a class="btn" target="_blank" href="https://music.youtube.com/playlist?list=PLGNkWn_u1ZWM">YT Music</a></div></div>
+    <div class="rec" style="--c:#8fb8a2"><div class="sl"><i></i><div class="poster">Deep<br>Mist</div><div class="cut" aria-hidden="true"><div class="poster">Deep<br>Mist</div></div></div><p data-ru="Тёмный минимал и гипнотичные роллеры. Для ночной дороги и наушников." data-en="Dark minimal and hypnotic rollers. For late-night drives and headphones.">Тёмный минимал и гипнотичные роллеры. Для ночной дороги и наушников.</p><div class="two"><a class="btn hi" target="_blank" href="https://open.spotify.com/playlist/5LpxT9oDlCom2yupIIzY9z">Spotify</a><a class="btn" target="_blank" href="https://music.youtube.com/playlist?list=PLXy4AFrl-xkA">YT Music</a></div></div>
+  </section>
+
+  <section class="ep">
+    <div>
+      <button class="cover" id="cv" aria-label="Смотреть выпуск"><img src="https://i.ytimg.com/vi/Q4L8aXnnhno/maxresdefault.jpg" alt="Обложка третьего выпуска"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></span></button>
+      <h2 data-ru="В поисках дропа, выпуск 03" data-en="In Search of the Drop 03">В поисках дропа, выпуск 03</h2>
+      <div class="m" data-ru="20 треков из 500, 26 декабря" data-en="20 tracks out of 500, December 26">20 треков из 500, 26 декабря</div>
+      <div class="lab" style="margin-top:0" data-ru="Плейлист выпуска" data-en="Episode playlist">Плейлист выпуска</div>
+      <div class="two"><a class="btn hi" target="_blank" href="https://open.spotify.com/playlist/1xyCFTLMEXzTbpsOpvZj36">Spotify</a><a class="btn" target="_blank" href="https://music.youtube.com/playlist?list=PLUZOiVHSESHo">YT Music</a></div>
+      
+    </div>
+    <div>
+      <div class="find"><label for="q" data-ru="Найти трек из ролика" data-en="Find a track from the video">Найти трек из ролика</label><input id="q" type="search" autocomplete="off" placeholder="Название или артист"></div>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <section class="old"><h3 data-ru="Прошлые выпуски" data-en="Past episodes">Прошлые выпуски</h3><div class="g">
+    <a href="#"><div class="th"><img src="https://i.ytimg.com/vi/qikhI_9_AGk/maxresdefault.jpg" alt=""></div><div><b data-ru="Выпуск 02" data-en="Episode 02">Выпуск 02</b><small data-ru="17 треков, 19 декабря" data-en="17 tracks, December 19">17 треков, 19 декабря</small></div></a>
+    <a href="#"><div class="th poster">01</div><div><b data-ru="Выпуск 01" data-en="Episode 01">Выпуск 01</b><small data-ru="8 треков, 13 декабря" data-en="8 tracks, December 13">8 треков, 13 декабря</small></div></a>
+  </div></section>
+</div></div>
+
+<div class="player" id="player"><div class="vid" id="vid"></div><div class="now"><div class="t"><b id="pt"></b><small id="pa"></small><button class="x" id="px" aria-label="Закрыть плеер">&times;</button></div><a class="btn hi" id="ps" target="_blank">Spotify</a><a class="btn" id="py" target="_blank">YT Music</a></div></div>
+</div>
+
+<script>
+const E3=[["chCs36OYENQ","Vostok","Lowbreaker"],["7exFnArtXHM","Smack Dawn","Pruf"],["SCGMNHl_4tc","First Wave","Fortune & Chance"],["BoH6aj_TM4w","Hammerhead","Acid Lab"],["ig917DhoePY","Sahira","Nuvertal"],["D91CASKUGnI","Backspin","Neonlight"],["WHgFqt0saXU","Souvenirs from Earth","Tryst Temps"],["zkcbKQ-KdC8","Zeta Ceti","Fortune & Chance"],["bzn8Glhl2mQ","Numberwang","Mob Tactics"],["zza7sDD-oss","Hawkeye VIP","Burr Oak"],["q-TgYy0Jpl4","Blackout (Futurebound Remix)","Futurebound, Todd Terry"],["BWA-_0km_-s","Clay Chamber","Gert"],["fFb7EKxmbow","Paracosm","Mizo"],["Ba83Zy3z_rI","Excalibur","Aksel"],["PRFLrGz3GUw","Nobody Move","TESSERACTS"],["BPIV6ZhudXU","From The Ashes","Liv Sin, Neuroklast, Zardonic"],["8XymHq4SVgI","Get Down.","Nkz"],["mz5fEjvSqhk","Rose Sands","dRamatic"],["j1iZdHBfIeY","Vortex Ring","Reviver"],["SdyPeAA1KdU","The Second","SubMarine"]].map(t=>[...t,3]);
+const OLD=[["The Power of Echoes","Marc Renton",2],["Trickery","Steppa Browne",2],["Saturday Vibes","T.R.A.C., Winslow",2],["Greatest Thing Ever (N.A.I.A.)","T.R.A.C., Winslow",2],["Let It Be","Steppa Browne",2],["Bushido","Ink, J.Robinson (WhoDemSound)",2],["Greed","Gancher & Ruin",2],["Levels Apart","D.Side",2],["Fuel Pressure","Phenom & Discharge",2],["Crusader","Apparition",2],["Vigilante","Phenom & Discharge",2],["Flow State","Phenom & Discharge",2],["Old Town","Bloodphase, Nfunk",2],["EVBD","Gancher & Ruin",2],["Naughty (Sindicate Remix)","HighThere",2],["Nouveau Tempo","Dacamera",2],["Existential Thinking","Peter Lix",2],["The Mermaids","July Vitraniuk, Phenom",1],["Decoupling","Bluefootjai",1],["Devil You Know","Nuklear, Qo",1],["Fade To Black","Cherry, CLIQUES.",1],["Sliddim","Lean Low",1],["In Trap","Max Postal",1],["Fractures","GYZA",1],["Theory Of Everything","Steppa Browne",1]].map(t=>[null,...t]);
+const SP={"chCs36OYENQ": "0zUOsjdtdiTIAo8QDBnOCk", "7exFnArtXHM": "1S2gjE68tjjLB19lz5BcSB", "SCGMNHl_4tc": "40k40TUI92FXOY3EQvaa5A", "BoH6aj_TM4w": "06aY2vr5m7szgqrLosDNa5", "ig917DhoePY": "1438GwR2f7Fh5MUFtowWbJ", "D91CASKUGnI": "28h9qsv2abKW7ziu1y3fxI", "WHgFqt0saXU": "7cNNhZBL6DWPJcnWNFLNxW", "zkcbKQ-KdC8": "40Qj1c3OvVcBCbCgGvcqEA", "bzn8Glhl2mQ": "20RCsIjjTdJKIepW5RtcWn", "zza7sDD-oss": "4XwPukRrTfVgwRmZnYIARL", "q-TgYy0Jpl4": "10mZnXXcutkUhAOSrqjjFO", "BWA-_0km_-s": "5Rz0sLMjCByUHmN8dQeAlA", "fFb7EKxmbow": "3OrYSoL96PLl4aYBppHmTG", "Ba83Zy3z_rI": "2DBiP6FJmoKAcELxBei2vp", "PRFLrGz3GUw": "3w3ut569nGT3RX2LvgXEi5", "BPIV6ZhudXU": "1VdVJF4nlODgYI9fqqa0M5", "8XymHq4SVgI": "05JBqtaA2Tdb0NFLlJPmzV", "mz5fEjvSqhk": "1vFtrKMVxcv7FW0DKkcinX", "j1iZdHBfIeY": "3aOOnSbLjFv8ykY8iudWuk", "SdyPeAA1KdU": "5l9UAQDrZ8b8y1XzwX616Y"};
+const $=id=>document.getElementById(id),PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>';
+let open=false,cur=null,L='ru';const TX={ru:{e:'Выпуск 0',n:'Такого трека в выпусках нет. Попробуй имя артиста.',a:'Показать все 20',p:'Название или артист'},en:{e:'Episode 0',n:'No such track in the episodes. Try the artist name.',a:'Show all 20',p:'Title or artist'}};
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
+function row(t){
+  const r=el(t[0]?'button':'div','tr'+(t[0]&&cur===t[0]?' on':''));
+  const p=el('span',t[0]?'pl':'');if(t[0])p.innerHTML=PLAY;
+  const m=el('span');m.append(el('b','',t[1]),el('small','',t[2]));
+  r.append(p,m,el('em','',t[3]===3?'':TX[L].e+t[3]));
+  if(t[0])r.onclick=()=>play(t);
+  return r}
+function draw(){
+  const q=$('q').value.trim().toLowerCase(),box=$('list');box.textContent='';
+  if(q){const hit=[...E3,...OLD].filter(t=>(t[1]+' '+t[2]).toLowerCase().includes(q));
+    if(!hit.length)box.append(el('p','none',TX[L].n));
+    hit.forEach(t=>box.append(row(t)));return}
+  (open?E3:E3.slice(0,6)).forEach(t=>box.append(row(t)));
+  if(!open){const b=el('button','btn all',TX[L].a);b.onclick=()=>{open=true;draw()};box.append(b)}}
+function play(t){cur=t[0];
+  const f=document.createElement('iframe');f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';f.title=t[1];
+  f.src='https://www.youtube.com/embed/'+t[0]+'?autoplay=1&playsinline=1&start=40';
+  $('vid').replaceChildren(f);$('pt').textContent=t[1];$('pa').textContent=t[2];
+  $('ps').href='https://open.spotify.com/track/'+SP[t[0]];
+  $('py').href='https://music.youtube.com/watch?v='+t[0];
+  $('player').classList.add('open');draw();toRow()}
+function toRow(){const r=document.querySelector('.tr.on'),s=document.querySelector('.scr'),f=document.querySelector('.find');if(!r)return;const a=r.getBoundingClientRect(),b=s.getBoundingClientRect(),top=b.top+f.offsetHeight;if(a.bottom>b.bottom||a.top<top)s.scrollTop+=a.top-top-8}
+$('px').onclick=()=>{cur=null;$('vid').replaceChildren();$('player').classList.remove('open');draw()};
+$('lng').onclick=()=>{L=L==='ru'?'en':'ru';document.querySelectorAll('[data-ru]').forEach(n=>n.textContent=n.dataset[L]);$('q').placeholder=TX[L].p;$('lng').textContent=L==='ru'?'EN':'RU';draw()};
+$('cv').onclick=()=>{$('px').click();const f=document.createElement('iframe');f.allow='autoplay; encrypted-media; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title='YouTube';f.src='https://www.youtube.com/embed/Q4L8aXnnhno?autoplay=1&playsinline=1';const d=document.createElement('div');d.className='cover';d.append(f);$('cv').replaceWith(d)};
+$('q').oninput=draw;
+$('q').onfocus=()=>{if(document.body.className==='phone'){const s=document.querySelector('.scr');s.scrollTop+=document.querySelector('.find').getBoundingClientRect().top-s.getBoundingClientRect().top}};
+document.querySelectorAll('a[href="#"]').forEach(a=>a.onclick=e=>e.preventDefault());
+document.querySelectorAll('.tool button').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.v;document.querySelectorAll('.tool button').forEach(x=>x.classList.toggle('on',x===b))});
+draw();
+</script>
+</body>
+</html>

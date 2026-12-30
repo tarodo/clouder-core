@@ -16,6 +16,7 @@ const TAB_VALUES = [
   '/admin/spotify-not-found',
   '/admin/auto-enrich',
   '/admin/analytics',
+  '/admin/public-page',
 ] as const;
 
 export function AdminLayout() {
@@ -32,6 +33,7 @@ export function AdminLayout() {
     { value: '/admin/artists/enrich/runs', label: t('admin_enrichment.tabs.artist_runs') },
     { value: '/admin/auto-enrich', label: t('admin_auto_enrich.title') },
     { value: '/admin/analytics', label: t('admin.tabs.analytics') },
+    { value: '/admin/public-page', label: t('public_page.title') },
   ];
 
   const active =
@@ -46,7 +48,7 @@ export function AdminLayout() {
   return (
     <Container size="xl" py="md">
       <Stack gap="md">
-        {/* Eight tabs: one row that scrolls sideways on a phone, never wrapped rows. The root
+        {/* Nine tabs: one row that scrolls sideways on a phone, never wrapped rows. The root
             scrolls, so the list stays as wide as its tabs and its baseline runs under all of them. */}
         <Tabs
           value={active}

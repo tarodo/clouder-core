@@ -6,10 +6,13 @@ import { useDebouncedValue } from '@mantine/hooks';
 import { IconBrandSpotify, IconPlus, IconSearch } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../../api/error';
+import { useIsAdmin } from '../../../auth/useIsAdmin';
+import { usePublicPage } from '../../publicPage/hooks/usePublicPage';
 import { usePlaylists } from '../hooks/usePlaylists';
 import { useCreatePlaylist } from '../hooks/useCreatePlaylist';
 import { usePatchPlaylist } from '../hooks/usePatchPlaylist';
 import { useDeletePlaylist } from '../hooks/useDeletePlaylist';
+import { DeletePlaylistBody } from '../components/DeletePlaylistBody';
 import { PlaylistsTable } from '../components/PlaylistsTable';
 import { PlaylistFormDialog } from '../components/PlaylistFormDialog';
 import { ImportSpotifyPlaylistModal } from '../components/ImportSpotifyPlaylistModal';
@@ -29,6 +32,7 @@ export function PlaylistsListPage() {
   });
   const create = useCreatePlaylist();
   const deleteMut = useDeletePlaylist();
+  const publicPage = usePublicPage(useIsAdmin()).data;
 
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -95,7 +99,12 @@ export function PlaylistsListPage() {
   function openDelete(p: Playlist) {
     modals.openConfirmModal({
       title: t('playlists.detail.delete_cta'),
-      children: p.name,
+      children: (
+        <DeletePlaylistBody
+          name={p.name}
+          episode={publicPage?.episodes.find((e) => e.playlist_id === p.id)}
+        />
+      ),
       labels: { confirm: t('playlists.detail.delete_cta'), cancel: t('playlists.form.cancel') },
       confirmProps: { color: 'red' },
       onConfirm: async () => {

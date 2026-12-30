@@ -27,6 +27,7 @@ from collector.curation.schemas import (
     MoveTracksIn,
     TransferTracksIn,
 )
+from collector.public_page.model import EpisodeIn, PageSettingsIn
 from collector.schemas import (
     AdminIngestRequestIn,
     AnalysisClaimRequest,
@@ -1444,6 +1445,77 @@ ANALYSIS_REQUEUE_RESPONSE = {
     "type": "object",
     "required": ["requeued"],
     "properties": {"requeued": {"type": "integer"}},
+}
+
+PUBLIC_PAGE_ISSUES = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {"code": {"type": "string"}, "message": {"type": "string"}},
+    },
+}
+_ISSUES_REF = {"$ref": "#/components/schemas/PublicPageIssues"}
+_NULL_STRING = {"type": ["string", "null"]}
+
+PUBLIC_PAGE_EPISODE = {
+    "type": "object",
+    "required": [
+        "playlist_id",
+        "playlist_name",
+        "number",
+        "date",
+        "title_ru",
+        "title_en",
+        "picked_from",
+        "youtube_url",
+        "track_count",
+    ],
+    "properties": {
+        "playlist_id": {"type": "string"},
+        "playlist_name": {"type": "string"},
+        "number": {"type": "integer"},
+        "date": {"type": "string", "format": "date"},
+        "title_ru": {"type": "string"},
+        "title_en": {"type": "string"},
+        "picked_from": {"type": ["integer", "null"]},
+        "youtube_url": _NULL_STRING,
+        "track_count": {"type": "integer"},
+    },
+}
+
+PUBLIC_PAGE_STATE = {
+    "type": "object",
+    "required": [
+        "settings",
+        "episodes",
+        "next_number",
+        "url",
+        "last_published_at",
+        "changed",
+        "problems",
+        "warnings",
+    ],
+    "properties": {
+        "settings": {
+            "anyOf": [{"$ref": "#/components/schemas/PublicPageSettingsIn"}, {"type": "null"}],
+            "description": "Null until saved for the first time.",
+        },
+        "episodes": {
+            "type": "array",
+            "items": {"$ref": "#/components/schemas/PublicPageEpisode"},
+            "description": "Newest first.",
+        },
+        "next_number": {"type": "integer"},
+        "url": {**_NULL_STRING, "description": "Null when the site isn't set up."},
+        "last_published_at": _NULL_STRING,
+        "changed": {
+            "type": "boolean",
+            "description": "The site differs from what publishing now would give.",
+        },
+        "problems": _ISSUES_REF,
+        "warnings": _ISSUES_REF,
+    },
 }
 
 AUTO_INGEST_STATE = {
@@ -3434,6 +3506,142 @@ ROUTES: list[dict[str, Any]] = [
         "responses": {
             "200": _make_response(200, "The track's waveform.", TRACK_WAVEFORM_RESPONSE),
             **COMMON_AUTH_ERRORS,
+        },
+    },
+    # ── public page (ADR-0033) ────────────────────────────────────
+    {
+        "method": "get",
+        "path": "/admin/public-page",
+        "auth": ADMIN,
+        "summary": "Admin: public page settings, episodes, and what stops publishing.",
+        "responses": {
+            "200": _make_response(
+                200, "Page state.", {"$ref": "#/components/schemas/PublicPageState"}
+            ),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned (another admin's page)."),
+        },
+    },
+    {
+        "method": "put",
+        "path": "/admin/public-page",
+        "auth": ADMIN,
+        "summary": "Admin: save public page settings (the site changes only on publish).",
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/PublicPageSettingsIn"}
+                }
+            },
+        },
+        "responses": {
+            "200": _make_response(
+                200, "Saved state.", {"$ref": "#/components/schemas/PublicPageState"}
+            ),
+            "404": _error(404, "playlist_not_found (a theme's playlist)."),
+            "422": _error(422, "validation_error, or invalid_state (a theme isn't a master)."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "post",
+        "path": "/admin/public-page/preview",
+        "auth": ADMIN,
+        "summary": "Admin: build the page at a private address that lives for a day.",
+        "responses": {
+            "200": _make_response(
+                200,
+                "Built; `problems` would stop publishing.",
+                {
+                    "type": "object",
+                    "required": ["url", "problems", "warnings"],
+                    "properties": {
+                        "url": {"type": "string"},
+                        "problems": _ISSUES_REF,
+                        "warnings": _ISSUES_REF,
+                    },
+                },
+            ),
+            "502": _error(502, "public_page_build_failed."),
+            "503": _error(503, "public_page_not_configured."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "post",
+        "path": "/admin/public-page/publish",
+        "auth": ADMIN,
+        "summary": "Admin: check, build and put the page online.",
+        "responses": {
+            "200": _make_response(
+                200,
+                "Published.",
+                {
+                    "type": "object",
+                    "required": ["url", "warnings", "last_published_at"],
+                    "properties": {
+                        "url": {"type": "string"},
+                        "warnings": _ISSUES_REF,
+                        "last_published_at": {"type": "string"},
+                    },
+                },
+            ),
+            "422": _error(422, "public_page_not_ready; `problems` lists everything to fix."),
+            "502": _error(502, "public_page_build_failed; the live page is intact."),
+            "503": _error(503, "public_page_not_configured."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "put",
+        "path": "/playlists/{id}/episode",
+        "auth": ADMIN,
+        "summary": "Admin: mark a playlist as an episode of the public page, or edit it.",
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/EpisodeIn"}}},
+        },
+        "responses": {
+            "200": _make_response(
+                200, "The episode.", {"$ref": "#/components/schemas/PublicPageEpisode"}
+            ),
+            "404": _error(404, "playlist_not_found."),
+            "409": _error(409, "episode_number_taken."),
+            "422": _error(422, "validation_error, or invalid_state (a master playlist)."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "delete",
+        "path": "/playlists/{id}/episode",
+        "auth": ADMIN,
+        "summary": "Admin: unmark an episode; the page drops it at the next publish.",
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "format": "uuid"},
+            },
+        ],
+        "responses": {
+            "204": {"description": "Unmarked."},
+            "404": _error(404, "episode_not_found."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
         },
     },
     {
@@ -6009,7 +6217,9 @@ def _collect_pydantic_schemas() -> dict[str, Any]:
         ("AutoIngestSettingsIn", AutoIngestSettingsIn),
         ("CollectRequestIn", CollectRequestIn),
         ("CreateTriageBlockIn", CreateTriageBlockIn),
+        ("EpisodeIn", EpisodeIn),
         ("MoveTracksIn", MoveTracksIn),
+        ("PublicPageSettingsIn", PageSettingsIn),
         ("TransferTracksIn", TransferTracksIn),
     ):
         js = model.model_json_schema(ref_template="#/components/schemas/{model}")
@@ -6119,6 +6329,9 @@ def build_openapi() -> dict[str, Any]:
                 "MeResponse": ME_RESPONSE,
                 "RunResponse": RUN_RESPONSE,
                 "AutoIngestState": AUTO_INGEST_STATE,
+                "PublicPageState": PUBLIC_PAGE_STATE,
+                "PublicPageEpisode": PUBLIC_PAGE_EPISODE,
+                "PublicPageIssues": PUBLIC_PAGE_ISSUES,
                 "SpotifySearchStatus": SPOTIFY_SEARCH_STATUS,
                 "YoutubeSearchStatus": YOUTUBE_SEARCH_STATUS,
                 "YoutubeReview": YOUTUBE_REVIEW,

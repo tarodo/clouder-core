@@ -59,6 +59,8 @@ _USER_ROWS = [
     "INSERT INTO ml_models (user_id, style_id) VALUES (:uid, 'st')",
     "INSERT INTO track_predictions (user_id, style_id, track_id, model_version, scored_at)"
     " VALUES (:uid, 'st', 'tr', 1, now())",
+    "INSERT INTO playlist_episodes (playlist_id, user_id, number, episode_date, title_ru, title_en,"
+    " created_at, updated_at) VALUES (:p || 'pl', :uid, 1, '2026-12-26', 'R', 'E', now(), now())",
 ]
 _AUDIT_ROWS = {  # rows that outlive the user, with the audit column set to NULL
     "clouder_label_enrichment_runs": ("created_by_user_id", "lrun"),
@@ -84,6 +86,7 @@ _OWNED = {  # table -> rows deleted per user
     "clouder_user_style_prefs": 1,
     "ml_models": 1,
     "track_predictions": 1,
+    "playlist_episodes": 1,
 }
 
 
@@ -92,7 +95,9 @@ def _seed_user(pg, uid: str, prefix: str) -> None:
         pg.execute(sql, {"uid": uid, "p": prefix})
 
 
-def _seed_singleton_audit(pg, uid: str) -> None:
+def _seed_singletons(pg, uid: str) -> None:
+    """Tables with one row in the whole database: only alice can be in them."""
+    pg.execute("INSERT INTO public_pages (user_id, updated_at) VALUES (:uid, now())", {"uid": uid})
     pg.execute(
         "INSERT INTO auto_ingest_settings (id, updated_by_user_id) VALUES (1, :uid)"
         " ON CONFLICT (id) DO UPDATE SET updated_by_user_id = EXCLUDED.updated_by_user_id",
@@ -133,7 +138,7 @@ def test_delete_user_leaves_nothing(pg) -> None:
         pg.execute(sql)
     _seed_user(pg, alice, "a-")
     _seed_user(pg, bob, "b-")
-    _seed_singleton_audit(pg, alice)
+    _seed_singletons(pg, alice)
     try:
         # The seed covers every column that holds a user id: a new one fails here first.
         every_column = {f"{t}.{c}" for t, c in _user_columns(pg)}
@@ -147,7 +152,10 @@ def test_delete_user_leaves_nothing(pg) -> None:
 
         assert result == dry
         assert _holding(pg, alice) == []
-        assert {k: v for k, v in result.items() if "." not in k} == _OWNED
+        assert {k: v for k, v in result.items() if "." not in k} == {
+            **_OWNED,
+            "public_pages": 1,
+        }
         assert {k for k in result if "." in k} == {
             f"{t}.{c}" for t, (c, _) in _AUDIT_ROWS.items()
         } | {"auto_ingest_settings.updated_by_user_id"}
