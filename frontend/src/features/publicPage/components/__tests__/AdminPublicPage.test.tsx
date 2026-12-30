@@ -47,6 +47,8 @@ describe('AdminPublicPage', () => {
     render(<AdminPublicPage />, { wrapper: Shell });
     expect(await screen.findByLabelText('Tagline, Russian')).toHaveValue('Лучший DnB недели');
     expect(screen.getByText('Not published yet')).toBeInTheDocument();
+    // The suggestions aren't saved: publishing now would put an empty page online.
+    expect(screen.getByRole('button', { name: 'Update page' })).toBeDisabled();
     await userEvent.type(
       screen.getByLabelText('Instagram'),
       'https://www.instagram.com/clouder',

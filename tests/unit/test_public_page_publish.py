@@ -16,7 +16,7 @@ from collector.curation import (
     PublicPageNotReadyError,
 )
 from collector.public_page.model import Episode, PageData, Text, Theme, Track, page_digest
-from collector.public_page.publish import Publisher, check
+from collector.public_page.publish import WORKERS, Publisher, check, create_default_publisher
 from collector.public_page.render import ASSETS_DIGEST
 from collector.settings import PublicPageSettings
 
@@ -162,6 +162,12 @@ def test_every_problem_is_listed_at_once() -> None:
     assert _codes(check(_data(), _page("m1")).problems) == ["no_episode"]
 
 
+@pytest.mark.parametrize("page", [None, SimpleNamespace(settings={})])
+def test_unsaved_settings_stop_publishing(page) -> None:
+    report = check(_data(_episode(3), themes=()), page)
+    assert _codes(report.problems) == ["no_settings"]
+
+
 def test_one_service_is_enough() -> None:
     data = _data(
         _episode(3, spotify_playlist_id=None), themes=(replace(_THEME, ytmusic_playlist_id=None),)
@@ -247,6 +253,30 @@ def test_trouble_after_the_switch_is_a_warning() -> None:
     repo = FakeRepo(_data(_episode(3)))
     _, report = _publisher(repo.data, repo=repo, cloudfront=cloudfront).publish("u", NOW)
     assert _codes(report.warnings) == ["cleanup_failed"] and repo.published
+
+
+def test_a_database_error_after_the_switch_is_a_warning_too() -> None:
+    repo, s3 = FakeRepo(_data(_episode(3))), FakeS3()
+    repo.mark_published = lambda *_: 1 / 0
+    _, report = _publisher(repo.data, repo=repo, s3=s3).publish("u", NOW)
+    assert "put index.html" in s3.log and _codes(report.warnings) == ["cleanup_failed"]
+
+
+def test_a_silent_youtube_is_asked_once_per_worker_not_for_every_cover() -> None:
+    """Otherwise the waits add up past the 30 s the request has, and no reason is shown."""
+    http = FakeHttp({"i.ytimg.com": requests.Timeout("slow")})
+    publisher = _publisher(_data(*(_episode(n) for n in range(60, 0, -1))), http=http)
+    with pytest.raises(PublicPageBuildError, match="cover"):
+        publisher.publish("u", NOW)
+    assert len([u for u in http.urls if "i.ytimg.com" in u]) <= WORKERS
+
+
+def test_the_aws_clients_give_up_before_the_request_does() -> None:
+    publisher = create_default_publisher(FakeRepo(_data()))
+    for client in (publisher._s3, publisher._cloudfront):
+        config = client.meta.config
+        attempts = config.retries["total_max_attempts"]
+        assert attempts * (config.connect_timeout + config.read_timeout) <= 12
 
 
 def test_cover_falls_back_to_a_smaller_one() -> None:

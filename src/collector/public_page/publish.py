@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
+from threading import Event
 from typing import Any
 
 from collector.curation import (
@@ -27,7 +28,8 @@ from .render import ASSETS_DIGEST, Cover, Site, SiteFile, build_site
 from .repository import PageRow, PublicPageRepository
 
 WORKERS = 16
-_TIMEOUT_SECONDS = 5
+# The whole run has 30 s, API Gateway's limit; past it the owner gets no reason at all.
+_TIMEOUT_SECONDS = 4
 _COVER_SIZES = ("maxresdefault", "sddefault", "hqdefault")
 _THUMB_SIZES = ("mqdefault", "hqdefault")
 
@@ -60,6 +62,8 @@ def check(data: PageData, page: PageRow | None) -> Report:
     def warning(code: str, message: str) -> None:
         report.warnings.append(Issue(code, message))
 
+    if not (page and page.settings):
+        problem("no_settings", "Save the page's settings first: Admin, Public page.")
     shown = {t.playlist_id for t in data.themes}
     for theme in (page.settings if page else {}).get("themes", []):
         if theme and theme["playlist_id"] not in shown:
@@ -134,8 +138,8 @@ class Publisher:
             if episode.youtube_video_id not in covers:
                 raise PublicPageBuildError(self._no_cover(episode))
         self._upload(build_site(data, covers, self._settings.url), "public, max-age=60")
-        self._repo.mark_published(user_id, page_digest(data, ASSETS_DIGEST), now)
         try:
+            self._repo.mark_published(user_id, page_digest(data, ASSETS_DIGEST), now)
             self._delete_removed({e.number for e in data.episodes})
             self._cloudfront.create_invalidation(
                 DistributionId=self._settings.distribution_id,
@@ -200,23 +204,27 @@ class Publisher:
     def _covers(self, episodes: Iterable[Episode]) -> dict[str, Cover]:
         """Covers by video id, fetched every time: the owner may replace one on YouTube."""
         videos = [e.youtube_video_id for e in episodes if e.youtube_video_id]
+        silent = Event()  # one unanswered request is enough: don't wait again for each cover
         with ThreadPoolExecutor(WORKERS) as pool:
-            full = pool.map(lambda v: self._image(v, _COVER_SIZES), videos)
-            thumbs = pool.map(lambda v: self._image(v, _THUMB_SIZES), videos)
+            full = pool.map(lambda v: self._image(v, _COVER_SIZES, silent), videos)
+            thumbs = pool.map(lambda v: self._image(v, _THUMB_SIZES, silent), videos)
             return {
                 video: Cover(image, thumb)
                 for video, image, thumb in zip(videos, full, thumbs, strict=True)
                 if image and thumb
             }
 
-    def _image(self, video: str, sizes: tuple[str, ...]) -> bytes | None:
+    def _image(self, video: str, sizes: tuple[str, ...], silent: Event) -> bytes | None:
         for size in sizes:
+            if silent.is_set():
+                return None
             try:
                 response = self._http.get(
                     f"https://i.ytimg.com/vi/{video}/{size}.jpg", timeout=_TIMEOUT_SECONDS
                 )
             except Exception:
-                continue
+                silent.set()
+                return None
             if response.status_code == 200 and response.content.startswith(b"\xff\xd8\xff"):
                 return bytes(response.content)
         return None
@@ -264,10 +272,17 @@ def create_default_publisher(repo: PublicPageRepository) -> Publisher:
 
     from collector.settings import get_public_page_settings
 
+    # boto3 waits a minute by default, longer than the request lives.
+    config = Config(
+        max_pool_connections=WORKERS,
+        connect_timeout=2,
+        read_timeout=4,
+        retries={"total_max_attempts": 2, "mode": "standard"},
+    )
     return Publisher(
         repo=repo,
-        s3=boto3.client("s3", config=Config(max_pool_connections=WORKERS)),
-        cloudfront=boto3.client("cloudfront"),
+        s3=boto3.client("s3", config=config),
+        cloudfront=boto3.client("cloudfront", config=config),
         http=requests,
         settings=get_public_page_settings(),
     )

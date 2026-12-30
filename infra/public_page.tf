@@ -7,6 +7,10 @@ locals {
   public_page_hosts = var.public_page_domain == "" ? [] : [
     var.public_page_domain, "www.${var.public_page_domain}",
   ]
+  public_page_validation = {
+    for o in flatten(aws_acm_certificate.public_page[*].domain_validation_options) :
+    o.domain_name => o
+  }
   public_page_url = "https://${coalesce(var.public_page_domain, aws_cloudfront_distribution.public_page.domain_name)}"
 }
 
@@ -185,15 +189,13 @@ resource "aws_acm_certificate" "public_page" {
 }
 
 resource "aws_route53_record" "public_page_validation" {
-  for_each = {
-    for o in flatten(aws_acm_certificate.public_page[*].domain_validation_options) :
-    o.domain_name => o
-  }
+  # Not the certificate's own list: its keys are unknown until it exists, and the plan fails.
+  for_each = toset(local.public_page_hosts)
 
   zone_id         = data.aws_route53_zone.public_page[0].zone_id
-  name            = each.value.resource_record_name
-  type            = each.value.resource_record_type
-  records         = [each.value.resource_record_value]
+  name            = local.public_page_validation[each.key].resource_record_name
+  type            = local.public_page_validation[each.key].resource_record_type
+  records         = [local.public_page_validation[each.key].resource_record_value]
   ttl             = 300
   allow_overwrite = true
 }

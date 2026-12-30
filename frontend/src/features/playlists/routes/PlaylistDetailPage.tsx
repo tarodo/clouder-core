@@ -8,7 +8,6 @@ import {
   Group,
   Menu,
   Stack,
-  Text,
   TextInput,
   Tooltip,
   useMantineTheme,
@@ -39,9 +38,9 @@ import { PageCrumbs } from '../../../components/PageCrumbs';
 import { useIsAdmin } from '../../../auth/useIsAdmin';
 import { EpisodeButton } from '../../publicPage/components/EpisodeButton';
 import { usePublicPage } from '../../publicPage/hooks/usePublicPage';
-import { twoDigits } from '../../publicPage/lib/defaults';
 import { usePlayback } from '../../playback/usePlayback';
 import type { PlaybackTrack } from '../../playback/lib/types';
+import { DeletePlaylistBody } from '../components/DeletePlaylistBody';
 import { usePlaylistDetail } from '../hooks/usePlaylistDetail';
 import { usePlaylistTracks } from '../hooks/usePlaylistTracks';
 import { usePatchPlaylist } from '../hooks/usePatchPlaylist';
@@ -175,16 +174,7 @@ function PlaylistDetailPageInner({ id }: { id: string }) {
     const p = detailQ.data;
     modals.openConfirmModal({
       title: t('playlists.detail.delete_cta'),
-      children: (
-        <Stack gap="xs">
-          <Text>{p.name}</Text>
-          {episode ? (
-            <Text size="sm" c="dimmed">
-              {t('public_page.episode.delete_playlist', { number: twoDigits(episode.number) })}
-            </Text>
-          ) : null}
-        </Stack>
-      ),
+      children: <DeletePlaylistBody name={p.name} episode={episode} />,
       labels: { confirm: t('playlists.detail.delete_cta'), cancel: t('playlists.form.cancel') },
       confirmProps: { color: 'red' },
       onConfirm: async () => {

@@ -28,7 +28,8 @@ export function AdminPublicPage() {
   return (
     <Stack gap="lg">
       <PageHeader title={t('public_page.title')} subtitle={t('public_page.subtitle')} />
-      <PublishControls page={page} unsaved={dirty} />
+      {/* On the first visit the form holds suggestions: they count only once saved. */}
+      <PublishControls page={page} unsaved={dirty || page.settings === null} />
 
       <Stack gap="xs">
         <Title order={3}>{t('public_page.episodes.title')}</Title>

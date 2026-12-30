@@ -53,8 +53,8 @@ vi.mock('../../../playback/usePlayback', () => ({
 }));
 
 import { PlaylistDetailPage, toPlaybackTrack } from '../PlaylistDetailPage';
-import { AuthContext, type AuthContextValue } from '../../../../auth/AuthProvider';
-import { episode, pageState } from '../../../publicPage/components/__tests__/fixtures';
+import { AuthContext } from '../../../../auth/AuthProvider';
+import { authValue, episode, pageState } from '../../../publicPage/components/__tests__/fixtures';
 import { testTheme } from '../../../../test/theme';
 
 function Wrapper({ children }: { children: React.ReactNode }) {
@@ -234,24 +234,6 @@ describe('PlaylistDetailPage — paging', () => {
 });
 
 describe('the public page on a playlist', () => {
-  const auth = (isAdmin: boolean): AuthContextValue => ({
-    state: {
-      status: 'authenticated',
-      user: {
-        id: 'u1',
-        spotify_id: 's',
-        display_name: 'N',
-        is_admin: isAdmin,
-        ytmusic_connected: false,
-      },
-      expiresAt: 0,
-      spotifyAccessToken: null,
-    },
-    signIn: () => {},
-    signOut: async () => {},
-    refresh: async () => true,
-  });
-
   function show(isAdmin: boolean, playlist: object = seedPlaylist) {
     let asked = 0;
     server.use(
@@ -262,7 +244,7 @@ describe('the public page on a playlist', () => {
       }),
     );
     render(
-      <AuthContext.Provider value={auth(isAdmin)}>
+      <AuthContext.Provider value={authValue(isAdmin)}>
         <Wrapper>
           <PlaylistDetailPage />
         </Wrapper>

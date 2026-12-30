@@ -68,6 +68,12 @@ def test_without_a_domain_nothing_needs_dns_or_a_certificate() -> None:
     assert '"TLSv1.2_2021"' in distribution
 
 
+def test_the_certificate_records_have_keys_known_before_the_certificate_exists() -> None:
+    """Keys taken from the certificate fail the plan: "Invalid for_each argument"."""
+    records = _block("aws_route53_record", "public_page_validation")
+    assert re.search(r"for_each\s*= toset\(local\.public_page_hosts\)", records)
+
+
 def test_missing_pages_answer_404() -> None:
     distribution = _block("aws_cloudfront_distribution", "public_page")
     assert "for_each = [403, 404]" in distribution  # S3 says 403 when listing isn't allowed

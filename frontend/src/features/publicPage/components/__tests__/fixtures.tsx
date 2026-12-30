@@ -5,11 +5,32 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
+import type { AuthContextValue } from '../../../../auth/AuthProvider';
 import { server } from '../../../../test/setup';
 import { testTheme } from '../../../../test/theme';
 import type { PublicPageEpisode, PublicPageState } from '../../lib/types';
 
 export const VIDEO = 'https://www.youtube.com/watch?v=Q4L8aXnnhno';
+
+export function authValue(isAdmin: boolean): AuthContextValue {
+  return {
+    state: {
+      status: 'authenticated',
+      user: {
+        id: 'u1',
+        spotify_id: 's',
+        display_name: 'N',
+        is_admin: isAdmin,
+        ytmusic_connected: false,
+      },
+      expiresAt: 0,
+      spotifyAccessToken: null,
+    },
+    signIn: () => {},
+    signOut: async () => {},
+    refresh: async () => true,
+  };
+}
 
 export function episode(over: Partial<PublicPageEpisode> = {}): PublicPageEpisode {
   return {
