@@ -8,7 +8,7 @@ import re
 from dataclasses import replace
 from datetime import date
 
-from collector.public_page.model import Episode, PageData, Text, Theme, Track
+from collector.public_page.model import Episode, Line, Notes, PageData, Text, Theme, Track
 from collector.public_page.render import Cover, Site, build_site
 
 URL = "https://example.com"
@@ -153,7 +153,7 @@ def test_tracks_are_numbered_as_in_the_playlist() -> None:
     numbers = re.findall(r'<span class="no">(\d+)</span>.*?<b>(.*?)</b>', site.index.body.decode())
     assert numbers == [("1", "A"), ("2", "B")]
     _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
-    assert [row[5:] for row in json.loads(tracks)] == [[3, 1], [3, 2], [2, 1]]
+    assert [row[5:] for row in json.loads(tracks)["tracks"]] == [[3, 1], [3, 2], [2, 1]]
 
 
 def test_short_tracks_start_at_the_beginning() -> None:
@@ -173,7 +173,7 @@ def test_catalogue_text_cannot_break_out() -> None:
     assert b"&lt;/script&gt;&lt;img src=x" in site.index.body
     _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
     assert b"<" not in tracks
-    assert json.loads(tracks)[0][:2] == [evil, evil]
+    assert json.loads(tracks)["tracks"][0][:2] == [evil, evil]
 
 
 def test_nothing_loads_from_another_site() -> None:
@@ -249,10 +249,62 @@ def test_preview_survives_a_half_filled_page() -> None:
 def test_search_data_covers_every_episode() -> None:
     site = _site(_data(_episode(3, _track("A")), _episode(2, _track("B", length_ms=60_000))))
     _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
-    assert json.loads(tracks) == [
-        ["A", "Lowbreaker", "sp1", "chCs36OYENQ", 40, 3, 1],
-        ["B", "Lowbreaker", "sp1", "chCs36OYENQ", 0, 2, 1],
+    assert json.loads(tracks) == {
+        "tracks": [
+            ["A", "Lowbreaker", "sp1", "chCs36OYENQ", 40, 3, 1],
+            ["B", "Lowbreaker", "sp1", "chCs36OYENQ", 0, 2, 1],
+        ],
+        "notes": {},
+    }
+
+
+_NOTES = Notes(
+    lines=(Line("Acid Lab", Text("Тёмные роллеры.", "Dark rollers.")),),
+    similar=(_track("A.T.M", length_ms=60_000), _track("Silent", video_id=None), _track("Nadir")),
+    compared=37_891,
+)
+
+
+def test_notes_are_a_file_per_episode_aligned_with_its_tracks() -> None:
+    site = _site(
+        _data(_episode(3, _track("A"), _track("B", notes=_NOTES)), _episode(2, _track("C")))
+    )
+    path, body = _asset(site, r"assets/notes-3\.\w+\.json")
+    assert json.loads(body) == [
+        None,
+        {
+            "lines": [["Acid Lab", "Тёмные роллеры.", "Dark rollers."]],
+            "similar": [
+                ["A.T.M", "Lowbreaker", "sp1", "chCs36OYENQ", 0],
+                ["Nadir", "Lowbreaker", "sp1", "chCs36OYENQ", 40],
+            ],
+            "compared": 37_000,
+        },
     ]
+    _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
+    assert json.loads(tracks)["notes"] == {"3": f"/{path}"}
+    assert f'data-notes="/{path}"' in site.index.body.decode()
+    assert f'data-notes="/{path}"' in _page(site, "3/index.html")
+    # Nothing to say about episode 2: no file, no address.
+    assert "data-notes" not in _page(site, "2/index.html")
+    assert not [a.path for a in site.assets if a.path.startswith("assets/notes-2")]
+
+
+def test_notes_with_nothing_playable_or_a_small_catalogue() -> None:
+    silent = replace(_NOTES, lines=(), similar=(_track(video_id=None),))
+    page = _site(_data(_episode(3, _track(notes=silent))))
+    assert not [a.path for a in page.assets if "notes" in a.path]
+    few = replace(_NOTES, compared=999)
+    _, body = _asset(_site(_data(_episode(3, _track(notes=few)))), r"assets/notes-3\..*")
+    assert json.loads(body)[0]["compared"] == 0  # not worth a sentence
+
+
+def test_notes_cannot_break_out() -> None:
+    evil = "</script><img src=x>"
+    notes = Notes((Line(evil, Text(evil, evil)),), (_track(evil, artists=evil),), 5_000)
+    site = _site(_data(_episode(3, _track(notes=notes))))
+    _, body = _asset(site, r"assets/notes-3\..*")
+    assert b"<" not in body and json.loads(body)[0]["lines"] == [[evil, evil, evil]]
 
 
 def test_not_found_page_leads_home() -> None:

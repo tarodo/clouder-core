@@ -159,6 +159,26 @@ def _theme(slot: int, theme: Theme) -> str:
     )
 
 
+def _json(value: object) -> bytes:
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    return text.replace("<", "\\u003c").encode()
+
+
+def _notes(track: Track) -> dict[str, object] | None:
+    """What page.js shows in "About the track"; None when there is nothing."""
+    notes = track.notes
+    if notes is None:
+        return None
+    similar = [t for t in notes.similar if t.video_id]
+    if not notes.lines and not similar:
+        return None
+    return {
+        "lines": [[line.name, line.text.ru, line.text.en] for line in notes.lines],
+        "similar": [[t.title, t.artists, t.spotify_id, t.video_id, _start(t)] for t in similar],
+        "compared": notes.compared // 1000 * 1000,
+    }
+
+
 def _track_row(number: int, track: Track) -> str:
     """The same markup as `row` in page.js. The links are for tracks that can't play
     here and for browsers without JavaScript; otherwise the player shows them."""
@@ -209,6 +229,7 @@ class _Builder:
             )
             for name in ("page", "lang")
         )
+        self._notes = self._notes_files()
         self._tracks = self._asset("tracks", "json", self._search_data(), "application/json")
         self._icons = (_ASSETS / "icons.svg").read_text(encoding="utf-8")
         self._covers = {
@@ -239,14 +260,23 @@ class _Builder:
             css += f".t{slot}{{--c:{theme.color}}}\n"
         return css.encode()
 
+    def _notes_files(self) -> dict[int, str]:
+        """Addresses of the episodes' notes, loaded when one of their tracks is played."""
+        files = {}
+        for episode in self._data.episodes:
+            notes = [_notes(track) for track in episode.tracks]
+            if any(notes):
+                name = f"notes-{episode.number}"
+                files[episode.number] = self._asset(name, "json", _json(notes), "application/json")
+        return files
+
     def _search_data(self) -> bytes:
         rows = [
             [t.title, t.artists, t.spotify_id, t.video_id, _start(t), e.number, i]
             for e in self._data.episodes
             for i, t in enumerate(e.tracks, start=1)
         ]
-        text = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
-        return text.replace("<", "\\u003c").encode()
+        return _json({"tracks": rows, "notes": self._notes})
 
     def _date(self, day: date) -> Text:
         year = day.year != self._year
@@ -299,6 +329,8 @@ class _Builder:
         attrs = f' data-tracks="{self._tracks}"'
         if episode:
             attrs += f' data-episode="{episode.number}"'
+            if episode.number in self._notes:
+                attrs += f' data-notes="{self._notes[episode.number]}"'
         return self._file(
             path, self._document(title, about, address, body, attrs=attrs, episode=episode)
         )
@@ -452,7 +484,15 @@ class _Builder:
     def _player(self) -> str:
         return (
             '<section class="player" id="player" hidden>'
-            f'<h2 class="vh">{_both("Плеер", "Player")}</h2><div class="vid" id="vid"></div>'
+            f'<h2 class="vh">{_both("Плеер", "Player")}</h2>'
+            '<button class="more" id="more" type="button" aria-expanded="false"'
+            f' aria-controls="about" hidden>{_both("О треке", "About the track")}'
+            f"{_icon('up')}</button>"
+            '<div class="about" id="about" hidden><div class="in"><div id="lines"></div>'
+            f'<div id="alike"><h3>{_both("Похожи по звуку на", "Sounds like")}'
+            ' <span id="like"></span></h3>'
+            '<p class="why" id="why"></p><ul id="similar"></ul></div></div></div>'
+            '<div class="vid" id="vid"></div>'
             '<div class="now"><p><b id="pt"></b><small id="pa"></small></p>'
             '<button class="x" id="px" type="button"><span aria-hidden="true">&times;</span>'
             f'<span class="vh">{_both("Закрыть плеер", "Close the player")}</span></button>'
