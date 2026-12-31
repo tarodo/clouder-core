@@ -1,9 +1,14 @@
-"""SQS-driven Lambda that enriches a single label per invocation."""
+"""SQS-driven Lambda that enriches a single label per invocation.
+
+It also prepares the public page's track notes (`page_notes` messages): the queue, the database and
+the language model are the same.
+"""
 
 from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import ValidationError as PydanticValidationError
@@ -19,6 +24,8 @@ from .label_enrichment.prompts import get_prompt, load_builtin_prompts
 from .label_enrichment.repository import LabelEnrichmentRepository
 from .label_enrichment.settings_provider import LabelEnrichmentSecrets
 from .logging_utils import log_event
+from .public_page import notes_job
+from .public_page.notes import NotesStore
 from .settings import get_data_api_settings, get_label_enrichment_worker_settings
 from .social_links import SocialsResolver
 
@@ -50,6 +57,17 @@ def _build_clients() -> tuple[LabelEnrichmentRepository, AutoEnrichRepository]:
         database=settings.aurora_database,
     )
     return LabelEnrichmentRepository(data_api=client), AutoEnrichRepository(data_api=client)
+
+
+def _build_notes_store() -> NotesStore:
+    settings = get_data_api_settings()
+    return NotesStore(
+        create_default_data_api_client(
+            resource_arn=str(settings.aurora_cluster_arn),
+            secret_arn=str(settings.aurora_secret_arn),
+            database=settings.aurora_database,
+        )
+    )
 
 
 def _build_merge_client(api_key: str, timeout_s: float):
@@ -84,6 +102,11 @@ def lambda_handler(event: Mapping[str, Any], context: Any) -> dict[str, Any]:
             continue
         body = record.get("body")
         if not isinstance(body, str):
+            continue
+        notes_user = notes_job.user_of(body)
+        if notes_user is not None:
+            notes_job.run(_build_notes_store(), merge_client, notes_user, datetime.now(UTC))
+            processed += 1
             continue
         try:
             msg = LabelEnrichmentMessage.model_validate_json(body)

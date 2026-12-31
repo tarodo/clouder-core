@@ -94,14 +94,29 @@ html:not(.js) .all{display:none}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .card b{font-weight:500;display:block}
 
-.player{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:12px;align-items:stretch;background:var(--raised);border-top:1px solid var(--edge);padding:10px}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:0 12px;align-items:stretch;background:var(--raised);border-top:1px solid var(--edge);padding:10px}
 .vid{width:200px;height:200px;flex:none;border-radius:8px;overflow:hidden;background:#000}
 .vid iframe{width:100%;height:100%;border:0;display:block}
-.now{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.now{flex:1;min-width:0;height:200px;display:flex;flex-direction:column;gap:8px;position:relative}
 .now p{flex:1;min-height:0;overflow:hidden;padding-right:34px}
 .now b{font-weight:600;font-size:16px;line-height:1.2;display:block}
 .now .x{position:absolute;right:-6px;top:-8px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}
-.playing{padding-bottom:221px}
+.playing{padding-bottom:257px}
+.more{flex:none;width:100%;height:44px;margin-top:-8px;border:0;background:none;font-size:14px;font-weight:500;display:flex;justify-content:center;align-items:center;gap:8px}
+.more svg{width:16px;height:16px;fill:var(--acid);transition:transform .15s}
+.more[aria-expanded=true] svg{transform:rotate(180deg)}
+.about{position:absolute;left:0;right:0;bottom:100%;max-height:calc(100vh - 290px);max-height:calc(100dvh - 270px);overflow-y:auto;overscroll-behavior:contain;background:var(--raised);border-top:1px solid var(--edge);border-radius:14px 14px 0 0;padding:16px var(--side) 8px}
+.about .in{max-width:788px;margin:0 auto}
+.about p{font-size:14px;color:var(--dim);margin-bottom:6px}
+.about p b{color:var(--fg);font-weight:600}
+.about h3{font-size:16px;font-weight:600;line-height:1.3}
+#lines:not(:empty)+#alike{margin-top:14px}
+.about .tr{border:0;min-height:48px;padding:2px 0}
+.about .tr .go{min-height:44px}
+.about .tr .pl{width:34px;height:34px}
+.about .tr .pl svg{width:14px;height:14px}
+.about .tr b{font-size:14px}
+.about .tr small{font-size:13px}
 
 .lost{min-height:70vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:var(--side)}
 .lost .poster{font-size:120px;color:var(--acid)}
@@ -131,5 +146,8 @@ html:not(.js) .all{display:none}
   .old .g{grid-template-columns:1fr 1fr}
   .player{justify-content:center}
   .vid{width:356px}
+  .about .in{display:flex;gap:36px}
+  .about .in>*{flex:1;min-width:0}
+  #lines:not(:empty)+#alike{margin-top:0}
   .now{flex:0 1 420px}
 }

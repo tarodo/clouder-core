@@ -41,6 +41,7 @@ afterEach(async () => {
 /** Opens a page; YouTube is answered by a stub, other sites are refused and recorded. */
 async function open(at = '/', options: BrowserContextOptions = {}, prepare?: (p: Page) => unknown) {
   const context = await browser.newContext({ viewport: PHONE, locale: 'en-US', ...options });
+  context.setDefaultTimeout(5_000); // a missing element fails here, by name
   const page = await context.newPage();
   const outside: string[] = [];
   const problems: string[] = [];
@@ -136,6 +137,14 @@ test('the tapped row stays visible above the player', async () => {
   const find = (await page.locator('.find').boundingBox())!;
   expect(tapped.y).toBeGreaterThanOrEqual(find.y + find.height);
   expect(tapped.y + tapped.height).toBeLessThanOrEqual(player.y);
+
+  // The button of its notes makes the player taller: still visible.
+  await more(page).waitFor();
+  const [after, taller] = [
+    (await row(page, 'The Second').boundingBox())!,
+    (await page.locator('#player').boundingBox())!,
+  ];
+  expect(after.y + after.height).toBeLessThanOrEqual(taller.y);
 });
 
 test('the episode opens on YouTube, not here', async () => {
@@ -200,6 +209,206 @@ test('tracks carry their number, and a number finds them', async () => {
   await second.page.locator('#q').fill('2');
   await second.page.waitForLoadState('networkidle');
   expect(await numbered(second.page, '#found')).toEqual(['2 Bushido', '2 Smack Dawn']);
+});
+
+const more = (page: Page) => page.getByRole('button', { name: 'About the track' });
+const about = (page: Page) => page.locator('#about');
+
+test('about the track: opens above the player and closes three ways', async () => {
+  const { page, problems } = await open();
+  expect(await more(page).isVisible()).toBe(false);
+  await row(page, 'Hammerhead').click();
+  await more(page).waitFor();
+  expect(await about(page).isVisible()).toBe(false); // an extra: nothing opens by itself
+  await more(page).click();
+  expect(await more(page).getAttribute('aria-expanded')).toBe('true');
+  expect(await page.locator('#lines p').allInnerTexts()).toEqual([
+    'Acid Lab · Dark rollers from Germany.',
+    'AGN7 Audio · Michigan-based label championing dystopian drumfunk and jungle.',
+  ]);
+  expect(await page.locator('#alike h3').innerText()).toBe('Sounds like Hammerhead');
+  expect(await page.locator('#why').innerText()).toBe(
+    'CLOUDER compared the sound of 37,000 DnB tracks',
+  );
+  await page.keyboard.press('Escape');
+  expect(await about(page).isVisible()).toBe(false);
+  expect(await page.locator('#player').isVisible()).toBe(true);
+  await more(page).click();
+  await more(page).click();
+  expect(await about(page).isVisible()).toBe(false);
+  await more(page).click();
+  await page.getByRole('button', { name: 'Close the player' }).click();
+  expect(await about(page).isVisible()).toBe(false);
+  await row(page, 'Hammerhead').click();
+  await more(page).waitFor();
+  expect(await about(page).isVisible()).toBe(false); // a new visit starts closed
+  expect(problems).toEqual([]);
+});
+
+test('similar tracks play in turn while the notes stay', async () => {
+  const { page } = await open();
+  await row(page, 'Hammerhead').click();
+  await more(page).click();
+  const similar = page.locator('#similar .tr');
+  expect(await similar.locator('b').allInnerTexts()).toEqual([
+    'A.T.M',
+    'Soteria',
+    'Nadir',
+    'Street Urchin',
+    'Just A Noise',
+  ]);
+  const seen: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    await similar.nth(i).locator('button').click();
+    seen.push(new globalThis.URL((await page.locator('#vid iframe').getAttribute('src'))!).pathname);
+    expect(await similar.nth(i).getAttribute('class')).toContain('on');
+    expect(await page.locator('#alike h3').innerText()).toBe('Sounds like Hammerhead');
+  }
+  expect(seen).toEqual([1, 2, 3, 4, 5].map((n) => `/embed/simvideo00${n}`));
+  expect(await page.locator('#pt').innerText()).toBe('Just A Noise');
+  expect(await page.locator('#ps').getAttribute('href')).toContain('simsp5');
+  expect(await about(page).isVisible()).toBe(true);
+  expect(await more(page).isVisible()).toBe(true);
+  await similar.nth(2).locator('button').click();
+  expect(await page.locator('#ps').isVisible()).toBe(false); // not on Spotify
+});
+
+test('notes follow the track, also one found in another episode', async () => {
+  const { page } = await open('/', { viewport: DESKTOP });
+  await row(page, 'Hammerhead').click();
+  await more(page).click();
+  // The list goes on above the open panel: scroll the next track there.
+  await row(page, 'Vostok').evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 110));
+  await row(page, 'Vostok').locator('button').click(); // has none
+  await page.waitForLoadState('networkidle');
+  expect(await more(page).isVisible()).toBe(false);
+  expect(await about(page).isVisible()).toBe(false);
+
+  await page.locator('#q').fill('winslow');
+  await page.locator('#found em', { hasText: 'Episode 02' }).waitFor();
+  await page.locator('#found .tr', { hasText: 'Episode 02' }).locator('button').click();
+  await more(page).click();
+  expect(await page.locator('#lines p').allInnerTexts()).toEqual([
+    '</b> & "Friends" · Line </script>.',
+  ]);
+  expect(await page.locator('#alike').isVisible()).toBe(false);
+  await page.locator('#found .tr', { hasText: 'Episode 01' }).locator('button').click();
+  await page.waitForLoadState('networkidle');
+  expect(await more(page).isVisible()).toBe(false);
+});
+
+test('the last tapped track wins, however slow the notes are', async () => {
+  const { page } = await open('/', {}, (p) =>
+    p.route('**/notes-3.*.json', async (r) => {
+      await new Promise((done) => setTimeout(done, 400));
+      return r.continue();
+    }),
+  );
+  await row(page, 'Hammerhead').click();
+  await row(page, 'Vostok').click();
+  await page.waitForTimeout(700);
+  expect(await page.locator('#pt').innerText()).toBe('Vostok');
+  expect(await more(page).isVisible()).toBe(false);
+});
+
+/** Holds the notes of *episode* back until the returned function is called. */
+async function holdNotes(page: Page, episode: number) {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(`**/notes-${episode}.*.json`, async (r) => {
+    await held;
+    return r.continue();
+  });
+  return release;
+}
+
+test('notes that come late leave a visitor who scrolled on where they are', async () => {
+  let release = () => {};
+  const { page } = await open('/', {}, async (p) => {
+    release = await holdNotes(p, 3);
+  });
+  await page.getByRole('button', { name: 'Show all 20' }).click();
+  await row(page, 'Hammerhead').click();
+  const at = await page.evaluate(() => {
+    scrollBy(0, 500);
+    return scrollY;
+  });
+  release();
+  await more(page).waitFor();
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+});
+
+test('while notes of another episode load, the previous ones are gone', async () => {
+  let release = () => {};
+  const { page } = await open('/', {}, async (p) => {
+    release = await holdNotes(p, 2);
+  });
+  await row(page, 'Hammerhead').click();
+  await more(page).click();
+  await more(page).click(); // the list is free again
+  await page.locator('#q').fill('winslow');
+  await page.locator('#found em', { hasText: 'Episode 02' }).waitFor();
+  await page.locator('#found .tr', { hasText: 'Episode 02' }).locator('button').click();
+  expect(await more(page).isVisible()).toBe(false);
+  expect(await about(page).isVisible()).toBe(false);
+  release();
+  await more(page).click();
+  expect(await page.locator('#lines p').count()).toBe(1);
+});
+
+test('without the notes file tracks play, and the next tap tries again', async () => {
+  let broken = true;
+  const { page } = await open('/', {}, (p) =>
+    p.route('**/notes-3.*.json', (r) => (broken ? r.abort() : r.continue())),
+  );
+  await row(page, 'Hammerhead').click();
+  await page.waitForLoadState('networkidle');
+  expect(await page.locator('#vid iframe').count()).toBe(1);
+  expect(await more(page).isVisible()).toBe(false);
+  broken = false;
+  await row(page, 'Hammerhead').click();
+  await more(page).waitFor();
+});
+
+test.each([
+  ['small phone', { width: 320, height: 568 }],
+  ['phone', PHONE],
+  ['desktop', DESKTOP],
+])('%s: long notes fit between the top of the screen and the player', async (_name, viewport) => {
+  const { page } = await open('/', { viewport });
+  await page.getByRole('button', { name: 'Show all 20' }).click();
+  await row(page, 'From The Ashes').click();
+  await more(page).click();
+  const panel = (await about(page).boundingBox())!;
+  const player = (await page.locator('#player').boundingBox())!;
+  expect(panel.y).toBeGreaterThanOrEqual(0);
+  expect(Math.round(panel.y + panel.height)).toBeLessThanOrEqual(Math.round(player.y) + 1);
+  expect(Math.round(player.y + player.height)).toBe(viewport.height);
+  const inside = await about(page).evaluate((e) => [e.scrollWidth, e.clientWidth]);
+  expect(inside[0]).toBeLessThanOrEqual(inside[1]!);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    viewport.width,
+  );
+  // The last of them can be reached and played.
+  await page.locator('#similar .tr').last().locator('button').click();
+  expect(await page.locator('#vid iframe').getAttribute('src')).toContain('longvideo03');
+});
+
+test('the language switch works inside the notes', async () => {
+  const { page } = await open('/', { locale: 'ru-RU' });
+  await row(page, 'Hammerhead').click();
+  await page.getByRole('button', { name: 'О треке' }).click();
+  expect(await page.locator('#lines p').first().innerText()).toBe(
+    'Acid Lab · Тёмные роллеры из Германии.',
+  );
+  expect(await page.locator('#alike h3').innerText()).toBe('Похожи по звуку на Hammerhead');
+  expect(await page.locator('#why').innerText()).toMatch(
+    /^CLOUDER сравнил звук 37\s000 DnB-треков$/,
+  );
+  await page.evaluate(() => document.getElementById('lng')!.click());
+  expect(await page.locator('#lines p').first().innerText()).toBe(
+    'Acid Lab · Dark rollers from Germany.',
+  );
 });
 
 test('titles line up whether or not a track can play', async () => {

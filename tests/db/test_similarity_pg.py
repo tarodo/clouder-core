@@ -282,3 +282,19 @@ def test_artist_unknown_style_lists_styles(similar) -> None:
     body = similar.for_artist(artist_id="a1", user_id="u1", style_id="st3")
     assert (body["profiled"], body["style"], body["items"]) == (False, None, [])
     assert [s["id"] for s in body["styles"]] == ["st", "st2"]
+
+
+@pytest.mark.parametrize("user", ["u1", "u2"])
+def test_nearest_of_many_seeds_ranks_like_one_by_one(similar, user) -> None:
+    seeds = ["s", "t_a", "t_axis", "np"]
+    near, compared = similar.nearest(track_ids=seeds, style_id="st", user_id=user, limit=5)
+    alone = {s: _ids(similar.for_track(track_id=s, user_id=user))[:5] for s in seeds}
+    assert near == {s: ids for s, ids in alone.items() if ids}
+    assert "np" not in near  # never embedded
+    videos = {v for style, v, vector, *_ in WORLD.values() if style == "st" and vector}
+    assert compared == len(videos)
+
+
+def test_nearest_without_neighbours(similar, pg) -> None:
+    near, _ = similar.nearest(track_ids=["s"], style_id="st2", user_id="u1")
+    assert near == {}  # not a track of that style

@@ -7,12 +7,12 @@ from collections.abc import Callable
 from dataclasses import asdict
 from typing import Any
 
-from collector.public_page.model import EpisodeIn, PageSettingsIn, page_digest
+from collector.public_page.model import EpisodeIn, PageLineIn, PageSettingsIn, page_digest
 from collector.public_page.publish import check
 from collector.public_page.render import ASSETS_DIGEST
 from collector.public_page.repository import EpisodeRow, PublicPageRepository
 
-from . import EpisodeNotFoundError, deps, utc_now
+from . import EpisodeNotFoundError, PageLineNotFoundError, deps, utc_now
 from .http import _json_response, _no_content, _parse_body, _require_admin
 
 Handler = Callable[[Any, PublicPageRepository, str, str], dict[str, Any]]
@@ -108,6 +108,7 @@ def _handle_save_episode(event, repo, user_id, correlation_id):
     playlist_id = event["pathParameters"]["id"]
     episode = EpisodeIn.model_validate(_parse_body(event))
     repo.save_episode(user_id, playlist_id, episode, utc_now())
+    deps._request_page_notes(user_id)
     row = next(e for e in repo.list_episodes(user_id) if e.playlist_id == playlist_id)
     return _json_response(
         200, {**_episode_dict(row), "correlation_id": correlation_id}, correlation_id
@@ -119,3 +120,23 @@ def _handle_delete_episode(event, repo, user_id, correlation_id):
     if not repo.delete_episode(user_id, event["pathParameters"]["id"]):
         raise EpisodeNotFoundError("This playlist isn't an episode.")
     return _no_content(correlation_id)
+
+
+@_owner_only
+def _handle_list_page_lines(event, repo, user_id, correlation_id):
+    items = [asdict(line) for line in repo.notes.list_lines(user_id)]
+    return _json_response(200, {"items": items, "correlation_id": correlation_id}, correlation_id)
+
+
+@_owner_only
+def _handle_save_page_line(event, repo, user_id, correlation_id):
+    path = event["pathParameters"]
+    body = PageLineIn.model_validate(_parse_body(event))
+    line_id = (user_id, path["kind"], path["id"])
+    if "ru" in body.model_fields_set:
+        line = repo.notes.save_line(*line_id, body.ru or None, body.hidden, utc_now())
+    else:
+        line = repo.notes.hide_line(*line_id, body.hidden, utc_now())
+    if line is None:
+        raise PageLineNotFoundError("The page doesn't show this description.")
+    return _json_response(200, {**asdict(line), "correlation_id": correlation_id}, correlation_id)

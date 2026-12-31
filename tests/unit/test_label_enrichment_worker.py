@@ -253,3 +253,20 @@ def test_worker_build_repository_raises_when_not_configured(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="not configured"):
         label_enrichment_handler._build_repository()
+
+
+def test_worker_prepares_the_public_pages_notes(worker_patches, monkeypatch):
+    repo, enrich_calls = worker_patches
+    runs = []
+    monkeypatch.setattr(
+        "collector.label_enrichment_handler._build_notes_store", lambda: "store", raising=False
+    )
+    monkeypatch.setattr(
+        "collector.public_page.notes_job.run",
+        lambda store, client, user_id, now: runs.append((store, user_id)),
+    )
+    assert lambda_handler(_sqs_event({"type": "page_notes", "user_id": "u1"}), None) == {
+        "processed": 1
+    }
+    assert runs == [("store", "u1")]
+    assert enrich_calls == [] and repo.get_run.call_count == 0

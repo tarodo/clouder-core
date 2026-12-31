@@ -8,7 +8,7 @@ before `index.html` leaves the old front page working.
 from __future__ import annotations
 
 import secrets
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
@@ -23,6 +23,7 @@ from collector.curation import (
 from collector.logging_utils import log_event
 from collector.settings import PublicPageSettings
 
+from . import notes_job
 from .model import Episode, PageData, Theme, page_digest
 from .render import ASSETS_DIGEST, Cover, Site, SiteFile, build_site
 from .repository import PageRow, PublicPageRepository
@@ -110,12 +111,14 @@ class Publisher:
         cloudfront: Any,
         http: Any,
         settings: PublicPageSettings,
+        request_notes: Callable[[str], None],
     ) -> None:
         self._repo = repo
         self._s3 = s3
         self._cloudfront = cloudfront
         self._http = http
         self._settings = settings
+        self._request_notes = request_notes
 
     def preview(self, user_id: str) -> tuple[str, Report]:
         """Builds the page at a private address, even when it isn't ready."""
@@ -166,6 +169,15 @@ class Publisher:
         data = self._repo.load(user_id)
         report = check(data, self._repo.get_page(user_id))
         self._check_links(data, report)
+        if data.notes_pending:
+            self._request_notes(user_id)
+            tracks = f"{data.notes_pending} track{'' if data.notes_pending == 1 else 's'}"
+            report.warnings.append(
+                Issue(
+                    "notes_pending",
+                    f"Notes for {tracks} are being prepared. Preview again in a minute.",
+                )
+            )
         return data, report
 
     def _check_links(self, data: PageData, report: Report) -> None:
@@ -285,4 +297,5 @@ def create_default_publisher(repo: PublicPageRepository) -> Publisher:
         cloudfront=boto3.client("cloudfront", config=config),
         http=requests,
         settings=get_public_page_settings(),
+        request_notes=notes_job.request,
     )

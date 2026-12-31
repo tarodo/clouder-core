@@ -61,6 +61,10 @@ _USER_ROWS = [
     " VALUES (:uid, 'st', 'tr', 1, now())",
     "INSERT INTO playlist_episodes (playlist_id, user_id, number, episode_date, title_ru, title_en,"
     " created_at, updated_at) VALUES (:p || 'pl', :uid, 1, '2026-12-26', 'R', 'E', now(), now())",
+    "INSERT INTO public_page_similar (user_id, track_id, similar_ids, compared, created_at)"
+    " VALUES (:uid, 'tr', '[]', 1, now())",
+    "INSERT INTO public_page_lines (user_id, kind, entity_id, source, updated_at)"
+    " VALUES (:uid, 'artist', 'a', 'e', now())",
 ]
 _AUDIT_ROWS = {  # rows that outlive the user, with the audit column set to NULL
     "clouder_label_enrichment_runs": ("created_by_user_id", "lrun"),
@@ -87,6 +91,8 @@ _OWNED = {  # table -> rows deleted per user
     "ml_models": 1,
     "track_predictions": 1,
     "playlist_episodes": 1,
+    "public_page_similar": 1,
+    "public_page_lines": 1,
 }
 
 

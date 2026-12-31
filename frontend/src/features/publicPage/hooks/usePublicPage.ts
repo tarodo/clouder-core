@@ -3,8 +3,10 @@ import { api } from '../../../api/client';
 import type { PaginatedPlaylists } from '../../playlists/lib/playlistTypes';
 import type {
   EpisodeBody,
+  PageLineBody,
   PreviewResult,
   PublicPageEpisode,
+  PublicPageLine,
   PublicPageSettings,
   PublicPageState,
   PublishPageResult,
@@ -38,6 +40,38 @@ export function useSavePublicPage() {
     mutationFn: (body) =>
       api<PublicPageState>('/admin/public-page', { method: 'PUT', body: JSON.stringify(body) }),
     onSuccess: (data) => qc.setQueryData(PUBLIC_PAGE_KEY, data),
+  });
+}
+
+const LINES_KEY = ['admin', 'publicPageLines'] as const;
+
+export function usePageLines() {
+  return useQuery({
+    queryKey: LINES_KEY,
+    queryFn: () => api<{ items: PublicPageLine[] }>('/admin/public-page/lines'),
+    select: (data) => data.items,
+    staleTime: 0,
+    retry: false,
+  });
+}
+
+export function useSavePageLine() {
+  const qc = useQueryClient();
+  return useMutation<PublicPageLine, Error, PageLineBody & Pick<PublicPageLine, 'kind' | 'id'>>({
+    mutationFn: ({ kind, id, ...body }) =>
+      api<PublicPageLine>(`/admin/public-page/lines/${kind}/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    onSuccess: (line) => {
+      // In place: the list keeps its order and the other rows what is typed in them.
+      qc.setQueryData<{ items: PublicPageLine[] }>(LINES_KEY, (old) =>
+        old && {
+          items: old.items.map((l) => (l.kind === line.kind && l.id === line.id ? line : l)),
+        },
+      );
+      return qc.invalidateQueries({ queryKey: PUBLIC_PAGE_KEY });
+    },
   });
 }
 

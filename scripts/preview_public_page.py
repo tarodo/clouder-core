@@ -15,7 +15,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from collector import public_page
-from collector.public_page.model import Episode, PageData, Text, Theme, Track
+from collector.public_page.model import Episode, Line, Notes, PageData, Text, Theme, Track
 from collector.public_page.render import Cover, build_site
 
 CSP = (
@@ -50,9 +50,57 @@ aaaaaaaaaaa|sample1|Saturday Vibes|T.R.A.C., Winslow
 bbbbbbbbbbb|sample3|Señor </script> & "Friends"|Bløødphase"""
 
 
-def _tracks(text: str) -> tuple[Track, ...]:
+# Track number -> notes. The others have none.
+_ACID_LAB = Notes(
+    lines=(
+        Line("Acid Lab", Text("Тёмные роллеры из Германии.", "Dark rollers from Germany.")),
+        Line(
+            "AGN7 Audio",
+            Text(
+                "Лейбл из Мичигана: антиутопический драмфанк и джангл.",
+                "Michigan-based label championing dystopian drumfunk and jungle.",
+            ),
+        ),
+    ),
+    similar=(
+        Track("A.T.M", "Jkw", "simsp1", "simvideo001", 210_000),
+        Track("Soteria", "Mayel", "simsp2", "simvideo002", 210_000),
+        Track("Nadir", "Phase", None, "simvideo003", 210_000),
+        Track("Street Urchin", "Talisman, Xoneout", "simsp4", "simvideo004", 80_000),
+        Track("Just A Noise", "Kvostax, Max Postal", "simsp5", "simvideo005", 210_000),
+    ),
+    compared=37_891,
+)
+_LONG = Notes(
+    lines=tuple(
+        Line(
+            name,
+            Text(
+                "Венесуэльский DnB с индастриал-характером, который легко переходит в метал.",
+                "Venezuelan drum & bass with industrial bite that slides into metal with ease.",
+            ),
+        )
+        for name in ("Liv Sin", "Neuroklast", "Zardonic", "Phobos/MMC under exclusive license")
+    ),
+    similar=tuple(
+        Track("The Hunger & The Wound (Rectangular Extended Remix)", "Ekwols, Rectangular", s, v, 1)
+        for s, v in (("l1", "longvideo01"), ("l2", "longvideo02"), ("l3", "longvideo03"))
+    ),
+    compared=37_891,
+)
+_ONLY_LINES = Notes(
+    (Line('</b> & "Friends"', Text("Строка </script>.", "Line </script>.")),), (), 0
+)
+_NOTES_3 = {4: _ACID_LAB, 16: _LONG, 20: _ACID_LAB}
+_NOTES_2 = {1: _ONLY_LINES}
+
+
+def _tracks(text: str, notes: dict[int, Notes]) -> tuple[Track, ...]:
     rows = (line.split("|") for line in text.splitlines())
-    return tuple(Track(t, a, sp or None, v or None, 210_000) for v, sp, t, a in rows)
+    return tuple(
+        Track(t, a, sp or None, v or None, 210_000, notes.get(i))
+        for i, (v, sp, t, a) in enumerate(rows, start=1)
+    )
 
 
 def _episode(number: int, day: date, video: str | None, tracks: tuple[Track, ...]) -> Episode:
@@ -116,9 +164,9 @@ SAMPLE = PageData(
         ),
     ),
     episodes=(
-        _episode(3, date(2026, 12, 26), "Q4L8aXnnhno", _tracks(_EPISODE_3)),
-        _episode(2, date(2026, 12, 19), "qikhI_9_AGk", _tracks(_EPISODE_2)),
-        _episode(1, date(2025, 12, 13), None, _tracks(_EPISODE_2)[:1]),
+        _episode(3, date(2026, 12, 26), "Q4L8aXnnhno", _tracks(_EPISODE_3, _NOTES_3)),
+        _episode(2, date(2026, 12, 19), "qikhI_9_AGk", _tracks(_EPISODE_2, _NOTES_2)),
+        _episode(1, date(2025, 12, 13), None, _tracks(_EPISODE_2, {})[:1]),
     ),
 )
 

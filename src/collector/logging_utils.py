@@ -102,6 +102,8 @@ ALLOWED_LOG_FIELDS = {
     "block_id",
     "bucket_id",
     "count",
+    "translated",
+    "missing",
     "total",
     "date_from",
     "date_to",

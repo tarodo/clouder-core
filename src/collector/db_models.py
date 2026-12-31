@@ -675,6 +675,38 @@ class PlaylistEpisode(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
 
+class PublicPageSimilar(Base):
+    """The similar tracks an episode's track shows on the public page: counted once, then kept."""
+
+    __tablename__ = "public_page_similar"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    track_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("clouder_tracks.id", ondelete="CASCADE"), primary_key=True
+    )
+    similar_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    compared: Mapped[int] = mapped_column(Integer, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class PublicPageLine(Base):
+    """The Russian text of an artist's or label's description, and the owner's say on it."""
+
+    __tablename__ = "public_page_lines"
+    __table_args__ = (
+        CheckConstraint("kind IN ('artist', 'label')", name="ck_public_page_lines_kind"),
+    )
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    entity_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    ru: Mapped[str | None] = mapped_column(Text, nullable=True)
+    edited: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    hidden: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class UserImportedTrack(Base):
     __tablename__ = "user_imported_tracks"
     __table_args__ = (Index("idx_user_imported_tracks_user", "user_id"),)

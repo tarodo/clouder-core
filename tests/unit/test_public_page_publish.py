@@ -129,6 +129,7 @@ def _publisher(data: PageData, **over) -> Publisher:
         "cloudfront": FakeCloudFront(),
         "http": FakeHttp(),
         "settings": SETTINGS,
+        "request_notes": lambda user_id: None,
     }
     return Publisher(**(parts | over))
 
@@ -310,6 +311,25 @@ def test_preview_shows_a_page_that_is_not_ready() -> None:
     assert s3.objects[f"{folder}index.html"]["CacheControl"] == "no-store"
     assert _codes(report.problems) == ["episode_no_tracks", "no_cover"]
     assert cloudfront.paths == [] and repo.published == []
+
+
+@pytest.mark.parametrize("run", ["preview", "publish"])
+def test_missing_notes_warn_and_are_asked_for(run) -> None:
+    def go(pending: int):
+        asked: list[str] = []
+        data = replace(_data(_episode(3)), notes_pending=pending)
+        publisher = _publisher(data, request_notes=asked.append)
+        args = ("u1", NOW) if run == "publish" else ("u1",)
+        _, report = getattr(publisher, run)(*args)
+        return asked, report
+
+    asked, report = go(3)
+    assert asked == ["u1"] and report.problems == []
+    (warning,) = report.warnings
+    assert warning.code == "notes_pending"
+    assert warning.message == ("Notes for 3 tracks are being prepared. Preview again in a minute.")
+    assert go(1)[1].warnings[0].message.startswith("Notes for 1 track are ")
+    assert go(0) == ([], type(report)())
 
 
 def test_without_a_bucket_it_says_so() -> None:

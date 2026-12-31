@@ -12,6 +12,7 @@ import pytest
 from collector.curation import PublicPageNotReadyError, PublicPageOwnedError, deps
 from collector.curation_handler import lambda_handler
 from collector.public_page.model import PageData, Text, page_digest
+from collector.public_page.notes import LineRow
 from collector.public_page.publish import Issue, Report
 from collector.public_page.render import ASSETS_DIGEST
 from collector.public_page.repository import EpisodeRow, PageRow
@@ -42,7 +43,10 @@ ROUTES = [
     ("POST", "/admin/public-page/publish", None),
     ("PUT", "/playlists/{id}/episode", EPISODE),
     ("DELETE", "/playlists/{id}/episode", None),
+    ("GET", "/admin/public-page/lines", None),
+    ("PUT", "/admin/public-page/lines/{kind}/{id}", {"ru": "Моё", "hidden": False}),
 ]
+LINE = LineRow("artist", "a1", "Acid Lab", "Dark rollers.", "Моё", True, False)
 
 
 @pytest.fixture
@@ -53,6 +57,8 @@ def repo(monkeypatch) -> MagicMock:
     )
     fake.load.return_value = DATA
     fake.list_episodes.return_value = [ROW]
+    fake.notes.list_lines.return_value = [LINE]
+    fake.notes.save_line.return_value = LINE
     monkeypatch.setattr(deps, "create_default_public_page_repository", lambda: fake)
     return fake
 
@@ -67,8 +73,16 @@ def publisher(monkeypatch) -> MagicMock:
     return fake
 
 
+@pytest.fixture
+def requested(monkeypatch) -> list[str]:
+    """Users whose track notes were asked for."""
+    asked: list[str] = []
+    monkeypatch.setattr(deps, "_request_page_notes", asked.append, raising=False)
+    return asked
+
+
 @pytest.fixture(autouse=True)
-def _wired(repo, publisher):
+def _wired(repo, publisher, requested):
     pass
 
 
@@ -80,7 +94,7 @@ def _call(method: str, route: str, body=None, *, admin: bool = True) -> tuple[in
                 "authorizer": {"lambda": {"user_id": "u1", "is_admin": admin}},
             },
             "headers": {"x-correlation-id": "c"},
-            "pathParameters": {"id": "p1"},
+            "pathParameters": {"id": "p1", "kind": "artist"},
             "body": json.dumps(body) if body is not None else None,
         },
         None,
@@ -103,6 +117,7 @@ def test_only_the_owner_of_the_site(repo, publisher, method, route, body) -> Non
     repo.save_episode.assert_not_called()
     repo.save_settings.assert_not_called()
     repo.delete_episode.assert_not_called()
+    repo.notes.save_line.assert_not_called()
     assert publisher.mock_calls == []
 
 
@@ -209,3 +224,50 @@ def test_an_environment_without_the_site_answers_503(monkeypatch) -> None:
     get_public_page_settings.cache_clear()
     status, answer = _call("POST", "/admin/public-page/publish")
     assert (status, answer["error_code"]) == (503, "public_page_not_configured")
+
+
+def test_saving_an_episode_asks_for_its_notes(repo, requested) -> None:
+    assert _call("PUT", "/playlists/{id}/episode", EPISODE)[0] == 200
+    assert requested == ["u1"]
+    repo.save_episode.side_effect = RuntimeError("down")
+    _call("PUT", "/playlists/{id}/episode", EPISODE)
+    assert requested == ["u1"]
+
+
+def test_lines_are_listed_and_edited(repo) -> None:
+    status, answer = _call("GET", "/admin/public-page/lines")
+    line = {
+        "kind": "artist",
+        "id": "a1",
+        "name": "Acid Lab",
+        "en": "Dark rollers.",
+        "ru": "Моё",
+        "edited": True,
+        "hidden": False,
+    }
+    assert (status, answer["items"]) == (200, [line])
+
+    route = "/admin/public-page/lines/{kind}/{id}"
+    status, answer = _call("PUT", route, {"ru": "  Моё ", "hidden": True})
+    assert status == 200 and {k: answer[k] for k in line} == line
+    assert repo.notes.save_line.call_args.args[:5] == ("u1", "artist", "p1", "Моё", True)
+    _call("PUT", route, {"ru": " ", "hidden": False})
+    assert repo.notes.save_line.call_args.args[3] is None
+
+    # Without a text only the switch changes: the screen may not know the latest one.
+    repo.notes.reset_mock()
+    repo.notes.hide_line.return_value = LINE
+    assert _call("PUT", route, {"hidden": True})[0] == 200
+    assert repo.notes.hide_line.call_args.args[:4] == ("u1", "artist", "p1", True)
+    repo.notes.save_line.assert_not_called()
+
+
+def test_a_line_is_short_and_must_be_on_the_page(repo) -> None:
+    route = "/admin/public-page/lines/{kind}/{id}"
+    assert _call("PUT", route, {"ru": "Я" * 201, "hidden": False})[0] == 422
+    assert _call("PUT", route, {"ru": "Я"})[0] == 422
+    assert _call("PUT", route, {})[0] == 422
+    repo.notes.save_line.assert_not_called()
+    repo.notes.save_line.return_value = None
+    status, answer = _call("PUT", route, {"ru": "Я", "hidden": False})
+    assert (status, answer["error_code"]) == (404, "page_line_not_found")

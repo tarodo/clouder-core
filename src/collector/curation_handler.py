@@ -68,9 +68,11 @@ from .curation.routes_playlists import (
 from .curation.routes_public_page import (
     _handle_delete_episode,
     _handle_get_public_page,
+    _handle_list_page_lines,
     _handle_preview_public_page,
     _handle_publish_public_page,
     _handle_save_episode,
+    _handle_save_page_line,
     _handle_save_public_page,
 )
 from .curation.routes_tags import (
@@ -241,6 +243,8 @@ _ROUTE_TABLE: dict[str, tuple[Callable[..., dict[str, Any]], Callable[[], Any]]]
     "PUT /admin/public-page": (_handle_save_public_page, _public_page_factory),
     "POST /admin/public-page/preview": (_handle_preview_public_page, _public_page_factory),
     "POST /admin/public-page/publish": (_handle_publish_public_page, _public_page_factory),
+    "GET /admin/public-page/lines": (_handle_list_page_lines, _public_page_factory),
+    "PUT /admin/public-page/lines/{kind}/{id}": (_handle_save_page_line, _public_page_factory),
     "PUT /playlists/{id}/episode": (_handle_save_episode, _public_page_factory),
     "DELETE /playlists/{id}/episode": (_handle_delete_episode, _public_page_factory),
 }

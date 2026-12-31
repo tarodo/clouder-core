@@ -27,7 +27,7 @@ from collector.curation.schemas import (
     MoveTracksIn,
     TransferTracksIn,
 )
-from collector.public_page.model import EpisodeIn, PageSettingsIn
+from collector.public_page.model import EpisodeIn, PageLineIn, PageSettingsIn
 from collector.schemas import (
     AdminIngestRequestIn,
     AnalysisClaimRequest,
@@ -1481,6 +1481,23 @@ PUBLIC_PAGE_EPISODE = {
         "picked_from": {"type": ["integer", "null"]},
         "youtube_url": _NULL_STRING,
         "track_count": {"type": "integer"},
+    },
+}
+
+PUBLIC_PAGE_LINE = {
+    "type": "object",
+    "required": ["kind", "id", "name", "en", "ru", "edited", "hidden"],
+    "properties": {
+        "kind": {"type": "string", "enum": ["artist", "label"]},
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "en": {"type": "string"},
+        "ru": {**_NULL_STRING, "description": "Null until translated: the page shows English."},
+        "edited": {
+            "type": "boolean",
+            "description": "The owner's own text, never translated over.",
+        },
+        "hidden": {"type": "boolean"},
     },
 }
 
@@ -3620,6 +3637,65 @@ ROUTES: list[dict[str, Any]] = [
             "404": _error(404, "playlist_not_found."),
             "409": _error(409, "episode_number_taken."),
             "422": _error(422, "validation_error, or invalid_state (a master playlist)."),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "get",
+        "path": "/admin/public-page/lines",
+        "auth": ADMIN,
+        "summary": "Admin: artist and label descriptions the public page shows, newest episode first.",
+        "responses": {
+            "200": _make_response(
+                200,
+                "Descriptions.",
+                {
+                    "type": "object",
+                    "required": ["items"],
+                    "properties": {
+                        "items": {
+                            "type": "array",
+                            "items": {"$ref": "#/components/schemas/PublicPageLine"},
+                        }
+                    },
+                },
+            ),
+            **COMMON_AUTH_ERRORS,
+            "403": _error(403, "admin_required or public_page_owned."),
+        },
+    },
+    {
+        "method": "put",
+        "path": "/admin/public-page/lines/{kind}/{id}",
+        "auth": ADMIN,
+        "summary": "Admin: correct the Russian text of a description or hide it.",
+        "parameters": [
+            {
+                "name": "kind",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "enum": ["artist", "label"]},
+            },
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+        "requestBody": {
+            "required": True,
+            "content": {
+                "application/json": {"schema": {"$ref": "#/components/schemas/PublicPageLineIn"}}
+            },
+        },
+        "responses": {
+            "200": _make_response(
+                200, "The description.", {"$ref": "#/components/schemas/PublicPageLine"}
+            ),
+            "404": _error(404, "page_line_not_found (nothing on the page has it)."),
+            "422": _error(422, "validation_error."),
             **COMMON_AUTH_ERRORS,
             "403": _error(403, "admin_required or public_page_owned."),
         },
@@ -6219,6 +6295,7 @@ def _collect_pydantic_schemas() -> dict[str, Any]:
         ("CreateTriageBlockIn", CreateTriageBlockIn),
         ("EpisodeIn", EpisodeIn),
         ("MoveTracksIn", MoveTracksIn),
+        ("PublicPageLineIn", PageLineIn),
         ("PublicPageSettingsIn", PageSettingsIn),
         ("TransferTracksIn", TransferTracksIn),
     ):
@@ -6331,6 +6408,7 @@ def build_openapi() -> dict[str, Any]:
                 "AutoIngestState": AUTO_INGEST_STATE,
                 "PublicPageState": PUBLIC_PAGE_STATE,
                 "PublicPageEpisode": PUBLIC_PAGE_EPISODE,
+                "PublicPageLine": PUBLIC_PAGE_LINE,
                 "PublicPageIssues": PUBLIC_PAGE_ISSUES,
                 "SpotifySearchStatus": SPOTIFY_SEARCH_STATUS,
                 "YoutubeSearchStatus": YOUTUBE_SEARCH_STATUS,
