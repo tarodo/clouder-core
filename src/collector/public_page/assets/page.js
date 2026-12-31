@@ -39,24 +39,6 @@
     return f;
   }
 
-  var cover = $('cover');
-  var coverPlayer = null;
-  function closeCover() {
-    if (!coverPlayer) return;
-    coverPlayer.replaceWith(cover);
-    coverPlayer = null;
-  }
-  if (cover && cover.dataset.video)
-    cover.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey) return; // "open in a new tab" keeps working
-      e.preventDefault();
-      closeTrack();
-      coverPlayer = document.createElement('div');
-      coverPlayer.className = 'cover';
-      coverPlayer.append(frame(cover.dataset.video, 0, document.title));
-      cover.replaceWith(coverPlayer);
-    });
-
   var player = $('player');
   var playing = null; // video id
   function link(a, base, id) {
@@ -77,7 +59,6 @@
   }
   function play(row) {
     var d = row.dataset;
-    closeCover();
     playing = d.video;
     $('vid').replaceChildren(frame(d.video, d.start, d.title));
     $('pt').textContent = d.title;

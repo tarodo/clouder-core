@@ -15,7 +15,7 @@ The page is plain files in its own S3 bucket behind its own CloudFront distribut
 - **Building.** The admin presses "Update page". The curation Lambda reads the settings, the masters and the episodes, checks them, renders HTML with the standard library and writes the files (`src/collector/public_page/`). "Preview" writes the same page under a random `_preview/…` address that expires after a day.
 - **Safe order.** Assets first (their names carry a content hash), then episode pages, then `index.html`, then the pages of removed episodes go. A failure before `index.html` leaves the old front page whole.
 - **No surprise changes.** A playlist edit or a deploy never touches the page. The admin screens compare a digest of the content with the published one and say "Changes aren't on the page yet".
-- **Third parties.** The page loads only its own files: covers are copied to the bucket, fonts are bundled, and the CSP is enforced. YouTube's player (`youtube-nocookie.com`) loads when a visitor presses play. No analytics, no cookies.
+- **Third parties.** The page loads only its own files: covers are copied to the bucket, fonts are bundled, and the CSP is enforced. YouTube's player (`youtube-nocookie.com`) loads when a visitor plays a track; the episode itself opens on YouTube, where it can be liked and the channel followed. No analytics, no cookies.
 - **One page.** `public_pages` holds one row for the whole installation (a unique constraint). More pages need addresses per user first.
 
 ## Alternatives

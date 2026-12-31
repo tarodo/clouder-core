@@ -383,13 +383,12 @@ class _Builder:
     def _cover(self, episode: Episode) -> str:
         cover = self._covers.get(episode.youtube_video_id or "")
         if not cover:
-            return f'<div class="cover blank poster" id="cover">{episode.number:02}</div>'
+            return f'<div class="cover blank poster">{episode.number:02}</div>'
         return (
-            f'<a class="cover" id="cover" data-video="{episode.youtube_video_id}" target="_blank"'
-            f' rel="noopener" href="https://www.youtube.com/watch?v={episode.youtube_video_id}">'
+            '<a class="cover" target="_blank" rel="noopener"'
+            f' href="https://www.youtube.com/watch?v={episode.youtube_video_id}">'
             f'<img src="{cover[0]}" alt="" width="1280" height="720">'
-            f'<span class="play">{_icon("play")}</span>'
-            f'<span class="vh">{_both("Смотреть выпуск", "Watch the episode")}</span></a>'
+            f'<span class="play">{_icon("play")}{_both("Смотреть на YouTube", "Watch on YouTube")}</span></a>'
         )
 
     def _episode(self, episode: Episode) -> str:
