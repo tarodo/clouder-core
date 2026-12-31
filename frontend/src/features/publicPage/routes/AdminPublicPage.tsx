@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '../../../components/PageHeader';
 import { PageSkeleton } from '../../../components/PageSkeleton';
+import { LinesEditor } from '../components/LinesEditor';
 import { PublishControls } from '../components/PublishControls';
 import { SettingsForm } from '../components/SettingsForm';
 import { useMasters, usePublicPage, useSavePublicPage } from '../hooks/usePublicPage';
@@ -58,6 +59,8 @@ export function AdminPublicPage() {
           </Table.ScrollContainer>
         )}
       </Stack>
+
+      <LinesEditor />
 
       <Divider />
       <SettingsForm

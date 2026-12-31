@@ -74,6 +74,7 @@ export function serve(state: PublicPageState) {
   };
   server.use(
     http.get(`${base}/admin/public-page`, () => HttpResponse.json(state)),
+    http.get(`${base}/admin/public-page/lines`, () => HttpResponse.json({ items: [] })),
     http.put(`${base}/admin/public-page`, async ({ request }) => {
       await record(request);
       return HttpResponse.json(state);

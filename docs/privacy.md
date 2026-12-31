@@ -14,7 +14,7 @@ CLOUDER stores only what a signed-in DJ needs to curate and publish tracks. Ever
 | PostgreSQL automated backups | All of the above | Point-in-time recovery | 7 days |
 | Aurora cluster `clouder-prod-aurora` (paused rollback standby, [ADR-0032](adr/0032-rds-postgres-direct-driver.md)) | All of the above, as of the move to RDS (2026-12) | Rollback | Until the owner deletes the cluster |
 | S3 raw bucket `covers/<user_id>/` | Playlist cover images the user uploaded | Playlist covers | Until the user is deleted (every version is removed) |
-| PostgreSQL `public_pages`, `playlist_episodes` | What the owner shows on the public page: portrait, tagline, social profile links, episodes | The public page ([ADR-0033](adr/0033-static-public-page.md)) | Until the user is deleted |
+| PostgreSQL `public_pages`, `playlist_episodes`, `public_page_lines` | What the owner shows on the public page: portrait, tagline, social profile links, episodes, their wording of artist and label descriptions | The public page ([ADR-0033](adr/0033-static-public-page.md)) | Until the user is deleted |
 | S3 public page bucket | The same, as published files anyone can open | The public page | Until the next update replaces it; not reached by the deletion script (below) |
 | S3 feature bucket `models/<user_id>/` | The user's triage-suggestion models (`.npz`), trained on their keep / discard decisions per style | Suggested buttons in triage | Until the user is deleted (every version is removed); older models of the same user stay until then |
 | S3 lake `bronze/events/` (Firehose, Parquet) | Pseudonymous telemetry: user id, session id, event, track, timestamps — no name, email or IP | Listening analytics on the Home cards | 400 days (lifecycle rule; infrequent access after 90) |

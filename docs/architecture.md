@@ -99,7 +99,7 @@ All functions share one Python package (`src/collector/`); each has its own entr
 | `spotify-search-worker` | `collector.spotify_handler` | SQS | ISRC lookup + metadata fallback against Spotify |
 | `youtube-search-worker` | `collector.youtube_search_handler` | SQS (EventBridge rule, hourly) | 250 tracks a run, newest releases first over the whole catalog: YT Music match/review and the comments video |
 | `vendor-match-worker` | `collector.vendor_match_handler` | SQS | YouTube Music matching with fuzzy scoring and a review queue |
-| `label-enricher-worker` | `collector.label_enrichment_handler` | SQS | Multi-vendor LLM research on labels |
+| `label-enricher-worker` | `collector.label_enrichment_handler` | SQS | Multi-vendor LLM research on labels; prepares the public page's track notes |
 | `artist-enricher-worker` | `collector.artist_enrichment_handler` | SQS | Multi-vendor LLM research on artists |
 | `auto-enrich-dispatch-worker` | `collector.auto_enrich_dispatch_handler` | SQS | Fans out label, artist and comment enrichment for a finalized triage block; comments also sweep up the user's category tracks never collected |
 | `comments-collect-worker` | `collector.comments_collect_handler` | SQS | Collects YouTube comments for one video per message |

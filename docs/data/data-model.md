@@ -262,6 +262,8 @@ PK `(category_id, track_id)`. `source_triage_block_id` is set when the track was
 
 The public page ([ADR-0033](../adr/0033-static-public-page.md), migration 56). `public_pages`: one row for the whole installation (`uq_public_pages_singleton`), the page's `settings` as JSON (tagline, portrait, social links, up to three masters with their texts), plus the digest and time of the last publish. `playlist_episodes`: marks a playlist as a numbered episode (`number` unique per user, date, titles in two languages, `youtube_video_id`); goes away with its playlist.
 
+`public_page_similar` / `public_page_lines` (migration 57) feed "About the track" in the page's player. `public_page_similar`: up to five similar-sounding tracks per episode track, in order. `public_page_lines`: per user and artist or label, the Russian text of its description, the English text it was translated from, and whether the owner edited or hid it. A background job fills both ([ADR-0033](../adr/0033-static-public-page.md)).
+
 ### Vendor match tables
 
 `vendor_track_map` — PK `(clouder_track_id, vendor)`. One row per track per vendor. Idempotent upsert. `match_type`: `isrc`, `fuzzy`, `manual`. See `search-and-enrichment.md`.

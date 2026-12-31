@@ -314,6 +314,7 @@ export function demoRoutes(db: DemoDb, origin: string): DemoRoute[] {
       resolve: ({ param, body }) => ({ track_id: param('track_id'), action: body.action }),
     },
     { method: 'get', path: '/admin/public-page', resolve: () => samplePublicPage() },
+    { method: 'get', path: '/admin/public-page/lines', resolve: () => ({ items: [] }) },
     { method: 'get', path: '/admin/auto-ingest', resolve: () => sampleAutoIngest() },
     {
       method: 'get',

@@ -2289,6 +2289,88 @@ paths:
       - BearerAuth: []
       tags:
       - admin
+  /admin/public-page/lines:
+    get:
+      summary: 'Admin: artist and label descriptions the public page shows, newest
+        episode first.'
+      responses:
+        '200':
+          description: Descriptions.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicPageLine'
+        '401': *id001
+        '403':
+          description: admin_required or public_page_owned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - BearerAuth: []
+      tags:
+      - admin
+  /admin/public-page/lines/{kind}/{id}:
+    put:
+      summary: 'Admin: correct the Russian text of a description or hide it.'
+      responses:
+        '200':
+          description: The description.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPageLine'
+        '404':
+          description: page_line_not_found (nothing on the page has it).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: validation_error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401': *id001
+        '403':
+          description: admin_required or public_page_owned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      parameters:
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - artist
+          - label
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicPageLineIn'
+      security:
+      - BearerAuth: []
+      tags:
+      - admin
   /admin/auto-ingest/run:
     post:
       summary: 'Admin: start an auto-ingest run now (asynchronous, also when disabled).'
@@ -7557,6 +7639,23 @@ components:
       - track_ids
       title: MoveTracksIn
       type: object
+    PublicPageLineIn:
+      additionalProperties: false
+      properties:
+        ru:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          title: Ru
+        hidden:
+          title: Hidden
+          type: boolean
+      required:
+      - ru
+      - hidden
+      title: PageLineIn
+      type: object
     TextIn:
       additionalProperties: false
       properties:
@@ -8025,6 +8124,36 @@ components:
         youtube_url: *id046
         track_count:
           type: integer
+    PublicPageLine:
+      type: object
+      required:
+      - kind
+      - id
+      - name
+      - en
+      - ru
+      - edited
+      - hidden
+      properties:
+        kind:
+          type: string
+          enum:
+          - artist
+          - label
+        id:
+          type: string
+        name:
+          type: string
+        en:
+          type: string
+        ru:
+          type: *id045
+          description: 'Null until translated: the page shows English.'
+        edited:
+          type: boolean
+          description: The owner's own text, never translated over.
+        hidden:
+          type: boolean
     PublicPageIssues:
       type: array
       items:

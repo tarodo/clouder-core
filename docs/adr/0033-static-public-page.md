@@ -16,6 +16,8 @@ The page is plain files in its own S3 bucket behind its own CloudFront distribut
 - **Safe order.** Assets first (their names carry a content hash), then episode pages, then `index.html`, then the pages of removed episodes go. A failure before `index.html` leaves the old front page whole.
 - **No surprise changes.** A playlist edit or a deploy never touches the page. The admin screens compare a digest of the content with the published one and say "Changes aren't on the page yet".
 - **Third parties.** The page loads only its own files: covers are copied to the bucket, fonts are bundled, and the CSP is enforced. YouTube's player (`youtube-nocookie.com`) loads when a visitor plays a track; the episode itself opens on YouTube, where it can be liked and the channel followed. No analytics, no cookies.
+- **About the track.** The player can show one line about the artist and the label and five similar-sounding tracks. All three are prepared ahead, in the background (`public_page/notes_job.py`), and stored: `public_page_similar`, `public_page_lines`. Publishing only reads them, so it stays within the Lambda's 30 seconds, and a page published before they are ready simply lacks them. The job is a message to the label-enrichment worker's queue: that worker already has the time, the database and the DeepSeek key it needs. Episode save, Preview and Update page send it; it does only what is missing.
+- **Whose words.** The lines are the summaries AI wrote in label and artist research, translated to Russian by AI; the page doesn't mark them as such. The owner can correct or hide each line; a corrected one is never translated over.
 - **One page.** `public_pages` holds one row for the whole installation (a unique constraint). More pages need addresses per user first.
 
 ## Alternatives
@@ -27,8 +29,9 @@ The page is plain files in its own S3 bucket behind its own CloudFront distribut
 ## Consequences
 
 - The page is only as fresh as the last press of the button. A release that changes the page's look reaches visitors after the next press, too.
+- A release of similar-track or description logic doesn't refresh what is already stored for an episode; a similar track is replaced only when it gets an AI flag or leaves the catalogue.
 - The curation Lambda can write to one more bucket and invalidate one distribution, nothing else.
 - Losing the bucket costs one press of the button, so it is neither versioned nor backed up.
 - The bucket outlives the rows it was built from: deleting the owner's account needs the bucket emptied by hand ([privacy.md](../privacy.md)).
 
-Design: `docs/superpowers/specs/2026-12-30-public-page-design.md`.
+Design: `docs/superpowers/specs/2026-12-30-public-page-design.md`, `docs/superpowers/specs/2026-12-31-public-page-track-notes-design.md`.

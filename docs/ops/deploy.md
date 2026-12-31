@@ -114,6 +114,7 @@ CloudFront distribution and S3 bucket are managed in `infra/frontend.tf`.
 The page ([ADR-0033](../adr/0033-static-public-page.md)) is not part of the pipeline. Terraform owns its bucket and distribution (`infra/public_page.tf`), the curation Lambda writes its files.
 
 - **After a release that changes the page** (`src/collector/public_page/`), open `/admin/public-page`, check **Preview**, press **Update page**. Until then visitors see the old version.
+- **"About the track" is prepared in the background** after an episode is saved or Preview / Update page is pressed, usually within a minute; until then those screens warn that the page goes out without it. It runs in `clouder-prod-label-enricher-worker`: look for `public_page_notes_prepared` (`translated`, `missing`) in its logs, failures end in the label-enrichment DLQ.
 - **Address:** `terraform output public_page_url`. Without `var.public_page_domain` it is the distribution's own `*.cloudfront.net` name.
 - **Look at it locally:** `PYTHONPATH=src .venv/bin/python scripts/preview_public_page.py /tmp/page --serve 8000`; its browser tests are `cd frontend && pnpm test:public-page`.
 

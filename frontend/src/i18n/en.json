@@ -1418,6 +1418,16 @@
       "tracks_one": "{{count}} track",
       "tracks_other": "{{count}} tracks"
     },
+    "lines": {
+      "title": "Descriptions",
+      "hint": "What “About the track” says about artists and labels. The Russian text is translated automatically; yours is never overwritten. Clear it to get a new translation.",
+      "artist": "Artist",
+      "label": "Label",
+      "ru": "Russian text",
+      "untranslated": "Not translated yet",
+      "edited": "Your text",
+      "shown": "On the page"
+    },
     "episode": {
       "button": "Make an episode",
       "button_marked": "Episode {{number}}",

@@ -222,6 +222,11 @@ class PageSettingsIn(_Input):
         return self
 
 
+class PageLineIn(_Input):
+    ru: str | None = Field(max_length=200)  # nothing: the translator's again
+    hidden: bool
+
+
 class EpisodeIn(_Input):
     number: int = Field(ge=1, le=9999)
     date: date

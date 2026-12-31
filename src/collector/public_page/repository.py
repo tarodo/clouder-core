@@ -93,6 +93,7 @@ def _text(value: dict[str, str] | None) -> Text:
 class PublicPageRepository:
     def __init__(self, data_api: DataAPIClient) -> None:
         self._data_api = data_api
+        self.notes = NotesStore(data_api)
 
     def get_page(self, user_id: str) -> PageRow | None:
         rows = self._data_api.execute(
@@ -214,7 +215,7 @@ class PublicPageRepository:
         """Everything the page shows, newest episode first."""
         page = self.get_page(user_id)
         settings = page.settings if page else {}
-        notes, notes_pending = NotesStore(self._data_api).load(user_id)
+        notes, notes_pending = self.notes.load(user_id)
         tracks: dict[str, list[Track]] = defaultdict(list)
         for r in self._data_api.execute(_TRACKS_SQL, {"user_id": user_id}):
             tracks[r["playlist_id"]].append(replace(track_from(r), notes=notes.get(r["id"])))

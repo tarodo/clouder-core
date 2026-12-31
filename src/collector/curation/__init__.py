@@ -278,6 +278,11 @@ class EpisodeNotFoundError(CurationError):
     http_status = 404
 
 
+class PageLineNotFoundError(CurationError):
+    error_code = "page_line_not_found"
+    http_status = 404
+
+
 class PublicPageOwnedError(CurationError):
     """The one public page belongs to another admin."""
 

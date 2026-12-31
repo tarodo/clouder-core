@@ -8,6 +8,8 @@ locals {
     "PUT /admin/public-page",
     "POST /admin/public-page/preview",
     "POST /admin/public-page/publish",
+    "GET /admin/public-page/lines",
+    "PUT /admin/public-page/lines/{kind}/{id}",
     "PUT /playlists/{id}/episode",
     "DELETE /playlists/{id}/episode",
   ]
