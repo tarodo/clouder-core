@@ -159,7 +159,7 @@ def _theme(slot: int, theme: Theme) -> str:
     )
 
 
-def _track_row(track: Track) -> str:
+def _track_row(number: int, track: Track) -> str:
     """The same markup as `row` in page.js. The links are for tracks that can't play
     here and for browsers without JavaScript; otherwise the player shows them."""
     data = {
@@ -170,6 +170,7 @@ def _track_row(track: Track) -> str:
         "start": str(_start(track)),
     }
     attrs = "".join(f' data-{k}="{escape(v)}"' for k, v in data.items() if v)
+    no = f'<span class="no">{number}</span>'
     text = (
         f'<span class="tx"><b>{escape(track.title)}</b>'
         f"<small>{escape(track.artists)}</small></span>"
@@ -180,11 +181,11 @@ def _track_row(track: Track) -> str:
     if track.video_id:
         links += _link(_YTMUSIC_TRACK + track.video_id, "YT Music", track.title)
         go = (
-            f'<button class="go" type="button"><span class="pl">{_icon("play")}</span>'
+            f'<button class="go" type="button">{no}<span class="pl">{_icon("play")}</span>'
             f"{text}</button>"
         )
     else:
-        go = f'<div class="go">{text}</div>'
+        go = f'<div class="go">{no}{text}</div>'
     return f'<li class="tr"{attrs}>{go}<span class="ln">{links}</span></li>'
 
 
@@ -240,9 +241,9 @@ class _Builder:
 
     def _search_data(self) -> bytes:
         rows = [
-            [t.title, t.artists, t.spotify_id, t.video_id, _start(t), e.number]
+            [t.title, t.artists, t.spotify_id, t.video_id, _start(t), e.number, i]
             for e in self._data.episodes
-            for t in e.tracks
+            for i, t in enumerate(e.tracks, start=1)
         ]
         text = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
         return text.replace("<", "\\u003c").encode()
@@ -402,7 +403,7 @@ class _Builder:
         if n > _ROWS_SHOWN:
             label = _both(f"Показать все {n}", f"Show all {n}")
             show_all = f'<button class="btn all" id="all" type="button">{label}</button>'
-        rows = "\n".join(_track_row(t) for t in episode.tracks)
+        rows = "\n".join(_track_row(i, t) for i, t in enumerate(episode.tracks, start=1))
         nothing = _both(
             "Такого трека в выпусках нет. Попробуй имя артиста.",
             "No such track in the episodes. Try the artist name.",
@@ -414,8 +415,9 @@ class _Builder:
             f'<div><div class="find"><label for="q">'
             f"{_both('Найти трек из ролика', 'Find a track from the video')}</label>"
             '<input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false"'
-            ' enterkeyhint="search" placeholder="Title or artist" data-ru="Название или артист"'
-            ' data-en="Title or artist"></div>'
+            ' enterkeyhint="search" placeholder="Title, artist or number"'
+            ' data-ru="Название, артист или номер"'
+            ' data-en="Title, artist or number"></div>'
             f'<ul class="short" id="list">\n{rows}\n</ul>{show_all}'
             '<ul id="found" hidden></ul>'
             f'<div role="status"><p class="none" id="none" hidden>{nothing}</p></div>'
