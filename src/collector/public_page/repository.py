@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -21,7 +21,9 @@ from collector.curation import (
 from collector.data_api import DataAPIClient, create_default_data_api_client
 from collector.settings import get_data_api_settings
 
-from .model import Episode, EpisodeIn, PageData, Text, Theme, Track, track_title
+from .model import Episode, EpisodeIn, PageData, Text, Theme, Track
+from .notes import NotesStore
+from .track_rows import TRACK_COLUMNS, VIDEO_JOIN, track_from
 
 # Changes made in CLOUDER that a linked playlist doesn't have yet.
 _DRIFT_SQL = """(p.spotify_playlist_id IS NOT NULL AND p.needs_republish
@@ -38,16 +40,12 @@ WHERE e.user_id = :user_id
 ORDER BY e.number DESC
 """
 
-_TRACKS_SQL = """
-SELECT pt.playlist_id, t.title, t.mix_name, t.spotify_id, t.length_ms,
-       v.vendor_track_id AS video_id,
-       (SELECT string_agg(a.name, ', ' ORDER BY ta.role, a.name)
-        FROM clouder_track_artists ta JOIN clouder_artists a ON a.id = ta.artist_id
-        WHERE ta.track_id = t.id) AS artists
+_TRACKS_SQL = f"""
+SELECT pt.playlist_id, t.id, {TRACK_COLUMNS}
 FROM playlist_episodes e
 JOIN playlist_tracks pt ON pt.playlist_id = e.playlist_id
 JOIN clouder_tracks t ON t.id = pt.track_id
-LEFT JOIN vendor_track_map v ON v.clouder_track_id = t.id AND v.vendor = 'ytmusic'
+{VIDEO_JOIN}
 WHERE e.user_id = :user_id
 ORDER BY pt.playlist_id, pt.position
 """
@@ -216,17 +214,10 @@ class PublicPageRepository:
         """Everything the page shows, newest episode first."""
         page = self.get_page(user_id)
         settings = page.settings if page else {}
+        notes, notes_pending = NotesStore(self._data_api).load(user_id)
         tracks: dict[str, list[Track]] = defaultdict(list)
         for r in self._data_api.execute(_TRACKS_SQL, {"user_id": user_id}):
-            tracks[r["playlist_id"]].append(
-                Track(
-                    title=track_title(r["title"], r["mix_name"]),
-                    artists=r["artists"] or "",
-                    spotify_id=r["spotify_id"],
-                    video_id=r["video_id"],
-                    length_ms=_int(r["length_ms"]),
-                )
-            )
+            tracks[r["playlist_id"]].append(replace(track_from(r), notes=notes.get(r["id"])))
         episodes = tuple(
             Episode(
                 playlist_id=r["playlist_id"],
@@ -250,6 +241,7 @@ class PublicPageRepository:
             themes=tuple(t for t in themes if t),
             episodes=episodes,
             avatar=settings.get("avatar"),
+            notes_pending=notes_pending,
         )
 
     def _theme(self, user_id: str, theme: dict[str, Any]) -> Theme | None:

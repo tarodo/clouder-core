@@ -12,6 +12,8 @@ from pydantic import ValidationError
 from collector.public_page.model import (
     Episode,
     EpisodeIn,
+    Line,
+    Notes,
     PageData,
     PageSettingsIn,
     Text,
@@ -176,8 +178,14 @@ def test_digest_is_stable_and_follows_content_and_design() -> None:
         ),
     )
     assert page_digest(data, "design-1") != page_digest(renamed, "design-1")
+    noted = dataclasses.replace(track, notes=Notes((Line("A", Text("а", "a")),), (), 0))
+    with_notes = dataclasses.replace(
+        data, episodes=(dataclasses.replace(episode, tracks=(noted,)),)
+    )
+    assert page_digest(data, "design-1") != page_digest(with_notes, "design-1")
     unseen = dataclasses.replace(
         data,
         episodes=(dataclasses.replace(episode, needs_republish=True, playlist_name="Renamed"),),
+        notes_pending=3,
     )
     assert page_digest(data, "design-1") == page_digest(unseen, "design-1")

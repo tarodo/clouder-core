@@ -34,12 +34,28 @@ class Text:
 
 
 @dataclass(frozen=True)
+class Line:
+    """One artist or label of a track, in one sentence."""
+
+    name: str
+    text: Text
+
+
+@dataclass(frozen=True)
+class Notes:
+    lines: tuple[Line, ...]
+    similar: tuple[Track, ...]
+    compared: int  # tracks the similar ones were chosen from
+
+
+@dataclass(frozen=True)
 class Track:
     title: str
     artists: str
     spotify_id: str | None
     video_id: str | None
     length_ms: int | None
+    notes: Notes | None = None
 
 
 @dataclass(frozen=True)
@@ -75,6 +91,7 @@ class PageData:
     themes: tuple[Theme, ...]
     episodes: tuple[Episode, ...]  # newest first
     avatar: str | None = None  # base64 JPEG; None = the portrait shipped with the page
+    notes_pending: int = 0  # tracks whose notes aren't ready
 
 
 def parse_youtube_id(value: str) -> str | None:
@@ -114,6 +131,7 @@ def page_digest(data: PageData, design: str) -> str:
         data,
         themes=tuple(replace(t, needs_republish=False) for t in data.themes),
         episodes=tuple(replace(e, needs_republish=False, playlist_name="") for e in data.episodes),
+        notes_pending=0,
     )
     content = json.dumps(asdict(data), default=str, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(f"{design}\n{content}".encode()).hexdigest()

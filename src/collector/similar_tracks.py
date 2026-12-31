@@ -92,6 +92,60 @@ cand AS (
       ON tp.user_id = :user_id AND tp.style_id = :style_id AND tp.track_id = c.id
 )
 """
+# The same ranking for many tracks of one style in one pass over its vectors (the public page's
+# notes): the style is read once, then each seed takes its :reach nearest videos. Flags are looked up
+# only for those, so a seed with more than :reach - :pool_size flagged neighbours gets a shorter pool.
+_NEAREST_SQL = f"""
+WITH seeds AS (
+    SELECT t.id, v.vendor_track_id AS video_id, e.embedding
+    FROM {_PROFILED}
+    WHERE t.style_id = :style_id AND t.id = ANY(string_to_array(:ids, ','))
+), vectors AS MATERIALIZED (
+    SELECT e.video_id, e.embedding FROM audio_embeddings e
+    WHERE e.version = :version AND e.video_id IN (
+        SELECT v.vendor_track_id FROM clouder_tracks t
+        JOIN vendor_track_map v ON v.clouder_track_id = t.id AND v.vendor = 'ytmusic'
+        WHERE t.style_id = :style_id)
+), reach AS (
+    SELECT s.id AS seed_id, n.video_id, n.distance
+    FROM seeds s CROSS JOIN LATERAL (
+        SELECT x.video_id, x.embedding <=> s.embedding AS distance FROM vectors x
+        WHERE x.video_id <> s.video_id ORDER BY 2, 1 LIMIT :reach
+    ) n
+), cand AS (
+    SELECT t.id, r.video_id, coalesce(t.publish_date, t.spotify_release_date) AS release_date,
+           {AI_FLAGGED_SQL} AS flagged
+    FROM (SELECT DISTINCT video_id FROM reach) r
+    JOIN vendor_track_map v ON v.vendor = 'ytmusic' AND v.vendor_track_id = r.video_id
+    JOIN clouder_tracks t ON t.id = v.clouder_track_id AND t.style_id = :style_id
+), near AS (
+    SELECT * FROM (
+        SELECT r.*, row_number() OVER (PARTITION BY r.seed_id ORDER BY r.distance, r.video_id) AS n
+        FROM reach r
+        WHERE NOT EXISTS (SELECT 1 FROM cand c WHERE c.video_id = r.video_id AND c.flagged)
+    ) x WHERE n <= :pool_size
+), marks AS (
+    SELECT track_id, bool_or(keep) AS kept, bool_or(NOT keep) AS put_in_discard
+    FROM ({PLACEMENTS_SQL}) pl GROUP BY track_id
+), chosen AS (
+    SELECT DISTINCT ON (n.seed_id, n.video_id) n.seed_id, c.id, n.distance,
+           coalesce(m.kept, FALSE)
+             OR (NOT coalesce(m.put_in_discard, FALSE) AND coalesce(tp.keep, FALSE)) AS keep_group
+    FROM near n JOIN cand c ON c.video_id = n.video_id
+    LEFT JOIN marks m ON m.track_id = c.id
+    LEFT JOIN track_predictions tp
+      ON tp.user_id = :user_id AND tp.style_id = :style_id AND tp.track_id = c.id
+    ORDER BY n.seed_id, n.video_id, m.track_id IS NULL, c.release_date NULLS LAST, c.id
+), ranked AS (
+    SELECT seed_id, id, row_number() OVER (
+        PARTITION BY seed_id ORDER BY keep_group DESC, distance, id) AS place
+    FROM chosen
+)
+SELECT NULL AS seed_id, NULL AS id, count(*) AS place FROM vectors
+UNION ALL
+SELECT seed_id, id, place FROM ranked WHERE place <= :limit
+ORDER BY seed_id NULLS FIRST, place
+"""
 _EXTRA = """, p.discarded, p.is_seed, p.distance,
        (p.kept OR (NOT p.discarded AND p.predicted)) AS keep_group"""
 _ORDER = "p.is_seed DESC, keep_group DESC, p.distance, t.id"
@@ -155,6 +209,28 @@ class SimilarTracksRepository:
             "profiled": True,
             "items": [_row(r) for r in rows if not r["is_seed"]],
         }
+
+    def nearest(
+        self, *, track_ids: list[str], style_id: str, user_id: str, limit: int = 5
+    ) -> tuple[dict[str, list[str]], int]:
+        """The first *limit* of `for_track` for many tracks of a style, by seed id, and how many
+        videos of the style were compared. Tracks without a vector are absent."""
+        total, *rows = self._data_api.execute(
+            _NEAREST_SQL,
+            {
+                "ids": ",".join(track_ids),
+                "user_id": user_id,
+                "style_id": style_id,
+                "version": VERSION,
+                "reach": LIMIT * 2,
+                "pool_size": LIMIT,
+                "limit": limit,
+            },
+        )
+        near: dict[str, list[str]] = {}
+        for r in rows:
+            near.setdefault(r["seed_id"], []).append(r["id"])
+        return near, int(total["place"])
 
     def for_artist(
         self, *, artist_id: str, user_id: str, style_id: str | None, limit: int = LIMIT
