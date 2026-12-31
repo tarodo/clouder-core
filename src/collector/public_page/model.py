@@ -223,7 +223,8 @@ class PageSettingsIn(_Input):
 
 
 class PageLineIn(_Input):
-    ru: str | None = Field(max_length=200)  # nothing: the translator's again
+    # Absent: the text stays. Empty: the translator's again.
+    ru: str | None = Field(default=None, max_length=200)
     hidden: bool
 
 

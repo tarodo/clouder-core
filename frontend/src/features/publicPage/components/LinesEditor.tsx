@@ -4,7 +4,7 @@ import { notifications } from '@mantine/notifications';
 import { useTranslation } from 'react-i18next';
 import { usePageLines, useSavePageLine } from '../hooks/usePublicPage';
 import { serverMessage } from '../lib/errors';
-import type { PublicPageLine } from '../lib/types';
+import type { PageLineBody, PublicPageLine } from '../lib/types';
 
 const MAX_LENGTH = 200;
 
@@ -17,9 +17,9 @@ function LineRow({ line }: { line: PublicPageLine }) {
   const [typed, setTyped] = useState<string | null>(null);
   const text = typed ?? saved;
 
-  function send(ru: string, hidden: boolean, done?: () => void) {
+  function send(body: PageLineBody, done?: () => void) {
     save.mutate(
-      { kind: line.kind, id: line.id, ru: ru.trim() || null, hidden },
+      { kind: line.kind, id: line.id, ...body },
       {
         onSuccess: done,
         onError: (err) =>
@@ -63,7 +63,7 @@ function LineRow({ line }: { line: PublicPageLine }) {
           variant="default"
           loading={save.isPending}
           disabled={text.trim() === saved}
-          onClick={() => send(text, line.hidden, () => setTyped(null))}
+          onClick={() => send({ ru: text.trim() || null, hidden: line.hidden }, () => setTyped(null))}
         >
           {t('public_page.save')}
         </Button>
@@ -71,7 +71,7 @@ function LineRow({ line }: { line: PublicPageLine }) {
           label={p('shown')}
           checked={!line.hidden}
           disabled={save.isPending}
-          onChange={(e) => send(saved, !e.currentTarget.checked)}
+          onChange={(e) => send({ hidden: !e.currentTarget.checked })}
         />
       </Group>
     </Stack>
@@ -81,10 +81,11 @@ function LineRow({ line }: { line: PublicPageLine }) {
 /** Descriptions of the episodes' artists and labels, as the player shows them. */
 export function LinesEditor() {
   const { t } = useTranslation();
-  const lines = usePageLines().data;
+  const { data: lines, refetch } = usePageLines();
   if (!lines?.length) return null;
   return (
-    <Accordion variant="contained">
+    // Translations arrive in the background: ask again when the list is opened.
+    <Accordion variant="contained" onChange={(open) => open && void refetch()}>
       <Accordion.Item value="lines">
         <Accordion.Control>
           {t('public_page.lines.title')}{' '}

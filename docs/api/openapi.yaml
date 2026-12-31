@@ -7647,12 +7647,12 @@ components:
           - maxLength: 200
             type: string
           - type: 'null'
+          default: null
           title: Ru
         hidden:
           title: Hidden
           type: boolean
       required:
-      - ru
       - hidden
       title: PageLineIn
       type: object

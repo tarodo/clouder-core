@@ -132,9 +132,11 @@ def _handle_list_page_lines(event, repo, user_id, correlation_id):
 def _handle_save_page_line(event, repo, user_id, correlation_id):
     path = event["pathParameters"]
     body = PageLineIn.model_validate(_parse_body(event))
-    line = repo.notes.save_line(
-        user_id, path["kind"], path["id"], body.ru or None, body.hidden, utc_now()
-    )
+    line_id = (user_id, path["kind"], path["id"])
+    if "ru" in body.model_fields_set:
+        line = repo.notes.save_line(*line_id, body.ru or None, body.hidden, utc_now())
+    else:
+        line = repo.notes.hide_line(*line_id, body.hidden, utc_now())
     if line is None:
         raise PageLineNotFoundError("The page doesn't show this description.")
     return _json_response(200, {**asdict(line), "correlation_id": correlation_id}, correlation_id)

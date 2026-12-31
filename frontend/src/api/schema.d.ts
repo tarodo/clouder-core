@@ -10643,7 +10643,10 @@ export interface components {
         };
         /** PageLineIn */
         PublicPageLineIn: {
-            /** Ru */
+            /**
+             * Ru
+             * @default null
+             */
             ru: string | null;
             /** Hidden */
             hidden: boolean;

@@ -31,10 +31,10 @@ function serveLines(lines: PublicPageLine[]) {
   server.use(
     http.get('http://localhost/admin/public-page/lines', () => HttpResponse.json({ items: lines })),
     http.put('http://localhost/admin/public-page/lines/:kind/:id', async ({ request, params }) => {
-      const body = (await request.json()) as { ru: string | null; hidden: boolean };
+      const body = (await request.json()) as { ru?: string | null; hidden: boolean };
       calls.push({ path: new URL(request.url).pathname, body });
       const line = lines.find((l) => l.id === params.id)!;
-      return HttpResponse.json({ ...line, ...body, edited: body.ru !== line.ru });
+      return HttpResponse.json({ ...line, ...body, edited: body.ru !== undefined && body.ru !== line.ru });
     }),
   );
   return calls;
@@ -86,14 +86,21 @@ describe('LinesEditor', () => {
     await userEvent.click(within(line).getByRole('switch', { name: 'On the page' }));
     await waitFor(() =>
       expect(calls).toEqual([
-        {
-          path: '/admin/public-page/lines/artist/a1',
-          body: { ru: 'Тёмные роллеры.', hidden: true },
-        },
+        { path: '/admin/public-page/lines/artist/a1', body: { hidden: true } },
       ]),
     );
     await waitFor(() => expect(within(line).getByRole('switch')).not.toBeChecked());
     expect(within(line).getByRole('textbox')).toHaveValue('Тёмные роллеры. Ещё');
+  });
+
+  it('shows what was translated since the screen was opened', async () => {
+    const lines = [{ ...ACID, ru: null as string | null }];
+    serveLines(lines);
+    render(<LinesEditor />, { wrapper: Shell });
+    const control = await screen.findByRole('button', { name: /Descriptions/ });
+    lines[0]!.ru = 'Тёмные роллеры.';
+    await userEvent.click(control);
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('Тёмные роллеры.'));
   });
 
   it('marks what is not translated yet and shows a refusal', async () => {

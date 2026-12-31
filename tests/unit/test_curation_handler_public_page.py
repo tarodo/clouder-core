@@ -254,11 +254,19 @@ def test_lines_are_listed_and_edited(repo) -> None:
     _call("PUT", route, {"ru": " ", "hidden": False})
     assert repo.notes.save_line.call_args.args[3] is None
 
+    # Without a text only the switch changes: the screen may not know the latest one.
+    repo.notes.reset_mock()
+    repo.notes.hide_line.return_value = LINE
+    assert _call("PUT", route, {"hidden": True})[0] == 200
+    assert repo.notes.hide_line.call_args.args[:4] == ("u1", "artist", "p1", True)
+    repo.notes.save_line.assert_not_called()
+
 
 def test_a_line_is_short_and_must_be_on_the_page(repo) -> None:
     route = "/admin/public-page/lines/{kind}/{id}"
     assert _call("PUT", route, {"ru": "Я" * 201, "hidden": False})[0] == 422
     assert _call("PUT", route, {"ru": "Я"})[0] == 422
+    assert _call("PUT", route, {})[0] == 422
     repo.notes.save_line.assert_not_called()
     repo.notes.save_line.return_value = None
     status, answer = _call("PUT", route, {"ru": "Я", "hidden": False})

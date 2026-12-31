@@ -413,6 +413,21 @@ def test_owner_corrects_hides_and_gives_back_a_line(env) -> None:
     assert env.notes.save_line(env.uid, "artist", "nobody", "x", False, _NOW) is None
 
 
+def test_hiding_a_line_leaves_its_text_and_translator_alone(env) -> None:
+    track = env.track("Hammerhead", artists=(("Acid Lab", "main"),), video="v1")
+    acid = _describe(env, "artist", "Acid Lab", "Dark rollers.")
+    env.repo.save_episode(env.uid, env.playlist(tracks=(track,)), _episode(1), _NOW)
+    hidden = env.notes.hide_line(env.uid, "artist", acid, True, _NOW)
+    assert (hidden.ru, hidden.edited, hidden.hidden) == (None, False, True)
+    en = hidden.en
+    # Translated after the owner's screen was loaded: showing it again keeps the text.
+    env.notes.save_translations(env.uid, {("artist", acid): (en, "Авто")}, _NOW)
+    assert env.notes.hide_line(env.uid, "artist", acid, False, _NOW).ru == "Авто"
+    (line,) = [r for r in env.notes.list_lines(env.uid) if r.id == acid]
+    assert (line.ru, line.edited, line.hidden) == ("Авто", False, False)
+    assert env.notes.hide_line(env.uid, "artist", "nobody", True, _NOW) is None
+
+
 def test_lines_are_listed_once_newest_episode_first(env) -> None:
     old = env.track("Old", artists=(("A", "main"), ("B", "main")), video="v1")
     new = env.track("New", artists=(("C", "main"),), video="v2")

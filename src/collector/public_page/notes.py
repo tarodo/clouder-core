@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -209,9 +209,7 @@ class NotesStore:
     ) -> LineRow | None:
         """The owner's say on one line. No *ru* gives it back to the translator.
         None when the page has no such line."""
-        old = next(
-            (r for r in self.list_lines(user_id) if (r.kind, r.id) == (kind, entity_id)), None
-        )
+        old = self._line_of(user_id, kind, entity_id)
         if old is None:
             return None
         ru = ru or None
@@ -237,6 +235,36 @@ class NotesStore:
             },
         )
         return LineRow(kind, entity_id, old.name, old.en, ru, edited, hidden)
+
+    def hide_line(
+        self, user_id: str, kind: str, entity_id: str, hidden: bool, now: datetime
+    ) -> LineRow | None:
+        """Only the switch: the text and whose it is stay, even if changed a moment ago."""
+        old = self._line_of(user_id, kind, entity_id)
+        if old is None:
+            return None
+        self._data_api.execute(
+            """
+            INSERT INTO public_page_lines (user_id, kind, entity_id, source, hidden, updated_at)
+            VALUES (:user_id, :kind, :id, :source, :hidden, :now)
+            ON CONFLICT (user_id, kind, entity_id) DO UPDATE
+            SET hidden = EXCLUDED.hidden, updated_at = EXCLUDED.updated_at
+            """,
+            {
+                "user_id": user_id,
+                "kind": kind,
+                "id": entity_id,
+                "source": old.en,
+                "hidden": hidden,
+                "now": now,
+            },
+        )
+        return replace(old, hidden=hidden)
+
+    def _line_of(self, user_id: str, kind: str, entity_id: str) -> LineRow | None:
+        return next(
+            (r for r in self.list_lines(user_id) if (r.kind, r.id) == (kind, entity_id)), None
+        )
 
     def _lines(self, user_id: str) -> list[tuple[str, LineRow]]:
         rows = self._data_api.execute(_LINES_SQL, {"user_id": user_id})

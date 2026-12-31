@@ -7,7 +7,9 @@ export type PublicPageSettings = Schemas['PublicPageSettingsIn'];
 export type PublicPageEpisode = Schemas['PublicPageEpisode'];
 export type EpisodeBody = Schemas['EpisodeIn'];
 export type PublicPageLine = Schemas['PublicPageLine'];
-export type PageLineBody = Schemas['PublicPageLineIn'];
+// Without `ru` the text stays as it is; the generated type makes defaults required.
+export type PageLineBody = Pick<Schemas['PublicPageLineIn'], 'hidden'> &
+  Partial<Schemas['PublicPageLineIn']>;
 export type ThemeSlot = Schemas['ThemeIn'];
 export type Issue = Schemas['PublicPageIssues'][number];
 

@@ -90,6 +90,7 @@
   var asked = 0; // counts taps, so that a slow answer can't replace a newer one
   var files = {}; // episode number -> the address of its notes
   var loaded = {}; // episode number -> a promise of its notes
+  var ready = {}; // episode number -> true when that promise can answer at once
   function openAbout(open) {
     about.hidden = !open;
     more.setAttribute('aria-expanded', String(open));
@@ -101,6 +102,10 @@
         .then(function (r) {
           if (!r.ok) throw new Error(r.status);
           return r.json();
+        })
+        .then(function (notes) {
+          ready[episode] = true;
+          return notes;
         })
         .catch(function () {
           delete loaded[episode]; // the next tap tries again
@@ -123,13 +128,20 @@
   function showNotes(tapped) {
     var d = tapped.dataset;
     var turn = ++asked;
+    var at = scrollY;
+    if (!ready[d.episode]) {
+      // The notes on screen are about another track: they don't wait for the new ones.
+      more.hidden = true;
+      openAbout(false);
+    }
     notesOf(d.episode).then(function (notes) {
       if (turn !== asked) return;
       var note = notes[d.number - 1];
       more.hidden = !note;
       if (!note) return openAbout(false);
       fill(note, d.title);
-      keepInSight(tapped); // the button made the player taller
+      // The button made the player taller. Somebody who scrolled on is not pulled back.
+      if (tapped.isConnected && scrollY === at) keepInSight(tapped);
     });
   }
   function fill(note, title) {

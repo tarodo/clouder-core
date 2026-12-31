@@ -311,6 +311,51 @@ test('the last tapped track wins, however slow the notes are', async () => {
   expect(await more(page).isVisible()).toBe(false);
 });
 
+/** Holds the notes of *episode* back until the returned function is called. */
+async function holdNotes(page: Page, episode: number) {
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(`**/notes-${episode}.*.json`, async (r) => {
+    await held;
+    return r.continue();
+  });
+  return release;
+}
+
+test('notes that come late leave a visitor who scrolled on where they are', async () => {
+  let release = () => {};
+  const { page } = await open('/', {}, async (p) => {
+    release = await holdNotes(p, 3);
+  });
+  await page.getByRole('button', { name: 'Show all 20' }).click();
+  await row(page, 'Hammerhead').click();
+  const at = await page.evaluate(() => {
+    scrollBy(0, 500);
+    return scrollY;
+  });
+  release();
+  await more(page).waitFor();
+  expect(await page.evaluate(() => scrollY)).toBe(at);
+});
+
+test('while notes of another episode load, the previous ones are gone', async () => {
+  let release = () => {};
+  const { page } = await open('/', {}, async (p) => {
+    release = await holdNotes(p, 2);
+  });
+  await row(page, 'Hammerhead').click();
+  await more(page).click();
+  await more(page).click(); // the list is free again
+  await page.locator('#q').fill('winslow');
+  await page.locator('#found em', { hasText: 'Episode 02' }).waitFor();
+  await page.locator('#found .tr', { hasText: 'Episode 02' }).locator('button').click();
+  expect(await more(page).isVisible()).toBe(false);
+  expect(await about(page).isVisible()).toBe(false);
+  release();
+  await more(page).click();
+  expect(await page.locator('#lines p').count()).toBe(1);
+});
+
 test('without the notes file tracks play, and the next tap tries again', async () => {
   let broken = true;
   const { page } = await open('/', {}, (p) =>
