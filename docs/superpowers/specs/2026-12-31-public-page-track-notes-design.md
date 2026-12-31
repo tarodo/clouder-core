@@ -1,6 +1,6 @@
 # Public page, "About the track": design
 
-Date: 2026-12-31. Status: waiting for the owner's approval.
+Date: 2026-12-31. Status: approved by the owner 2026-12-31.
 Extends `2026-12-30-public-page-design.md`. Items marked **(call)** are the
 author's decisions; the owner can overturn any of them.
 
