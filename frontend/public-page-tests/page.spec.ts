@@ -168,6 +168,43 @@ test('search finds words in any order, without accents, in every episode', async
   expect(await page.locator('#list .tr:visible').count()).toBe(6);
 });
 
+test('tracks carry their number, and a number finds them', async () => {
+  const numbered = (page: Page, list: string) =>
+    page.locator(`${list} .tr`).evaluateAll((rows) =>
+      rows.map((r) => `${r.querySelector('.no')?.textContent} ${r.querySelector('b')?.textContent}`),
+    );
+  const { page } = await open();
+  const all = await numbered(page, '#list');
+  expect(all).toHaveLength(20);
+  expect([all[0], all[19]]).toEqual(['1 Vostok', '20 The Second']);
+
+  const find = async (query: string) => {
+    await page.locator('#q').fill(query);
+    await page.waitForLoadState('networkidle');
+    return numbered(page, '#found');
+  };
+  expect(await find('20')).toEqual(['20 The Second']);
+  expect(await find('№ 07')).toEqual(['7 Souvenirs from Earth']);
+  expect(await find('2')).toEqual(['2 Smack Dawn', '2 Bushido']);
+  expect(await find('zeta')).toEqual(['8 Zeta Ceti']);
+  expect(await find('99')).toEqual([]);
+
+  // On an episode's own page its track comes before the same number elsewhere.
+  const second = await open('/2');
+  await second.page.locator('#q').fill('2');
+  await second.page.waitForLoadState('networkidle');
+  expect(await numbered(second.page, '#found')).toEqual(['2 Bushido', '2 Smack Dawn']);
+});
+
+test('titles line up whether or not a track can play', async () => {
+  const { page } = await open('/2');
+  const lefts = await page
+    .locator('#list .tr .tx')
+    .evaluateAll((texts) => texts.map((t) => Math.round(t.getBoundingClientRect().x)));
+  expect(lefts).toHaveLength(3);
+  expect(new Set(lefts).size).toBe(1);
+});
+
 test('a found track plays; one without a video only links', async () => {
   const { page } = await open();
   await page.locator('#q').fill('bushido');
@@ -191,7 +228,7 @@ test('the language follows the browser and the switch is remembered', async () =
   const ru = await open('/', { locale: 'ru-RU' });
   expect(await heading(ru.page)).toBe('В поисках дропа, выпуск 03');
   expect(await ru.page.title()).toBe('CLOUDER: Лучший DnB недели');
-  expect(await ru.page.locator('#q').getAttribute('placeholder')).toBe('Название или артист');
+  expect(await ru.page.locator('#q').getAttribute('placeholder')).toBe('Название, артист или номер');
   const uk = await open('/', { locale: 'uk-UA' });
   expect(await heading(uk.page)).toBe('In Search of the Drop 03');
 
@@ -199,7 +236,7 @@ test('the language follows the browser and the switch is remembered', async () =
   expect(await heading(ru.page)).toBe('In Search of the Drop 03');
   await ru.page.reload();
   expect(await heading(ru.page)).toBe('In Search of the Drop 03');
-  expect(await ru.page.locator('#q').getAttribute('placeholder')).toBe('Title or artist');
+  expect(await ru.page.locator('#q').getAttribute('placeholder')).toBe('Title, artist or number');
 });
 
 test('a browser that blocks storage still switches the language', async () => {

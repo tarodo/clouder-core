@@ -148,6 +148,14 @@ def test_a_track_without_a_video_keeps_its_links_but_does_not_play() -> None:
     assert "spotify" not in row
 
 
+def test_tracks_are_numbered_as_in_the_playlist() -> None:
+    site = _site(_data(_episode(3, _track("A"), _track("B", video_id=None)), _episode(2)))
+    numbers = re.findall(r'<span class="no">(\d+)</span>.*?<b>(.*?)</b>', site.index.body.decode())
+    assert numbers == [("1", "A"), ("2", "B")]
+    _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
+    assert [row[5:] for row in json.loads(tracks)] == [[3, 1], [3, 2], [2, 1]]
+
+
 def test_short_tracks_start_at_the_beginning() -> None:
     page = _index(
         _data(
@@ -242,8 +250,8 @@ def test_search_data_covers_every_episode() -> None:
     site = _site(_data(_episode(3, _track("A")), _episode(2, _track("B", length_ms=60_000))))
     _, tracks = _asset(site, r"assets/tracks\.\w+\.json")
     assert json.loads(tracks) == [
-        ["A", "Lowbreaker", "sp1", "chCs36OYENQ", 40, 3],
-        ["B", "Lowbreaker", "sp1", "chCs36OYENQ", 0, 2],
+        ["A", "Lowbreaker", "sp1", "chCs36OYENQ", 40, 3, 1],
+        ["B", "Lowbreaker", "sp1", "chCs36OYENQ", 0, 2, 1],
     ]
 
 

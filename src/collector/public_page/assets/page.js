@@ -124,9 +124,9 @@
 
   var here = Number(body.dataset.episode);
   // Until the file with every episode arrives (or if it never does), search this one.
-  var tracks = Array.prototype.map.call(list.children, function (li) {
+  var tracks = Array.prototype.map.call(list.children, function (li, i) {
     var d = li.dataset;
-    return [d.title, d.artists, d.spotify, d.video, d.start, here];
+    return [d.title, d.artists, d.spotify, d.video, d.start, here, i + 1];
   });
   var loading = null;
   function loadAll() {
@@ -168,6 +168,7 @@
     if (t[3]) d.video = t[3];
     d.start = t[4];
     var go = el(t[3] ? 'button' : 'div', 'go');
+    go.append(el('span', 'no', String(t[6])));
     if (t[3]) {
       go.type = 'button';
       var pl = el('span', 'pl');
@@ -198,17 +199,34 @@
 
   var q = $('q');
   var found = $('found');
+  // "7", "#7", "№ 07": the tracks with that number, the open episode's first.
+  function numbered(query) {
+    var number = /^[#№]?\s*0*(\d+)$/.exec(query.trim());
+    if (!number) return [];
+    return tracks
+      .filter(function (t) {
+        return t[6] === Number(number[1]);
+      })
+      .sort(function (a, b) {
+        return (b[5] === here) - (a[5] === here);
+      });
+  }
   function search() {
     var words = plain(q.value).split(/\s+/).filter(Boolean);
     var on = words.length > 0;
-    var hits = !on
-      ? []
-      : tracks.filter(function (t) {
+    var hits = numbered(q.value);
+    if (on)
+      hits = hits.concat(
+        tracks.filter(function (t) {
           var text = plain(t[0] + ' ' + t[1]);
-          return words.every(function (w) {
-            return text.includes(w);
-          });
-        });
+          return (
+            !hits.includes(t) &&
+            words.every(function (w) {
+              return text.includes(w);
+            })
+          );
+        }),
+      );
     list.hidden = on;
     if (all) all.hidden = on || !list.classList.contains('short');
     found.hidden = !on;
