@@ -67,8 +67,16 @@ def publisher(monkeypatch) -> MagicMock:
     return fake
 
 
+@pytest.fixture
+def requested(monkeypatch) -> list[str]:
+    """Users whose track notes were asked for."""
+    asked: list[str] = []
+    monkeypatch.setattr(deps, "_request_page_notes", asked.append, raising=False)
+    return asked
+
+
 @pytest.fixture(autouse=True)
-def _wired(repo, publisher):
+def _wired(repo, publisher, requested):
     pass
 
 
@@ -209,3 +217,11 @@ def test_an_environment_without_the_site_answers_503(monkeypatch) -> None:
     get_public_page_settings.cache_clear()
     status, answer = _call("POST", "/admin/public-page/publish")
     assert (status, answer["error_code"]) == (503, "public_page_not_configured")
+
+
+def test_saving_an_episode_asks_for_its_notes(repo, requested) -> None:
+    assert _call("PUT", "/playlists/{id}/episode", EPISODE)[0] == 200
+    assert requested == ["u1"]
+    repo.save_episode.side_effect = RuntimeError("down")
+    _call("PUT", "/playlists/{id}/episode", EPISODE)
+    assert requested == ["u1"]

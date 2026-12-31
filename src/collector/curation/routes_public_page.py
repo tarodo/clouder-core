@@ -108,6 +108,7 @@ def _handle_save_episode(event, repo, user_id, correlation_id):
     playlist_id = event["pathParameters"]["id"]
     episode = EpisodeIn.model_validate(_parse_body(event))
     repo.save_episode(user_id, playlist_id, episode, utc_now())
+    deps._request_page_notes(user_id)
     row = next(e for e in repo.list_episodes(user_id) if e.playlist_id == playlist_id)
     return _json_response(
         200, {**_episode_dict(row), "correlation_id": correlation_id}, correlation_id

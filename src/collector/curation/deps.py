@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from collector.public_page import notes_job
 from collector.public_page.publish import create_default_publisher
 from collector.public_page.repository import create_default_public_page_repository
 from collector.settings import get_public_page_settings
@@ -56,6 +57,10 @@ def _public_page_factory() -> Any:
 
 def _public_page_publisher(repo: Any) -> Any:
     return create_default_publisher(repo)
+
+
+def _request_page_notes(user_id: str) -> None:
+    notes_job.request(user_id)
 
 
 def _public_page_url() -> str | None:
