@@ -138,16 +138,22 @@ test('the tapped row stays visible above the player', async () => {
   expect(tapped.y + tapped.height).toBeLessThanOrEqual(player.y);
 });
 
-test('one player at a time', async () => {
+test('the episode opens on YouTube, not here', async () => {
   const { page } = await open();
-  await page.locator('#cover').click();
-  expect(await page.locator('.cover iframe').getAttribute('src')).toContain('Q4L8aXnnhno');
+  const cover = page.getByRole('link', { name: 'Watch on YouTube' });
+  expect(await cover.locator('.play').innerText()).toBe('Watch on YouTube');
+  const [tab] = await Promise.all([page.waitForEvent('popup'), cover.click()]);
+  expect(tab.url()).toBe('https://www.youtube.com/watch?v=Q4L8aXnnhno');
+  expect(page.url()).toBe(`${URL}/`);
+  expect(await page.locator('iframe').count()).toBe(0);
+});
+
+test('one track at a time', async () => {
+  const { page } = await open();
   await row(page, 'Vostok').click();
-  expect(await page.locator('.cover iframe').count()).toBe(0);
+  await row(page, 'Smack Dawn').click();
   expect(await page.locator('iframe').count()).toBe(1);
-  await page.locator('#cover').click();
-  expect(await page.locator('#player').isVisible()).toBe(false);
-  expect(await page.locator('iframe').count()).toBe(1);
+  expect(await page.locator('#pt').innerText()).toBe('Smack Dawn');
 });
 
 test('search finds words in any order, without accents, in every episode', async () => {
